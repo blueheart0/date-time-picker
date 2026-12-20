@@ -2,39 +2,48 @@ import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
 import { ko } from "date-fns/locale";
+import { Bi, bi } from "@/stories/i18n";
 import {
   DateTimePickerPanel,
   type DateTimePickerPanelProps
 } from "./date-time-picker-panel";
 
-function ControlledPanel(props: DateTimePickerPanelProps) {
-  const [value, setValue] = React.useState<Date>(() => props.value);
-  const [lastAction, setLastAction] = React.useState<string>("변경 대기");
+function ControlledPanel(
+  props: DateTimePickerPanelProps & { noteEn?: string; noteKo?: string }
+) {
+  const { noteEn, noteKo, ...rest } = props;
+  const [value, setValue] = React.useState<Date>(() => rest.value);
+  const [lastAction, setLastAction] = React.useState<string>("idle");
 
   return (
     <div className="flex flex-col gap-3">
-      <div className="rounded-lg border bg-card shadow-xs">
+      {noteEn && noteKo && (
+        <p className="sb-note">
+          <Bi en={noteEn} ko={noteKo} />
+        </p>
+      )}
+      <div className="inline-block max-w-full overflow-x-auto rounded-lg border bg-card shadow-xs">
         <DateTimePickerPanel
-          {...props}
+          {...rest}
           value={value}
           onChange={next => {
             setValue(next);
             setLastAction("onChange");
-            props.onChange?.(next);
+            rest.onChange?.(next);
           }}
           onConfirm={confirmed => {
             setValue(confirmed);
             setLastAction("onConfirm");
-            props.onConfirm?.(confirmed);
+            rest.onConfirm?.(confirmed);
           }}
           onCancel={() => {
             setLastAction("onCancel");
-            props.onCancel?.();
+            rest.onCancel?.();
           }}
         />
       </div>
-      <p className="rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
-        값: {format(value, "yyyy-MM-dd HH:mm", { locale: ko })} · 마지막 이벤트:{" "}
+      <p className="sb-result">
+        {format(value, "yyyy-MM-dd HH:mm", { locale: ko })} · event:{" "}
         {lastAction}
       </p>
     </div>
@@ -42,14 +51,16 @@ function ControlledPanel(props: DateTimePickerPanelProps) {
 }
 
 const meta = {
-  title: "Components/DateTimePickerPanel",
+  title: "DateTimePickerPanel",
   component: DateTimePickerPanel,
   tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
-        component:
-          "오버레이 없이 화면에 직접 임베딩하는 달력 + 시간 통합 패널 컴포넌트입니다. `showFooter` 옵션으로 확인/취소 푸터 노출 여부를 제어할 수 있습니다."
+        component: bi(
+          "Embeddable calendar + time panel rendered directly without an overlay. Toggle footer controls with showFooter.",
+          "오버레이 없이 화면에 직접 임베딩하는 달력 + 시간 통합 패널 컴포넌트입니다. showFooter 옵션으로 하단 확인/취소 푸터를 제어합니다."
+        )
       }
     }
   },
@@ -78,12 +89,20 @@ export const InlineDefault: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "하단 `현재` / `취소` / `확인` 푸터를 포함한 기본 12시간제 인라인 패널입니다."
+        story: bi(
+          "Default 12-hour inline panel including Now, Cancel, and Confirm footer buttons.",
+          "하단 현재 / 취소 / 확인 푸터를 포함한 기본 12시간제 인라인 패널입니다."
+        )
       }
     }
   },
-  render: args => <ControlledPanel {...args} />
+  render: args => (
+    <ControlledPanel
+      {...args}
+      noteEn="Changes emit onChange immediately; footer Confirm/Cancel trigger onConfirm and onCancel."
+      noteKo="변경 사항이 즉시 onChange로 전달되며 하단 버튼이 onConfirm/onCancel 이벤트를 발생시킵니다."
+    />
+  )
 };
 
 export const Inline24HourWithoutFooter: Story = {
@@ -96,12 +115,20 @@ export const Inline24HourWithoutFooter: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`showFooter={false}`와 `hourCycle={24}`, `minuteStep={10}`을 적용해 변경 즉시 값을 반영하는 인라인 패널입니다."
+        story: bi(
+          "24-hour panel with 10-minute intervals and no footer for instant-apply layouts.",
+          "showFooter={false}와 hourCycle={24}, minuteStep={10}을 적용해 변경 즉시 값을 반영하는 인라인 패널입니다."
+        )
       }
     }
   },
-  render: args => <ControlledPanel {...args} />
+  render: args => (
+    <ControlledPanel
+      {...args}
+      noteEn="Footer is hidden; useful when embedding directly inside forms or inspector sidebars."
+      noteKo="푸터를 숨겨 폼 화면이나 사이드 인스펙터 안에 바로 임베딩하기 좋은 형태입니다."
+    />
+  )
 };
 
 export const ClampedNowProvider: Story = {
@@ -116,10 +143,18 @@ export const ClampedNowProvider: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "고정된 `nowProvider`(2026-05-25 22:00)가 `maxDate`(2026-05-20 18:00) 범위를 초과할 때, `현재` 버튼 클릭 시 자동으로 `maxDate`로 클램핑되는 동작을 보여줍니다."
+        story: bi(
+          "Fixed nowProvider (2026-05-25 22:00) clamps down to maxDate (2026-05-20 18:00) when clicking Now.",
+          "고정된 nowProvider(2026-05-25 22:00)가 maxDate(2026-05-20 18:00)를 초과할 때 현재 버튼 클릭 시 자동으로 maxDate로 클램핑됩니다."
+        )
       }
     }
   },
-  render: args => <ControlledPanel {...args} />
+  render: args => (
+    <ControlledPanel
+      {...args}
+      noteEn="Click Now to observe automatic clamping from 2026-05-25 22:00 to maxDate 2026-05-20 18:00."
+      noteKo="현재 버튼을 눌러 2026-05-25 22:00이 maxDate(2026-05-20 18:00)로 클램핑되는 동작을 확인해 보세요."
+    />
+  )
 };

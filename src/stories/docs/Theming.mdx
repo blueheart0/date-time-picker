@@ -1,0 +1,65 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { En, Ko } from "../i18n";
+
+<Meta title="Theming & Dark mode" />
+
+<En>
+
+# Theming & Dark mode
+
+All colors and radii use `shadcn/ui` (`new-york`) OKLCH CSS custom properties. Override them on `:root` or `.dark` to match your design system.
+
+## Key CSS variables
+
+| Variable | Role |
+| --- | --- |
+| `--radius` | Shared corner radius for triggers, inputs, buttons, and overlays |
+| `--background` / `--foreground` | Panel and page surface / text colors |
+| `--popover` / `--popover-foreground` | Floating Popover surface / text colors |
+| `--primary` / `--primary-foreground` | Selected day, active time slot, and Confirm button |
+| `--secondary` / `--muted` | Subtle controls, summary header, and muted labels |
+| `--border` / `--input` / `--ring` | Borders, dividers, and focus rings |
+
+## Dark mode with Radix portals
+
+Radix `PopoverContent` and `DialogContent` mount in portals on `document.body`. Always toggle the `.dark` class on `<html>` (`document.documentElement`) rather than on a nested wrapper so overlays inherit dark tokens properly:
+
+```ts
+document.documentElement.classList.toggle("dark", isDark);
+```
+
+## Custom `DayButton` slot
+
+Pass `components={{ DayButton }}` wrapping `CalendarDayButton` to render event dots, prices, or status badges without losing built-in keyboard navigation.
+
+</En>
+<Ko>
+
+# 테마와 다크 모드
+
+모든 색상과 모서리 반경은 `shadcn/ui` (`new-york`) 규칙의 OKLCH CSS 커스텀 프로퍼티로 정의되어 있습니다. `:root` 또는 `.dark`에서 변수를 덮어써 디자인 시스템에 맞출 수 있습니다.
+
+## 주요 CSS 변수
+
+| 변수 | 역할 |
+| --- | --- |
+| `--radius` | 트리거, 입력란, 버튼, 오버레이 공통 모서리 반경 |
+| `--background` / `--foreground` | 페이지·패널 배경 및 기본 텍스트 색상 |
+| `--popover` / `--popover-foreground` | 플로팅 Popover 배경과 텍스트 색상 |
+| `--primary` / `--primary-foreground` | 선택된 날짜, 활성 시간 버튼, 확인 버튼 강조색 |
+| `--secondary` / `--muted` | 보조 버튼, 요약 헤더, 흐린 라벨 색상 |
+| `--border` / `--input` / `--ring` | 테두리, 구분선, 포커스 링 |
+
+## Radix 포털 다크 모드
+
+Radix `PopoverContent`와 `DialogContent`는 `document.body` 포털에 렌더링되므로 내부 래퍼가 아닌 `<html>`(`document.documentElement`)에 `.dark` 클래스를 토글해야 오버레이 포털까지 다크 테마가 정상 적용됩니다.
+
+```ts
+document.documentElement.classList.toggle("dark", isDark);
+```
+
+## 커스텀 `DayButton` 슬롯
+
+`CalendarDayButton`을 감싼 컴포넌트를 `components={{ DayButton }}`로 전달하면 기본 키보드 이동과 선택 스타일을 유지한 채 이벤트 점, 가격, 배지 등을 표시할 수 있습니다.
+
+</Ko>

@@ -1,0 +1,99 @@
+# date-time-picker
+
+[![npm](https://img.shields.io/npm/v/@blueheart0/date-time-picker?label=npm)](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+[![CI](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml/badge.svg)](https://github.com/blueheart0/date-time-picker/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](./LICENSE)
+
+**shadcn/ui** (`new-york`) · **Tailwind CSS v4** · **Radix UI** · **react-day-picker v10** · **date-fns v4** 기반의 접근성 높은 **React 18 / 19** 날짜·시간 선택 컴포넌트 라이브러리입니다.
+
+**[웹사이트와 라이브 데모](https://blueheart0.github.io/date-time-picker/ko/)** ·
+[문서](https://blueheart0.github.io/date-time-picker/ko/docs/api/) ·
+[테마 가이드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) ·
+[Storybook](https://blueheart0.github.io/date-time-picker/storybook/) ·
+[English](./README.md)
+
+## 빠른 시작
+
+```bash
+npm install @blueheart0/date-time-picker
+```
+
+`react` 및 `react-dom` (`^18.0.0 || ^19.0.0`)이 `peerDependencies`로 필요합니다.
+
+```tsx
+import { useState } from "react";
+import { DateTimePicker } from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
+
+export function AppointmentField() {
+  const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
+
+  return (
+    <DateTimePicker
+      value={value}
+      onChange={setValue}
+      mode="popover" // 또는 "dialog"
+      hourCycle={12} // 또는 24
+      minuteStep={5}
+      clearable
+    />
+  );
+}
+```
+
+### 외부 상태 제어 모달 (`hideTrigger`)
+
+```tsx
+<DateTimePicker
+  mode="dialog"
+  hideTrigger
+  open={open}
+  onOpenChange={setOpen}
+  value={value}
+  onChange={setValue}
+/>
+```
+
+## 핵심 기능
+
+- **Popover · Dialog 모드 지원**: 기본 `mode="popover"`, 중앙 모달 `mode="dialog"`, 트리거 없는 외부 제어 모달(`hideTrigger` + `open` / `onOpenChange`).
+- **단독 임베딩 패널**: 오버레이 없이 `DateTimePickerPanel`, `TimePickerPanel`을 직접 조합해 사용 가능.
+- **빠른 시간 입력 UX**: `ScrollArea` 스크롤 컬럼 선택, `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑.
+- **유연한 제약 조건**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `clearable`, 주입 가능한 `nowProvider`.
+- **커스터마이징 & 접근성**: `components={{ DayButton }}` 커스텀 셀 슬롯, OKLCH CSS 변수 및 `.dark` 다크 모드(Radix 포털 포함), `locale`, `labels`, `aria-*` 속성 기본 지원.
+- **검증된 도메인 로직**: 분 단위 정규화, 정오/자정 12시간제 변환, 윤년 안전 날짜 병합 로직을 BDD(52건) 및 StrykerJS 뮤테이션 테스트(97.94%)로 검증.
+
+## 문서
+
+- [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
+- [테마와 스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — OKLCH 변수, 다크 모드, Tailwind v4, `DayButton` 레시피
+- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD 시나리오, StrykerJS 뮤테이션 테스트(97.94%), 릴리스 파이프라인
+- [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
+- [변경 이력](./CHANGELOG.ko.md)
+
+## 개발 및 검증 스크립트
+
+```bash
+# 데모 개발 서버 실행
+pnpm run dev
+
+# Storybook 개발 서버 실행 (http://localhost:6006)
+pnpm run storybook
+
+# 타입 체크, BDD 테스트, 라이브러리·데모 빌드, 배포 파일 점검
+pnpm run typecheck
+pnpm run test:run
+pnpm run build
+pnpm run pack:check
+
+# 데모(/) + 문서(/docs/*, /ko/*) + Storybook(/storybook/) 통합 Pages 빌드
+pnpm run build:pages
+pnpm run preview:pages
+
+# StrykerJS 뮤테이션 테스트 (도메인 + UI 3개 파일)
+pnpm run test:mutation
+```
+
+## 라이선스
+
+[MIT](./LICENSE)

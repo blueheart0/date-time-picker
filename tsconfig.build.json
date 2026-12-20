@@ -11,6 +11,7 @@
   "include": ["src/index.ts", "src/lib/**/*", "src/components/**/*"],
   "exclude": [
     "src/demo/**/*",
+    "src/stories/**/*",
     "src/test/**/*",
     "tests/**/*",
     "**/*.spec.ts",

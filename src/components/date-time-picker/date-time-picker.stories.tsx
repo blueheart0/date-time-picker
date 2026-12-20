@@ -4,6 +4,7 @@ import { addDays, format, isWeekend, subDays } from "date-fns";
 import { enUS, ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { CalendarDayButton } from "@/components/ui/calendar";
+import { Bi, bi } from "@/stories/i18n";
 import { DateTimePicker, type DateTimePickerProps } from "./date-time-picker";
 
 function CustomEventDayButton(
@@ -25,10 +26,22 @@ function CustomEventDayButton(
   );
 }
 
+function StoryNote({ en, ko: koText }: { en: string; ko: string }) {
+  return (
+    <p className="sb-note">
+      <Bi en={en} ko={koText} />
+    </p>
+  );
+}
+
 function ControlledDateTimePicker(
-  props: DateTimePickerProps & { initialValue?: Date | null }
+  props: DateTimePickerProps & {
+    initialValue?: Date | null;
+    noteEn?: string;
+    noteKo?: string;
+  }
 ) {
-  const { initialValue = null, ...rest } = props;
+  const { initialValue = null, noteEn, noteKo, ...rest } = props;
   const [value, setValue] = React.useState<Date | null>(
     rest.value !== undefined ? rest.value : initialValue
   );
@@ -43,16 +56,18 @@ function ControlledDateTimePicker(
 
   return (
     <div className="flex min-w-[280px] flex-col gap-3">
-      <DateTimePicker
-        {...rest}
-        value={value}
-        onChange={next => {
-          setValue(next);
-          rest.onChange?.(next);
-        }}
-      />
-      <p className="rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
-        선택 값:{" "}
+      {noteEn && noteKo && <StoryNote en={noteEn} ko={noteKo} />}
+      <div>
+        <DateTimePicker
+          {...rest}
+          value={value}
+          onChange={next => {
+            setValue(next);
+            rest.onChange?.(next);
+          }}
+        />
+      </div>
+      <p className="sb-result">
         {value
           ? format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale })
           : "null"}
@@ -62,14 +77,16 @@ function ControlledDateTimePicker(
 }
 
 const meta = {
-  title: "Components/DateTimePicker",
+  title: "DateTimePicker",
   component: DateTimePicker,
   tags: ["autodocs"],
   parameters: {
     docs: {
       description: {
-        component:
-          "`Popover`(기본) 및 `Dialog` 모달 오버레이를 지원하는 날짜/시간 선택 컴포넌트입니다. 12/24시간제, 분 간격, 날짜 범위 제한, 커스텀 `DayButton` 슬롯, 외부 모달 제어(`hideTrigger`)를 제공합니다."
+        component: bi(
+          "Overlay date & time picker supporting floating Popover (default), Dialog modal, externally controlled hideTrigger modal, date limits, locale, and custom DayButton slots.",
+          "Popover(기본), Dialog 모달, 외부 제어 hideTrigger 모달, 날짜 범위 제한, 다국어, 커스텀 DayButton 슬롯을 지원하는 날짜·시간 선택 컴포넌트입니다."
+        )
       }
     }
   },
@@ -104,14 +121,18 @@ export const DefaultPopover: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "기본 `Popover` 트리거 모드입니다. 12시간제(AM/PM 토글)와 선택 초기화(`clearable`) 버튼을 제공합니다."
+        story: bi(
+          "Default Popover trigger mode with 12-hour AM/PM toggle and clear button.",
+          "기본 Popover 트리거 모드입니다. 12시간제(AM/PM 토글)와 선택 초기화(clearable) 버튼을 제공합니다."
+        )
       }
     }
   },
   render: args => (
     <ControlledDateTimePicker
       {...args}
+      noteEn="Click the trigger to preview date/time edits. Cancel reverts without calling onChange."
+      noteKo="트리거를 눌러 날짜·시간 변경을 미리 보세요. 취소하면 onChange 없이 이전 값으로 복원됩니다."
       initialValue={new Date(2026, 4, 15, 14, 30, 0, 0)}
     />
   )
@@ -127,14 +148,18 @@ export const Hour24AndMinuteStep: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "24시간제(`hourCycle={24}`)와 5분 단위(`minuteStep={5}`) 옵션 조합입니다."
+        story: bi(
+          "24-hour cycle (AM/PM hidden) combined with 5-minute step intervals.",
+          "24시간제(AM/PM 숨김)와 5분 단위(minuteStep={5}) 옵션 조합입니다."
+        )
       }
     }
   },
   render: args => (
     <ControlledDateTimePicker
       {...args}
+      noteEn="Type 00-23 into the hour input or press ArrowUp/ArrowDown to wrap around."
+      noteKo="시간 입력란에 00~23을 직접 입력하거나 방향키(ArrowUp/ArrowDown)로 순환 증감해 보세요."
       initialValue={new Date(2026, 4, 15, 18, 25, 0, 0)}
     />
   )
@@ -149,14 +174,18 @@ export const DialogModal: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "트리거 버튼 클릭 시 중앙 모달(`Dialog`)로 날짜/시간 선택 패널을 표시합니다."
+        story: bi(
+          "Opens the picker inside a centered Radix Dialog modal.",
+          "트리거 버튼 클릭 시 중앙 Radix Dialog 모달로 날짜/시간 선택 패널을 표시합니다."
+        )
       }
     }
   },
   render: args => (
     <ControlledDateTimePicker
       {...args}
+      noteEn="Centered modal with sr-only DialogTitle and DialogDescription for screen readers."
+      noteKo="스크린 리더용 DialogTitle/DialogDescription이 포함된 중앙 모달 모드입니다."
       initialValue={new Date(2026, 4, 20, 9, 0, 0, 0)}
     />
   )
@@ -170,8 +199,12 @@ function ExternalControlledDialogExample(args: DateTimePickerProps) {
 
   return (
     <div className="flex min-w-[280px] flex-col items-start gap-3">
+      <StoryNote
+        en="Uses hideTrigger so your own button or workflow opens the dialog via open/onOpenChange."
+        ko="hideTrigger를 활성화해 외부 버튼이나 액션에서 open/onOpenChange 상태로 모달을 직접 엽니다."
+      />
       <Button type="button" onClick={() => setOpen(true)}>
-        외부 버튼으로 모달 열기
+        외부 버튼으로 모달 열기 / Open dialog
       </Button>
       <DateTimePicker
         {...args}
@@ -182,8 +215,7 @@ function ExternalControlledDialogExample(args: DateTimePickerProps) {
         value={value}
         onChange={setValue}
       />
-      <p className="w-full rounded-md bg-muted px-3 py-2 font-mono text-xs text-muted-foreground">
-        모달 값:{" "}
+      <p className="sb-result w-full">
         {value ? format(value, "yyyy-MM-dd HH:mm", { locale: ko }) : "null"}
       </p>
     </div>
@@ -199,8 +231,10 @@ export const ExternalControlledDialog: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`hideTrigger={true}`와 외부 `open`/`onOpenChange` 상태를 연결해 커스텀 버튼이나 액션에서 모달을 직접 여는 패턴입니다."
+        story: bi(
+          "Trigger-less modal controlled via external open / onOpenChange state.",
+          "hideTrigger와 외부 open/onOpenChange 상태를 연결해 제어하는 모달 패턴입니다."
+        )
       }
     }
   },
@@ -217,8 +251,10 @@ export const MinMaxAndWeekendDisabled: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`minDate`(오늘 -3일), `maxDate`(오늘 +30일), `disabledDate={isWeekend}`를 함께 적용해 선택 가능 날짜를 제한합니다."
+        story: bi(
+          "Restricts selection to -3 days through +30 days with weekends disabled.",
+          "minDate(오늘 -3일), maxDate(오늘 +30일), disabledDate={isWeekend}를 함께 적용해 선택 가능 날짜를 제한합니다."
+        )
       }
     }
   },
@@ -229,6 +265,8 @@ export const MinMaxAndWeekendDisabled: Story = {
     return (
       <ControlledDateTimePicker
         {...args}
+        noteEn="Dates outside [-3d, +30d] and all weekends are disabled."
+        noteKo="오늘 기준 -3일 ~ +30일 범위 밖 날짜와 주말은 비활성화됩니다."
         minDate={minDate}
         maxDate={maxDate}
         disabledDate={date => isWeekend(date)}
@@ -247,14 +285,18 @@ export const CustomDayButtonSlot: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`components={{ DayButton }}` 슬롯으로 기본 `CalendarDayButton`을 감싸 매월 5일 단위에 이벤트 점 마커를 표시합니다."
+        story: bi(
+          "Wraps CalendarDayButton via components={{ DayButton }} to render dots every 5th day.",
+          "components={{ DayButton }} 슬롯으로 기본 CalendarDayButton을 감싸 매월 5일 단위에 이벤트 점 마커를 표시합니다."
+        )
       }
     }
   },
   render: args => (
     <ControlledDateTimePicker
       {...args}
+      noteEn="Open the calendar to inspect indicator dots on days 5, 10, 15, 20, 25, and 30."
+      noteKo="달력을 열어 5일, 10일, 15일, 20일, 25일, 30일 하단의 이벤트 점 마커를 확인해 보세요."
       components={{ DayButton: CustomEventDayButton }}
       initialValue={new Date(2026, 4, 10, 15, 0, 0, 0)}
     />
@@ -284,14 +326,18 @@ export const EnglishLocaleAndCustomLabels: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`date-fns/locale`의 `enUS` 로케일과 `labels`·`placeholder` 옵션을 커스터마이즈해 다국어 UI로 구성한 예시입니다."
+        story: bi(
+          "Uses date-fns enUS locale with custom English labels and placeholder.",
+          "date-fns/locale의 enUS 로케일과 영문 labels·placeholder를 적용한 다국어 예시입니다."
+        )
       }
     }
   },
   render: args => (
     <ControlledDateTimePicker
       {...args}
+      noteEn="All labels (Selected, Hour, Min, Now, Cancel, Apply) are configurable via the labels prop."
+      noteKo="Selected, Hour, Min, Now, Cancel, Apply 등 모든 문구를 labels prop으로 재정의할 수 있습니다."
       initialValue={new Date(2026, 4, 15, 9, 45, 0, 0)}
     />
   )
@@ -306,14 +352,18 @@ export const Disabled: Story = {
   parameters: {
     docs: {
       description: {
-        story:
-          "`disabled={true}` 비활성화 상태입니다. 트리거 버튼과 초기화 버튼이 모두 차단됩니다."
+        story: bi(
+          "Disabled state blocks both the trigger button and clear button.",
+          "disabled={true} 상태에서는 트리거 버튼과 초기화 버튼이 모두 차단됩니다."
+        )
       }
     }
   },
   render: args => (
     <ControlledDateTimePicker
       {...args}
+      noteEn="Even when clearable is true, the clear button is hidden while disabled."
+      noteKo="clearable이 true여도 disabled 상태에서는 초기화 버튼이 숨겨집니다."
       initialValue={new Date(2026, 4, 15, 14, 30, 0, 0)}
     />
   )

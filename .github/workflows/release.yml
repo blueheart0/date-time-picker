@@ -1,0 +1,102 @@
+# Publishes @blueheart0/date-time-picker to npm.
+#
+# Never runs on its own: trigger manually from Actions → Release → Run workflow.
+# "publish" is off by default (dry run): runs all checks and `pnpm publish --dry-run`.
+# With "publish" on, publishes to npm with provenance, pushes tag v<version>, and creates a GitHub release.
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: "Really publish to npm (off = dry run)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/master' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "pnpm"
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Read package version
+        run: |
+          echo "VERSION=$(node -p "require('./package.json').version")" >> "$GITHUB_ENV"
+
+      - name: Type check
+        run: pnpm run typecheck
+
+      - name: Run BDD tests
+        run: pnpm run test:run
+
+      - name: Build library and demo
+        run: pnpm run build
+
+      - name: Smoke test ESM import
+        run: node --input-type=module -e "const m = await import('./dist/index.js'); if (typeof m.DateTimePicker !== 'function') throw new Error('Missing DateTimePicker export'); console.log('Exports:', Object.keys(m).length);"
+
+      - name: Check npm tarball
+        run: pnpm run pack:check
+
+      - name: Publish to npm${{ inputs.publish && '' || ' (dry run)' }}
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          flags="--access public --no-git-checks"
+          case "$VERSION" in *-*) flags="$flags --tag next" ;; esac
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            if [ "$PUBLISH" = "true" ]; then
+              echo "::error::The NPM_TOKEN secret is not set (Settings → Environments → npm → secrets)."
+              exit 1
+            fi
+            echo "::warning::Dry run: the NPM_TOKEN secret is not set, so the token was not checked."
+          else
+            echo "npm user for NPM_TOKEN: $(npm whoami)"
+          fi
+          if [ "$PUBLISH" = "true" ]; then
+            pnpm publish $flags --provenance
+          else
+            pnpm publish $flags --dry-run
+          fi
+
+      - name: Tag and GitHub release
+        if: inputs.publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git tag "v$VERSION"
+          git push origin "v$VERSION"
+          prerelease=""
+          case "$VERSION" in *-*) prerelease="--prerelease" ;; esac
+          gh release create "v$VERSION" --title "v$VERSION" --generate-notes $prerelease

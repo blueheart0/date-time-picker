@@ -13,11 +13,24 @@
   "bugs": {
     "url": "https://github.com/blueheart0/date-time-picker/issues"
   },
+  "license": "MIT",
+  "author": "blueheart0 (https://github.com/blueheart0)",
+  "keywords": [
+    "react",
+    "date-time-picker",
+    "datepicker",
+    "timepicker",
+    "calendar",
+    "shadcn-ui",
+    "radix-ui",
+    "tailwindcss"
+  ],
   "description": "Modern shadcn/ui-based DateTimePicker component library built with React 19, Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.",
   "type": "module",
   "files": [
     "dist",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "sideEffects": [
     "**/*.css"

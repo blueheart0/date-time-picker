@@ -1,0 +1,79 @@
+import { Canvas, Meta } from "@storybook/addon-docs/blocks";
+import * as DateTimePickerStories from "../../components/date-time-picker/date-time-picker.stories";
+import { En, Go, Ko } from "../i18n";
+
+<Meta title="Introduction" />
+
+<En>
+
+# date-time-picker
+
+Accessible date and time picker components for **React 18 / 19**, rebuilt on **shadcn/ui** (`new-york`), **Tailwind CSS v4**, **Radix UI**, **react-day-picker v10**, and **date-fns v4**.
+
+</En>
+<Ko>
+
+# date-time-picker
+
+**shadcn/ui** (`new-york`) · **Tailwind CSS v4** · **Radix UI** · **react-day-picker v10** · **date-fns v4** 기반으로 재구축한 접근성 높은 **React 18 / 19** 날짜·시간 선택 컴포넌트 라이브러리입니다.
+
+</Ko>
+
+<Canvas of={DateTimePickerStories.DefaultPopover} />
+
+<En>
+
+Use the **Language** and **Color scheme** controls in the Storybook toolbar to switch between English / Korean and Light / System / Dark (including Radix portals).
+
+## What you will find here
+
+| Section | What it shows |
+| --- | --- |
+| <Go to="docs/getting-started--docs">Getting started</Go> | Install, stylesheet loading, and minimal Popover / Dialog / Panel examples |
+| <Go to="docs/theming-dark-mode--docs">Theming & Dark mode</Go> | OKLCH CSS variables, `.dark` portal theming, and custom `DayButton` slots |
+| <Go to="docs/datetimepicker--docs">DateTimePicker</Go> | Popover, Dialog, external `hideTrigger` modal, date limits, locale, and disabled states |
+| <Go to="docs/datetimepickerpanel--docs">DateTimePickerPanel</Go> | Embeddable calendar + time panel with and without footer controls |
+| <Go to="docs/timepickerpanel--docs">TimePickerPanel</Go> | Standalone time selector with 12h/24h cycles, `minuteStep`, and noon/midnight presets |
+| <Go to="story/playground--playground">Playground</Go> | Try every core prop together in the Controls panel |
+
+## Design principles
+
+- **Draft before commit**: Inside overlays, edits update a preview draft and only invoke `onChange` when Confirm is clicked; Cancel and Escape restore the previous value.
+- **Fast time input**: Scrollable columns (`ScrollArea`), direct numeric input (`HH`/`mm`), and `ArrowUp`/`ArrowDown` wrap-around stepping share the same pure domain helpers.
+- **Verified boundaries**: Noon (`12:00 PM`), midnight (`12:00 AM`), leap years, and clamping are covered by 52 Gherkin BDD tests and StrykerJS mutation testing (97.94%).
+
+## Links
+
+- Website & Docs: [blueheart0.github.io/date-time-picker](https://blueheart0.github.io/date-time-picker/)
+- GitHub Repository: [github.com/blueheart0/date-time-picker](https://github.com/blueheart0/date-time-picker)
+- npm Package: [@blueheart0/date-time-picker](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+
+</En>
+<Ko>
+
+상단 Storybook 툴바의 **Language**와 **Color scheme**으로 영문/국문과 라이트/시스템/다크 모드(Radix 포털 포함)를 바로 전환할 수 있습니다.
+
+## 여기서 볼 수 있는 것
+
+| 구역 | 내용 |
+| --- | --- |
+| <Go to="docs/getting-started--docs">Getting started</Go> | 설치, 스타일시트 로드, Popover / Dialog / Panel 최소 예제 |
+| <Go to="docs/theming-dark-mode--docs">Theming & Dark mode</Go> | OKLCH CSS 변수, `.dark` 포털 테마 적용, 커스텀 `DayButton` 슬롯 |
+| <Go to="docs/datetimepicker--docs">DateTimePicker</Go> | Popover, Dialog, 외부 `hideTrigger` 모달, 날짜 제한, 다국어, 비활성화 |
+| <Go to="docs/datetimepickerpanel--docs">DateTimePickerPanel</Go> | 푸터 표시/숨김을 포함한 단독 임베딩 달력+시간 패널 |
+| <Go to="docs/timepickerpanel--docs">TimePickerPanel</Go> | 12/24시간제, `minuteStep`, 정오/자정 프리셋 단독 시간 패널 |
+| <Go to="story/playground--playground">Playground</Go> | Controls 패널에서 주요 옵션을 조합해 즉시 실험 |
+
+## 설계 원칙
+
+- **확인 전 임시 Draft**: 오버레이 내부 변경은 확인 클릭 시에만 `onChange`로 확정되며, 취소 또는 Escape 시 이전 값으로 복원됩니다.
+- **빠른 시간 입력**: `ScrollArea` 스크롤 컬럼, 숫자 직접 입력(`HH`/`mm`), `ArrowUp`/`ArrowDown` 순환 증감이 동일한 순수 도메인 함수를 공유합니다.
+- **검증된 경계값**: 정오(`12:00 PM`), 자정(`12:00 AM`), 윤년, 범위 클램핑을 52건의 Gherkin BDD 테스트와 StrykerJS 뮤테이션 테스트(97.94%)로 검증했습니다.
+
+## 링크
+
+- 웹사이트 및 문서: [blueheart0.github.io/date-time-picker/ko/](https://blueheart0.github.io/date-time-picker/ko/)
+- GitHub 저장소: [github.com/blueheart0/date-time-picker](https://github.com/blueheart0/date-time-picker)
+- npm 패키지: [@blueheart0/date-time-picker](https://www.npmjs.com/package/@blueheart0/date-time-picker)
+
+</Ko>

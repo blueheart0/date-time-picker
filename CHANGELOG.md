@@ -1,0 +1,19 @@
+# Changelog
+
+All notable changes to `@blueheart0/date-time-picker` are documented in this file.
+
+## 1.0.0 — 2026-12-20
+
+### Added
+- Rebuilt the component library on `shadcn/ui` (`new-york`), React 19 (peer `^18 || ^19`), TypeScript, Tailwind CSS v4, Radix UI, `react-day-picker` v10, and `date-fns` v4.
+- `DateTimePicker` with default `mode="popover"` and modal `mode="dialog"` (including externally controlled `hideTrigger` + `open` / `onOpenChange`).
+- Standalone `DateTimePickerPanel` and `TimePickerPanel` with scrollable hour/minute columns, direct numeric input (`HH` / `mm`), and `ArrowUp` / `ArrowDown` wrap-around stepping.
+- `hourCycle` (`12 | 24`), `minuteStep` (`1–30`), `clearable`, `minDate` / `maxDate` / `disabledDate`, `locale`, `labels`, `nowProvider`, and custom `components={{ DayButton }}` slot.
+- Dual ESM/CJS library build (`dist/index.js`, `dist/index.cjs`, `dist/index.d.ts`, `dist/styles.css`).
+- Bilingual GitHub Pages documentation site (`/`, `/ko/`, `/docs/*`) and Storybook 11 with MDX guides, light/auto/dark theming, and `en`/`ko` toolbar switching.
+- Gherkin BDD tests via `@amiceli/vitest-cucumber` (52 tests) and StrykerJS mutation testing (97.94% score).
+
+### Fixed
+- Invisible cancel button text from legacy styling.
+- Inverted initial AM/PM state and noon (`12:00 PM`) / midnight (`12:00 AM`) mapping errors.
+- Leap-year `dayOfYear` calculation drift in date utilities.

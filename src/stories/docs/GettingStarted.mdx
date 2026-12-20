@@ -1,0 +1,119 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { En, Ko } from "../i18n";
+
+<Meta title="Getting started" />
+
+<En>
+
+# Getting started
+
+## 1. Install
+
+```bash
+npm install @blueheart0/date-time-picker
+```
+
+Requires `react` and `react-dom` (`^18.0.0 || ^19.0.0`) as peer dependencies.
+
+## 2. Import the stylesheet
+
+Load the bundled CSS once in your application entry point (for example `main.tsx`):
+
+```tsx
+import "@blueheart0/date-time-picker/styles.css";
+```
+
+## 3. Minimal Popover example
+
+```tsx
+import { useState } from "react";
+import { DateTimePicker } from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
+
+export function AppointmentField() {
+  const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
+
+  return (
+    <DateTimePicker
+      value={value}
+      onChange={setValue}
+      mode="popover"
+      hourCycle={12}
+      minuteStep={5}
+      clearable
+    />
+  );
+}
+```
+
+## 4. Externally controlled Dialog (`hideTrigger`)
+
+```tsx
+<DateTimePicker
+  mode="dialog"
+  hideTrigger
+  open={open}
+  onOpenChange={setOpen}
+  value={value}
+  onChange={setValue}
+/>
+```
+
+</En>
+<Ko>
+
+# 시작하기
+
+## 1. 설치
+
+```bash
+npm install @blueheart0/date-time-picker
+```
+
+`react` 및 `react-dom` (`^18.0.0 || ^19.0.0`)이 `peerDependencies`로 필요합니다.
+
+## 2. 스타일시트 불러오기
+
+앱 진입점(예: `main.tsx`)에서 배포된 스타일시트를 한 번 임포트합니다.
+
+```tsx
+import "@blueheart0/date-time-picker/styles.css";
+```
+
+## 3. 기본 Popover 예제
+
+```tsx
+import { useState } from "react";
+import { DateTimePicker } from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
+
+export function AppointmentField() {
+  const [value, setValue] = useState<Date | null>(new Date(2026, 4, 15, 14, 30));
+
+  return (
+    <DateTimePicker
+      value={value}
+      onChange={setValue}
+      mode="popover"
+      hourCycle={12}
+      minuteStep={5}
+      clearable
+    />
+  );
+}
+```
+
+## 4. 외부 제어 모달 (`hideTrigger`)
+
+```tsx
+<DateTimePicker
+  mode="dialog"
+  hideTrigger
+  open={open}
+  onOpenChange={setOpen}
+  value={value}
+  onChange={setValue}
+/>
+```
+
+</Ko>
