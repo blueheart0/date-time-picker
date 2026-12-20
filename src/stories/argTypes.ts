@@ -1,0 +1,367 @@
+import { bi } from "./i18n";
+
+export const timePickerPanelArgTypes = {
+  value: {
+    description: bi("Current selected `Date` value.", "현재 선택된 `Date` 값입니다."),
+    table: { category: "Value", type: { summary: "Date" } },
+    control: false as const
+  },
+  onChange: {
+    description: bi(
+      "Called whenever hour, minute, or meridiem changes.",
+      "시, 분 또는 오전/오후가 바뀔 때마다 호출됩니다."
+    ),
+    table: { category: "Value", type: { summary: "(next: Date) => void" } },
+    control: false as const
+  },
+  hourCycle: {
+    description: bi(
+      "12-hour cycle with AM/PM toggle or 24-hour cycle.",
+      "12시간제(AM/PM 토글) 또는 24시간제를 선택합니다."
+    ),
+    control: "inline-radio" as const,
+    options: [12, 24],
+    table: {
+      category: "Time",
+      type: { summary: "12 | 24" },
+      defaultValue: { summary: "12" }
+    }
+  },
+  minuteStep: {
+    description: bi(
+      "Minute interval (clamped integer between 1 and 30).",
+      "분 선택 간격입니다(1~30 정수로 보정)."
+    ),
+    control: { type: "number" as const, min: 1, max: 30, step: 1 },
+    table: {
+      category: "Time",
+      type: { summary: "number" },
+      defaultValue: { summary: "1" }
+    }
+  },
+  locale: {
+    description: bi(
+      "`date-fns` locale used to resolve default labels.",
+      "기본 라벨 언어를 결정하는 `date-fns` 로케일입니다."
+    ),
+    control: false as const,
+    table: {
+      category: "Localization",
+      type: { summary: "Locale" },
+      defaultValue: { summary: "ko" }
+    }
+  },
+  labels: {
+    description: bi(
+      "Override Hour, Min, and AM/PM accessibility/visible labels.",
+      "시, 분, 오전/오후 표시 및 접근성 문구를 재정의합니다."
+    ),
+    control: "object" as const,
+    table: { category: "Localization", type: { summary: "TimePickerPanelLabels" } }
+  },
+  className: {
+    description: bi(
+      "Additional class name merged onto `[data-slot=\"time-picker-panel\"]`.",
+      "`[data-slot=\"time-picker-panel\"]`에 병합되는 클래스 이름입니다."
+    ),
+    control: "text" as const,
+    table: { category: "Theming & Slots", type: { summary: "string" } }
+  },
+  style: {
+    description: bi(
+      "Inline style object (accepts `--dtp-*` custom properties).",
+      "인라인 스타일 객체입니다(`--dtp-*` 변수 전달 가능)."
+    ),
+    control: "object" as const,
+    table: { category: "Theming & Slots", type: { summary: "CSSProperties" } }
+  }
+};
+
+const sharedPickerArgTypes = {
+  ...timePickerPanelArgTypes,
+  displayFormat: {
+    description: bi(
+      "Custom `date-fns` format string for the header summary.",
+      "상단 요약 영역에 적용할 커스텀 `date-fns` 포맷입니다."
+    ),
+    control: "text" as const,
+    table: { category: "Localization", type: { summary: "string" } }
+  },
+  minDate: {
+    description: bi(
+      "Minimum selectable date/time bound (inclusive).",
+      "선택 가능한 최소 일시 제한(포함)입니다."
+    ),
+    control: false as const,
+    table: { category: "Constraints", type: { summary: "Date" } }
+  },
+  maxDate: {
+    description: bi(
+      "Maximum selectable date/time bound (inclusive).",
+      "선택 가능한 최대 일시 제한(포함)입니다."
+    ),
+    control: false as const,
+    table: { category: "Constraints", type: { summary: "Date" } }
+  },
+  disabledDate: {
+    description: bi(
+      "Predicate returning `true` for calendar days that should be disabled.",
+      "비활성화할 날짜에 `true`를 반환하는 판별 함수입니다."
+    ),
+    control: false as const,
+    table: {
+      category: "Constraints",
+      type: { summary: "(date: Date) => boolean" }
+    }
+  },
+  nowProvider: {
+    description: bi(
+      "Injectable clock function used when pressing Now.",
+      "`현재` 버튼 클릭 시 사용할 시계 주입 함수입니다."
+    ),
+    control: false as const,
+    table: {
+      category: "Constraints",
+      type: { summary: "() => Date" },
+      defaultValue: { summary: "() => new Date()" }
+    }
+  },
+  components: {
+    description: bi(
+      "Custom slot overrides (`{ DayButton }`).",
+      "커스텀 셀 슬롯(`{ DayButton }`) 재정의 객체입니다."
+    ),
+    control: false as const,
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerComponents" }
+    }
+  },
+  theme: {
+    description: bi(
+      "Built-in color preset applied via `.dtp-theme-*` class.",
+      "`.dtp-theme-*` 클래스를 적용하는 내장 색상 프리셋입니다."
+    ),
+    control: "inline-radio" as const,
+    options: ["neutral", "ocean", "emerald", "amber", "rose"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: '"neutral" | "ocean" | "emerald" | "amber" | "rose"' },
+      defaultValue: { summary: '"neutral"' }
+    }
+  },
+  density: {
+    description: bi(
+      "Compact sizing preset for dense sidebars and forms.",
+      "좁은 사이드바·백오피스용 크기 밀도 프리셋입니다."
+    ),
+    control: "inline-radio" as const,
+    options: ["default", "compact"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: '"default" | "compact"' },
+      defaultValue: { summary: '"default"' }
+    }
+  },
+  classNames: {
+    description: bi(
+      "Per-slot class overrides (`panel`, `header`, `calendar`, `timePanel`, `footer`).",
+      "파트별 클래스 오버라이드(`panel`, `header`, `calendar`, `timePanel`, `footer`)."
+    ),
+    control: false as const,
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerClassNames" }
+    }
+  }
+};
+
+export const dateTimePickerPanelArgTypes = {
+  ...sharedPickerArgTypes,
+  onChange: {
+    description: bi(
+      "Called immediately when draft date or time changes.",
+      "날짜 또는 시간 draft가 변경될 때마다 즉시 호출됩니다."
+    ),
+    table: { category: "Value", type: { summary: "(next: Date) => void" } },
+    control: false as const
+  },
+  onConfirm: {
+    description: bi(
+      "Called with the clamped timestamp when Confirm is clicked.",
+      "`확인` 클릭 시 범위로 보정된 `Date`와 함께 호출됩니다."
+    ),
+    table: { category: "Value", type: { summary: "(confirmed: Date) => void" } },
+    control: false as const
+  },
+  onCancel: {
+    description: bi(
+      "Called when Cancel resets the draft back to `value`.",
+      "`취소` 클릭 시 draft를 원래 `value`로 되돌리며 호출됩니다."
+    ),
+    table: { category: "Value", type: { summary: "() => void" } },
+    control: false as const
+  },
+  showFooter: {
+    description: bi(
+      "Show or hide the Now / Cancel / Confirm footer bar.",
+      "하단 현재 / 취소 / 확인 푸터 표시 여부를 제어합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "true" }
+    }
+  }
+};
+
+export const dateTimePickerArgTypes = {
+  ...sharedPickerArgTypes,
+  value: {
+    description: bi(
+      "Controlled selected `Date` value (or `null` when empty).",
+      "제어 모드의 선택 일시(`Date` 또는 빈 값 `null`)입니다."
+    ),
+    table: { category: "Value", type: { summary: "Date | null" } },
+    control: false as const
+  },
+  defaultValue: {
+    description: bi(
+      "Initial value for uncontrolled usage.",
+      "비제어 모드의 초기 선택 값입니다."
+    ),
+    table: {
+      category: "Value",
+      type: { summary: "Date | null" },
+      defaultValue: { summary: "null" }
+    },
+    control: false as const
+  },
+  onChange: {
+    description: bi(
+      "Called on Confirm or when the clear button resets to `null`.",
+      "`확인` 클릭 또는 초기화(`X`) 시 호출됩니다."
+    ),
+    table: {
+      category: "Value",
+      type: { summary: "(date: Date | null) => void" }
+    },
+    control: false as const
+  },
+  mode: {
+    description: bi(
+      "`popover`: floating trigger overlay. `dialog`: centered Radix modal.",
+      "`popover`: 플로팅 트리거 오버레이. `dialog`: 중앙 Radix 모달."
+    ),
+    control: "inline-radio" as const,
+    options: ["popover", "dialog"],
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: '"popover" | "dialog"' },
+      defaultValue: { summary: '"popover"' }
+    }
+  },
+  open: {
+    description: bi(
+      "Controlled overlay open state.",
+      "제어 모드의 오버레이 열림 상태입니다."
+    ),
+    control: "boolean" as const,
+    table: { category: "Overlay & Layout", type: { summary: "boolean" } }
+  },
+  defaultOpen: {
+    description: bi(
+      "Initial open state for uncontrolled usage.",
+      "비제어 모드의 초기 열림 상태입니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  onOpenChange: {
+    description: bi(
+      "Called whenever the overlay opens or closes.",
+      "오버레이가 열리거나 닫힐 때 호출됩니다."
+    ),
+    control: false as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "(open: boolean) => void" }
+    }
+  },
+  onClose: {
+    description: bi(
+      "Convenience callback invoked only when closing.",
+      "오버레이가 닫힐 때만 호출되는 콜백입니다."
+    ),
+    control: false as const,
+    table: { category: "Overlay & Layout", type: { summary: "() => void" } }
+  },
+  hideTrigger: {
+    description: bi(
+      "Hides the built-in trigger button for externally controlled modals.",
+      "외부 상태로 모달을 제어할 때 기본 트리거 버튼을 숨깁니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  clearable: {
+    description: bi(
+      "Shows a clear (`X`) button when a value is selected.",
+      "값이 선택된 경우 초기화(`X`) 버튼을 표시합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  disabled: {
+    description: bi(
+      "Disables trigger and clear button interactions.",
+      "트리거와 초기화 버튼 상호작용을 비활성화합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  placeholder: {
+    description: bi(
+      "Trigger text shown when value is `null` (auto-localized by `locale`).",
+      "값이 `null`일 때 표시할 문구입니다(`locale`에 따라 자동 기본값)."
+    ),
+    control: "text" as const,
+    table: { category: "Localization", type: { summary: "string" } }
+  },
+  labels: {
+    description: bi(
+      "Override all panel, clear, and accessible dialog labels.",
+      "패널·초기화·다이얼로그 접근성 문구를 일괄 재정의합니다."
+    ),
+    control: "object" as const,
+    table: { category: "Localization", type: { summary: "DateTimePickerLabels" } }
+  },
+  classNames: {
+    description: bi(
+      "Per-slot classes forwarded to both trigger and Radix portal (`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`).",
+      "트리거와 Radix 포털 모두에 전달되는 파트별 클래스(`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`)."
+    ),
+    control: false as const,
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerClassNames" }
+    }
+  }
+};

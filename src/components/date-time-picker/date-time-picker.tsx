@@ -26,7 +26,15 @@ import {
   type DateTimePickerComponents,
   type DateTimePickerPanelLabels
 } from "./date-time-picker-panel";
-import { dateTimePickerStyles as styles } from "./date-time-picker.styles";
+import {
+  dateTimePickerStyles as styles,
+  dtpDensityClassMap,
+  dtpThemeClassMap,
+  resolveDefaultLabels,
+  type DateTimePickerClassNames,
+  type DateTimePickerDensity,
+  type DateTimePickerTheme
+} from "./date-time-picker.styles";
 
 export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
   clear?: string;
@@ -57,7 +65,11 @@ export interface DateTimePickerProps {
   components?: DateTimePickerComponents;
   labels?: DateTimePickerLabels;
   nowProvider?: () => Date;
+  theme?: DateTimePickerTheme;
+  density?: DateTimePickerDensity;
+  style?: React.CSSProperties;
   className?: string;
+  classNames?: DateTimePickerClassNames;
 }
 
 export function DateTimePicker({
@@ -73,7 +85,7 @@ export function DateTimePicker({
   minuteStep = 1,
   locale = ko,
   displayFormat,
-  placeholder = "날짜와 시간을 선택하세요",
+  placeholder,
   disabled = false,
   clearable = false,
   hideTrigger = false,
@@ -83,8 +95,17 @@ export function DateTimePicker({
   components,
   labels,
   nowProvider = () => new Date(),
-  className
+  theme,
+  density,
+  style,
+  className,
+  classNames
 }: DateTimePickerProps) {
+  const defaults = resolveDefaultLabels(locale);
+  const resolvedPlaceholder = placeholder ?? defaults.placeholder;
+  const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
+  const densityClass = density ? dtpDensityClassMap[density] : undefined;
+
   const isValueControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] =
     React.useState<Date | null>(defaultValue);
@@ -137,7 +158,7 @@ export function DateTimePicker({
         formatStr: displayFormat,
         hourCycle
       })
-    : placeholder;
+    : resolvedPlaceholder;
 
   const triggerButton = (
     <Button
@@ -145,12 +166,14 @@ export function DateTimePicker({
       variant="outline"
       disabled={disabled}
       data-slot="date-time-picker-trigger"
+      data-placeholder={!currentValue ? "true" : undefined}
       className={cn(
         styles.triggerButton,
-        !currentValue && styles.triggerPlaceholder
+        !currentValue && styles.triggerPlaceholder,
+        classNames?.trigger
       )}
     >
-      <CalendarClockIcon className="size-4 shrink-0 text-muted-foreground" />
+      <CalendarClockIcon className="size-4 shrink-0 text-[var(--dtp-muted-fg,var(--muted-foreground))]" />
       <span className="truncate">{formattedTriggerText}</span>
     </Button>
   );
@@ -170,6 +193,7 @@ export function DateTimePicker({
       components={components}
       labels={labels}
       nowProvider={nowProvider}
+      classNames={classNames}
     />
   );
 
@@ -181,15 +205,25 @@ export function DateTimePicker({
         {!hideTrigger && (
           <div
             data-slot="date-time-picker"
-            className={cn(styles.triggerWrapper, className)}
+            data-theme={theme}
+            data-density={density}
+            style={style}
+            className={cn(
+              styles.triggerWrapper,
+              themeClass,
+              densityClass,
+              classNames?.root,
+              className
+            )}
           >
             <DialogTrigger asChild>{triggerButton}</DialogTrigger>
             {showClearButton && (
               <button
                 type="button"
-                aria-label={labels?.clear ?? "선택 초기화"}
+                data-slot="date-time-picker-clear"
+                aria-label={labels?.clear ?? defaults.clear}
                 onClick={handleClear}
-                className={styles.clearButton}
+                className={cn(styles.clearButton, classNames?.clearButton)}
               >
                 <XIcon className="size-3.5" />
               </button>
@@ -198,16 +232,25 @@ export function DateTimePicker({
         )}
         <DialogContent
           showCloseButton={false}
-          className={styles.dialogContent}
+          data-theme={theme}
+          data-density={density}
+          style={style}
+          className={cn(
+            styles.dialogContent,
+            themeClass,
+            densityClass,
+            classNames?.content
+          )}
         >
           <DialogTitle className="sr-only">
-            {labels?.dialogTitle ?? "날짜 및 시간 선택"}
+            {labels?.dialogTitle ?? defaults.dialogTitle}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            {labels?.dialogDescription ??
-              "달력에서 날짜를 고르고 시간과 분을 선택한 뒤 확인 버튼을 누르세요."}
+            {labels?.dialogDescription ?? defaults.dialogDescription}
           </DialogDescription>
-          {panelElement}
+          <div data-slot="date-time-picker-content" className="contents">
+            {panelElement}
+          </div>
         </DialogContent>
       </Dialog>
     );
@@ -218,23 +261,45 @@ export function DateTimePicker({
       {!hideTrigger && (
         <div
           data-slot="date-time-picker"
-          className={cn(styles.triggerWrapper, className)}
+          data-theme={theme}
+          data-density={density}
+          style={style}
+          className={cn(
+            styles.triggerWrapper,
+            themeClass,
+            densityClass,
+            classNames?.root,
+            className
+          )}
         >
           <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
           {showClearButton && (
             <button
               type="button"
-              aria-label={labels?.clear ?? "선택 초기화"}
+              data-slot="date-time-picker-clear"
+              aria-label={labels?.clear ?? defaults.clear}
               onClick={handleClear}
-              className={styles.clearButton}
+              className={cn(styles.clearButton, classNames?.clearButton)}
             >
               <XIcon className="size-3.5" />
             </button>
           )}
         </div>
       )}
-      <PopoverContent className={styles.popoverContent}>
-        {panelElement}
+      <PopoverContent
+        data-theme={theme}
+        data-density={density}
+        style={style}
+        className={cn(
+          styles.popoverContent,
+          themeClass,
+          densityClass,
+          classNames?.content
+        )}
+      >
+        <div data-slot="date-time-picker-content" className="contents">
+          {panelElement}
+        </div>
       </PopoverContent>
     </Popover>
   );

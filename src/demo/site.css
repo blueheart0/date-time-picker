@@ -715,6 +715,28 @@ body {
   color: var(--foreground);
 }
 
+.theme-swatch {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 9999px;
+  margin-right: 0.35rem;
+  vertical-align: -1px;
+}
+
+.theme-showcase-grid {
+  display: grid;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+@media (max-width: 960px) {
+  .theme-showcase-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 768px) {
   .home {
     padding: 2.25rem 1rem 2.5rem;

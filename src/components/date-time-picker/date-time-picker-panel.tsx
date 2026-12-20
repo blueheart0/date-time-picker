@@ -11,7 +11,16 @@ import {
   normalizeToMinute,
   type HourCycle
 } from "@/lib/date-time";
-import { dateTimePickerStyles as styles } from "./date-time-picker.styles";
+import { cn } from "@/lib/utils";
+import {
+  dateTimePickerStyles as styles,
+  dtpDensityClassMap,
+  dtpThemeClassMap,
+  resolveDefaultLabels,
+  type DateTimePickerClassNames,
+  type DateTimePickerDensity,
+  type DateTimePickerTheme
+} from "./date-time-picker.styles";
 import {
   TimePickerPanel,
   type TimePickerPanelLabels
@@ -44,6 +53,14 @@ export interface DateTimePickerPanelProps {
   labels?: DateTimePickerPanelLabels;
   showFooter?: boolean;
   nowProvider?: () => Date;
+  theme?: DateTimePickerTheme;
+  density?: DateTimePickerDensity;
+  style?: React.CSSProperties;
+  className?: string;
+  classNames?: Pick<
+    DateTimePickerClassNames,
+    "panel" | "header" | "calendar" | "timePanel" | "footer"
+  >;
 }
 
 export function DateTimePickerPanel({
@@ -61,8 +78,17 @@ export function DateTimePickerPanel({
   components,
   labels,
   showFooter = true,
-  nowProvider = () => new Date()
+  nowProvider = () => new Date(),
+  theme,
+  density,
+  style,
+  className,
+  classNames
 }: DateTimePickerPanelProps) {
+  const defaults = resolveDefaultLabels(locale);
+  const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
+  const densityClass = density ? dtpDensityClassMap[density] : undefined;
+
   const [draft, setDraft] = React.useState<Date>(() => normalizeToMinute(value));
   const [month, setMonth] = React.useState<Date>(() => normalizeToMinute(value));
 
@@ -119,10 +145,25 @@ export function DateTimePickerPanel({
     : new Date(draft.getFullYear() + 50, 11, 1);
 
   return (
-    <div data-slot="date-time-picker-panel" className={styles.panelRoot}>
-      <div className={styles.panelHeader}>
+    <div
+      data-slot="date-time-picker-panel"
+      data-theme={theme}
+      data-density={density}
+      style={style}
+      className={cn(
+        styles.panelRoot,
+        themeClass,
+        densityClass,
+        classNames?.panel,
+        className
+      )}
+    >
+      <div
+        data-slot="date-time-picker-header"
+        className={cn(styles.panelHeader, classNames?.header)}
+      >
         <span className={styles.panelHeaderLabel}>
-          {labels?.selected ?? "선택 일시"}
+          {labels?.selected ?? defaults.selected}
         </span>
         <span
           data-testid="datetime-summary"
@@ -133,7 +174,10 @@ export function DateTimePickerPanel({
       </div>
 
       <div className={styles.panelBody}>
-        <div className={styles.calendarWrapper}>
+        <div
+          data-slot="date-time-picker-calendar"
+          className={cn(styles.calendarWrapper, classNames?.calendar)}
+        >
           <Calendar
             mode="single"
             locale={locale}
@@ -156,14 +200,19 @@ export function DateTimePickerPanel({
           onChange={updateDraft}
           hourCycle={hourCycle}
           minuteStep={minuteStep}
+          locale={locale}
           labels={labels}
+          className={classNames?.timePanel}
         />
       </div>
 
       {showFooter && (
-        <div className={styles.panelFooter}>
+        <div
+          data-slot="date-time-picker-footer"
+          className={cn(styles.panelFooter, classNames?.footer)}
+        >
           <Button type="button" variant="ghost" size="sm" onClick={handleNow}>
-            {labels?.now ?? "현재"}
+            {labels?.now ?? defaults.now}
           </Button>
           <div className={styles.footerActions}>
             <Button
@@ -172,10 +221,10 @@ export function DateTimePickerPanel({
               size="sm"
               onClick={handleCancel}
             >
-              {labels?.cancel ?? "취소"}
+              {labels?.cancel ?? defaults.cancel}
             </Button>
             <Button type="button" size="sm" onClick={handleConfirm}>
-              {labels?.confirm ?? "확인"}
+              {labels?.confirm ?? defaults.confirm}
             </Button>
           </div>
         </div>

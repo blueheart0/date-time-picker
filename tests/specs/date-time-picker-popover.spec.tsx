@@ -322,7 +322,7 @@ describeFeature(feature, ({ Scenario }) => {
             const placeholderTrigger = screen.getByRole("button", {
               name: "일시 선택"
             });
-            expect(placeholderTrigger).toHaveClass("text-muted-foreground");
+            expect(placeholderTrigger).toHaveAttribute("data-placeholder", "true");
             expect(
               screen.queryByRole("button", { name: "선택 초기화" })
             ).not.toBeInTheDocument();
@@ -333,7 +333,7 @@ describeFeature(feature, ({ Scenario }) => {
             const selectedTrigger = screen.getByRole("button", {
               name: "2026-05-15 09:15"
             });
-            expect(selectedTrigger).not.toHaveClass("text-muted-foreground");
+            expect(selectedTrigger).not.toHaveAttribute("data-placeholder");
             expect(
               screen.getByRole("button", { name: "선택 초기화" })
             ).toBeInTheDocument();

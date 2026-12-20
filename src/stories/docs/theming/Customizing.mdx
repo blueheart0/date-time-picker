@@ -1,0 +1,95 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import * as RecipeStories from "../../CustomizingStyles.stories";
+import { En, Ko } from "../../i18n";
+
+<Meta title="Theming/Customizing styles" />
+
+<En>
+
+# Customizing styles
+
+Use the `classNames` prop or stable `[data-slot="..."]` CSS selectors to target any part of the picker cleanly—including elements rendered inside Radix portals.
+
+## Style props
+
+| Prop | Scope | Forwarded to portal? |
+| --- | --- | --- |
+| `theme` | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose"` | Yes |
+| `density` | `"default" \| "compact"` | Yes |
+| `style` | Inline CSSProperties (e.g. `--dtp-radius`, `--dtp-accent`) | Yes |
+| `className` | Extra class on root wrapper (or panel root) | No (use `classNames.content` for overlay) |
+| `classNames` | `{ root, trigger, clearButton, content, panel, header, calendar, timePanel, footer }` | Yes |
+| `components` | `{ DayButton }` custom calendar day cell component | Yes |
+
+## Public `[data-slot]` selectors
+
+| Selector | Target element |
+| --- | --- |
+| `[data-slot="date-time-picker"]` | Trigger wrapper element |
+| `[data-slot="date-time-picker-trigger"]` | Trigger button |
+| `[data-slot="date-time-picker-clear"]` | Clear (`X`) button |
+| `[data-slot="date-time-picker-content"]` | Inner portal wrapper around the panel |
+| `[data-slot="date-time-picker-panel"]` | Panel root (header + body + footer) |
+| `[data-slot="date-time-picker-header"]` | Colored summary bar at the top of the panel |
+| `[data-slot="date-time-picker-calendar"]` | Calendar container |
+| `[data-slot="calendar-day-button"]` | Individual calendar day button (`[data-selected="true"]`, `[data-today="true"]`) |
+| `[data-slot="time-picker-panel"]` | Time picker panel root |
+| `[data-slot="time-picker-inputs"]` | Numeric `HH` / `mm` inputs + AM/PM section |
+| `[data-slot="time-picker-meridiem"]` | AM/PM toggle group |
+| `[data-slot="time-picker-columns"]` | Scrollable hour & minute columns |
+| `[data-slot="date-time-picker-footer"]` | Bottom Now / Cancel / Confirm footer bar |
+
+</En>
+<Ko>
+
+# 스타일 커스터마이징
+
+`classNames` prop 또는 안정적인 공개 `[data-slot="..."]` CSS 선택자를 사용해 Radix 포털 내부 요소까지 깔끔하게 스타일링할 수 있습니다.
+
+## 스타일 관련 Props
+
+| Prop | 적용 범위 | 포털 전달 여부 |
+| --- | --- | --- |
+| `theme` | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose"` | 전달됨 |
+| `density` | `"default" \| "compact"` | 전달됨 |
+| `style` | 인라인 CSSProperties (예: `--dtp-radius`, `--dtp-accent`) | 전달됨 |
+| `className` | 루트 래퍼(또는 인라인 패널 루트)에 추가할 클래스 | 미전달 (`classNames.content` 사용) |
+| `classNames` | `{ root, trigger, clearButton, content, panel, header, calendar, timePanel, footer }` | 전달됨 |
+| `components` | `{ DayButton }` 커스텀 달력 날짜 셀 컴포넌트 | 전달됨 |
+
+## 공개 `[data-slot]` 선택자
+
+| 선택자 | 대상 요소 |
+| --- | --- |
+| `[data-slot="date-time-picker"]` | 트리거 래퍼 요소 |
+| `[data-slot="date-time-picker-trigger"]` | 트리거 버튼 |
+| `[data-slot="date-time-picker-clear"]` | 초기화(`X`) 버튼 |
+| `[data-slot="date-time-picker-content"]` | 포털 내부 패널 래퍼 |
+| `[data-slot="date-time-picker-panel"]` | 패널 루트(헤더 + 본문 + 푸터) |
+| `[data-slot="date-time-picker-header"]` | 상단 선택 일시 요약 바 |
+| `[data-slot="date-time-picker-calendar"]` | 달력 컨테이너 |
+| `[data-slot="calendar-day-button"]` | 개별 날짜 버튼 (`[data-selected="true"]`, `[data-today="true"]`) |
+| `[data-slot="time-picker-panel"]` | 시간 패널 루트 |
+| `[data-slot="time-picker-inputs"]` | `HH` / `mm` 숫자 입력 및 AM/PM 영역 |
+| `[data-slot="time-picker-meridiem"]` | AM/PM 토글 그룹 |
+| `[data-slot="time-picker-columns"]` | 시·분 스크롤 목록 컬럼 |
+| `[data-slot="date-time-picker-footer"]` | 하단 현재 / 취소 / 확인 푸터 바 |
+
+</Ko>
+
+<Source
+  language="tsx"
+  dark
+  code={`<DateTimePicker
+  theme="ocean"
+  density="compact"
+  classNames={{
+    trigger: "rounded-full px-4",
+    header: "bg-gradient-to-r from-indigo-600 to-sky-500",
+    footer: "bg-slate-50 dark:bg-slate-900"
+  }}
+  style={{ "--dtp-radius": "0.875rem" } as React.CSSProperties}
+/>`}
+/>
+
+<Canvas of={RecipeStories.SlotClassNamesOverride} sourceState="none" />

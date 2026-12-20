@@ -6,6 +6,7 @@ import {
   CalendarDayButton,
   DateTimePicker,
   DateTimePickerPanel,
+  type DateTimePickerTheme,
   type HourCycle
 } from "@/index";
 import { Button } from "@/components/ui/button";
@@ -28,14 +29,25 @@ type Scheme = "light" | "system" | "dark";
 type DemoMode = "popover" | "dialog" | "external" | "inline";
 type SnippetTab = "popover" | "dialog" | "inline";
 
-const SNIPPETS: Record<
-  SnippetTab,
-  { title: string; code: string }
-> = {
+const THEME_OPTIONS: readonly {
+  id: DateTimePickerTheme;
+  label: string;
+  swatch: string;
+  accentCss: string;
+}[] = [
+  { id: "neutral", label: "Neutral", swatch: "#18181b", accentCss: "oklch(0.205 0 0)" },
+  { id: "ocean", label: "Ocean", swatch: "#2563eb", accentCss: "oklch(0.52 0.17 248)" },
+  { id: "emerald", label: "Emerald", swatch: "#059669", accentCss: "oklch(0.51 0.14 162)" },
+  { id: "amber", label: "Amber", swatch: "#d97706", accentCss: "oklch(0.58 0.16 68)" },
+  { id: "rose", label: "Rose", swatch: "#e11d48", accentCss: "oklch(0.55 0.19 14)" }
+];
+
+const SNIPPETS: Record<SnippetTab, { title: string; code: string }> = {
   popover: {
     title: "AppointmentField.tsx",
     code: `import { useState } from "react";
 import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { enUS } from "date-fns/locale";
 import "@blueheart0/date-time-picker/styles.css";
 
 export function AppointmentField() {
@@ -45,6 +57,8 @@ export function AppointmentField() {
     <DateTimePicker
       value={value}
       onChange={setValue}
+      locale={enUS}
+      theme="ocean"
       mode="popover"
       hourCycle={12}
       minuteStep={5}
@@ -70,6 +84,8 @@ export function ControlledModal() {
       </button>
       <DateTimePicker
         mode="dialog"
+        theme="emerald"
+        density="compact"
         hideTrigger
         open={open}
         onOpenChange={setOpen}
@@ -93,6 +109,7 @@ export function InlineSchedulePanel() {
     <DateTimePickerPanel
       value={value}
       onChange={setValue}
+      theme="amber"
       hourCycle={24}
       minuteStep={10}
       showFooter={false}
@@ -116,7 +133,7 @@ function CustomEventDayButton(
       {hasEvent && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 size-1 rounded-full bg-primary"
+          className="pointer-events-none absolute bottom-1 size-1 rounded-full bg-[var(--dtp-accent,var(--primary))]"
         />
       )}
     </div>
@@ -169,11 +186,7 @@ function CodeBlock({
           <pre>
             <code>{code}</code>
           </pre>
-          <button
-            type="button"
-            className="code-copy-btn"
-            onClick={handleCopy}
-          >
+          <button type="button" className="code-copy-btn" onClick={handleCopy}>
             {copied ? (
               <CheckIcon className="size-3.5" />
             ) : (
@@ -262,25 +275,12 @@ function HomePage({
 }) {
   const t = strings(lang);
   const activeLocale = lang === "ko" ? ko : enUS;
-  const englishLabels = React.useMemo(
-    () => ({
-      selected: "Selected",
-      hour: "Hour",
-      minute: "Min",
-      meridiem: "AM/PM",
-      now: "Now",
-      cancel: "Cancel",
-      confirm: "Confirm",
-      clear: "Clear selection",
-      dialogTitle: "Select date and time",
-      dialogDescription: "Pick a date and time, then confirm."
-    }),
-    []
-  );
 
   const [demoMode, setDemoMode] = React.useState<DemoMode>("popover");
   const [hourCycle, setHourCycle] = React.useState<HourCycle>(12);
   const [minuteStep, setMinuteStep] = React.useState<number>(5);
+  const [theme, setTheme] = React.useState<DateTimePickerTheme>("ocean");
+  const [compact, setCompact] = React.useState(false);
   const [clearable, setClearable] = React.useState(true);
   const [useConstraints, setUseConstraints] = React.useState(false);
   const [useCustomDay, setUseCustomDay] = React.useState(false);
@@ -291,6 +291,9 @@ function HomePage({
   );
   const [inlineValue, setInlineValue] = React.useState<Date>(
     () => new Date(2026, 4, 15, 14, 30, 0, 0)
+  );
+  const [themeValue, setThemeValue] = React.useState<Date>(
+    () => new Date(2026, 4, 20, 10, 30, 0, 0)
   );
   const [externalOpen, setExternalOpen] = React.useState(false);
 
@@ -309,9 +312,7 @@ function HomePage({
   const customComponents = useCustomDay
     ? { DayButton: CustomEventDayButton }
     : undefined;
-  const labels = lang === "ko" ? undefined : englishLabels;
-  const placeholder =
-    lang === "ko" ? "날짜와 시간을 선택하세요" : "Select date & time";
+  const density = compact ? "compact" : "default";
 
   const activeSnippet = SNIPPETS[snippetTab];
   const displayValue = demoMode === "inline" ? inlineValue : pickerValue;
@@ -323,6 +324,26 @@ function HomePage({
         : demoMode === "external"
           ? t.demo.hintExternal
           : t.demo.hintInline;
+
+  const selectedThemeMeta =
+    THEME_OPTIONS.find(option => option.id === theme) ?? THEME_OPTIONS[0]!;
+  const liveThemeCss = `import "@blueheart0/date-time-picker/styles.css";
+
+// 1. Built-in preset prop (forwarded to Radix portals)
+<DateTimePicker
+  theme="${theme}"
+  density="${density}"
+  locale={${lang === "ko" ? "ko" : "enUS"}}
+/>
+
+// 2. Or override --dtp-* variables directly in CSS
+.custom-picker {
+  --dtp-accent: ${selectedThemeMeta.accentCss};
+  --dtp-radius: ${compact ? "0.375rem" : "0.75rem"};
+  --dtp-cell-size: ${compact ? "1.75rem" : "2rem"};
+}`;
+
+  const sbThemeUrl = `${STORYBOOK_URL}${lang === "ko" ? "?path=/docs/theming-overview--docs&globals=locale:ko" : "?path=/docs/theming-overview--docs"}`;
 
   return (
     <main className="home">
@@ -342,7 +363,13 @@ function HomePage({
             </a>
           </Button>
           <Button asChild variant="outline">
-            <a href={STORYBOOK_URL}>
+            <a
+              href={
+                lang === "ko"
+                  ? `${STORYBOOK_URL}?globals=locale:ko`
+                  : STORYBOOK_URL
+              }
+            >
               {t.hero.storybook}
               <ExternalLinkIcon className="size-3.5" />
             </a>
@@ -429,45 +456,78 @@ function HomePage({
 
           <span className="hero-demo-spacer" />
 
-          <label className="toggle-label">
-            <input
-              type="checkbox"
-              checked={clearable}
-              onChange={event => setClearable(event.target.checked)}
-            />
-            {t.demo.clearable}
-          </label>
-          <label className="toggle-label">
-            <input
-              type="checkbox"
-              checked={useConstraints}
-              onChange={event => setUseConstraints(event.target.checked)}
-            />
-            {t.demo.constraints}
-          </label>
-          <label className="toggle-label">
-            <input
-              type="checkbox"
-              checked={useCustomDay}
-              onChange={event => setUseCustomDay(event.target.checked)}
-            />
-            {t.demo.customDay}
-          </label>
+          <div
+            className="control-chip-group"
+            role="group"
+            aria-label={t.demo.themeLabel}
+          >
+            {THEME_OPTIONS.map(option => (
+              <button
+                key={option.id}
+                type="button"
+                className="control-chip"
+                aria-pressed={theme === option.id}
+                onClick={() => setTheme(option.id)}
+              >
+                <span
+                  aria-hidden="true"
+                  className="theme-swatch"
+                  style={{ backgroundColor: option.swatch }}
+                />
+                {option.label}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="hero-demo-stage">
+          <div className="flex flex-wrap items-center gap-4">
+            <label className="toggle-label">
+              <input
+                type="checkbox"
+                checked={compact}
+                onChange={event => setCompact(event.target.checked)}
+              />
+              {t.demo.compact}
+            </label>
+            <label className="toggle-label">
+              <input
+                type="checkbox"
+                checked={clearable}
+                onChange={event => setClearable(event.target.checked)}
+              />
+              {t.demo.clearable}
+            </label>
+            <label className="toggle-label">
+              <input
+                type="checkbox"
+                checked={useConstraints}
+                onChange={event => setUseConstraints(event.target.checked)}
+              />
+              {t.demo.constraints}
+            </label>
+            <label className="toggle-label">
+              <input
+                type="checkbox"
+                checked={useCustomDay}
+                onChange={event => setUseCustomDay(event.target.checked)}
+              />
+              {t.demo.customDay}
+            </label>
+          </div>
+
           <div className="hero-demo-preview">
             {demoMode === "popover" && (
               <DateTimePicker
                 value={pickerValue}
                 onChange={setPickerValue}
                 mode="popover"
+                theme={theme}
+                density={density}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}
                 clearable={clearable}
                 locale={activeLocale}
-                placeholder={placeholder}
-                labels={labels}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
@@ -480,12 +540,12 @@ function HomePage({
                 value={pickerValue}
                 onChange={setPickerValue}
                 mode="dialog"
+                theme={theme}
+                density={density}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}
                 clearable={clearable}
                 locale={activeLocale}
-                placeholder={placeholder}
-                labels={labels}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
@@ -505,6 +565,8 @@ function HomePage({
                 <DateTimePicker
                   mode="dialog"
                   hideTrigger
+                  theme={theme}
+                  density={density}
                   open={externalOpen}
                   onOpenChange={setExternalOpen}
                   value={pickerValue}
@@ -512,8 +574,6 @@ function HomePage({
                   hourCycle={hourCycle}
                   minuteStep={minuteStep}
                   locale={activeLocale}
-                  placeholder={placeholder}
-                  labels={labels}
                   minDate={minDate}
                   maxDate={maxDate}
                   disabledDate={disabledDate}
@@ -528,10 +588,11 @@ function HomePage({
                   value={inlineValue}
                   onChange={setInlineValue}
                   onConfirm={setInlineValue}
+                  theme={theme}
+                  density={density}
                   hourCycle={hourCycle}
                   minuteStep={minuteStep}
                   locale={activeLocale}
-                  labels={labels}
                   minDate={minDate}
                   maxDate={maxDate}
                   disabledDate={disabledDate}
@@ -598,7 +659,14 @@ function HomePage({
             >
               {t.quick.docsLink}
             </NavLink>
-            <a href={STORYBOOK_URL} className="inline-link">
+            <a
+              href={
+                lang === "ko"
+                  ? `${STORYBOOK_URL}?globals=locale:ko`
+                  : STORYBOOK_URL
+              }
+              className="inline-link"
+            >
               {t.quick.storybookLink}
             </a>
           </div>
@@ -614,6 +682,81 @@ function HomePage({
           <CodeBlock
             title={activeSnippet.title}
             code={activeSnippet.code}
+            copyLabel={t.quick.copy}
+            copiedLabel={t.quick.copied}
+          />
+        </div>
+      </section>
+
+      <section aria-labelledby="theming-title">
+        <div className="section-head">
+          <h2 id="theming-title" className="section-title">
+            {t.themeSection.title}
+          </h2>
+          <p className="section-lead">{t.themeSection.lead}</p>
+        </div>
+
+        <div className="quick-controls">
+          <div
+            className="control-chip-group"
+            role="group"
+            aria-label={t.demo.themeLabel}
+          >
+            {THEME_OPTIONS.map(option => (
+              <button
+                key={option.id}
+                type="button"
+                className="control-chip"
+                aria-pressed={theme === option.id}
+                onClick={() => setTheme(option.id)}
+              >
+                <span
+                  aria-hidden="true"
+                  className="theme-swatch"
+                  style={{ backgroundColor: option.swatch }}
+                />
+                {option.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="quick-links">
+            <NavLink
+              to={href(lang, "docs/theming/")}
+              onNavigate={onNavigate}
+              className="inline-link"
+            >
+              {t.themeSection.themingLink}
+            </NavLink>
+            <NavLink
+              to={href(lang, "docs/customizing/")}
+              onNavigate={onNavigate}
+              className="inline-link"
+            >
+              {t.themeSection.customizingLink}
+            </NavLink>
+            <a href={sbThemeUrl} className="inline-link">
+              {t.themeSection.storybookLink}
+            </a>
+          </div>
+        </div>
+
+        <div className="theme-showcase-grid">
+          <div className="hero-demo-panel-frame">
+            <DateTimePickerPanel
+              value={themeValue}
+              onChange={setThemeValue}
+              onConfirm={setThemeValue}
+              theme={theme}
+              density={density}
+              locale={activeLocale}
+              hourCycle={hourCycle}
+              minuteStep={minuteStep}
+            />
+          </div>
+          <CodeBlock
+            title="theming.tsx"
+            code={liveThemeCss}
             copyLabel={t.quick.copy}
             copiedLabel={t.quick.copied}
           />
@@ -920,6 +1063,9 @@ export default function App() {
     window.scrollTo({ top: 0 });
   };
 
+  const sbHref =
+    route.lang === "ko" ? `${STORYBOOK_URL}?globals=locale:ko` : STORYBOOK_URL;
+
   return (
     <div className="site-shell" lang={route.lang}>
       <header className="site-topnav">
@@ -936,11 +1082,22 @@ export default function App() {
               to={href(route.lang, "docs/api/")}
               onNavigate={handleNavigate}
               className="site-nav-link"
-              active={route.page === "doc"}
+              active={route.page === "doc" && route.slug === "api"}
             >
               {t.nav.docs}
             </NavLink>
-            <a href={STORYBOOK_URL} className="site-nav-link">
+            <NavLink
+              to={href(route.lang, "docs/theming/")}
+              onNavigate={handleNavigate}
+              className="site-nav-link"
+              active={
+                route.page === "doc" &&
+                (route.slug === "theming" || route.slug === "customizing")
+              }
+            >
+              {t.nav.theming}
+            </NavLink>
+            <a href={sbHref} className="site-nav-link">
               {t.nav.storybook}
             </a>
             <a
@@ -979,13 +1136,28 @@ export default function App() {
                 </button>
               ))}
             </div>
-            <NavLink
-              to={href(t.nav.otherLang, routePath(route))}
-              onNavigate={handleNavigate}
-              className="site-nav-link"
+            <div
+              className="site-scheme-group"
+              role="group"
+              aria-label={t.nav.langLabel}
             >
-              <span lang={t.nav.otherLang}>{t.nav.other}</span>
-            </NavLink>
+              <button
+                type="button"
+                className="site-scheme-btn"
+                aria-pressed={route.lang === "en"}
+                onClick={() => handleNavigate(href("en", routePath(route)))}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className="site-scheme-btn"
+                aria-pressed={route.lang === "ko"}
+                onClick={() => handleNavigate(href("ko", routePath(route)))}
+              >
+                한국어
+              </button>
+            </div>
           </div>
         </div>
       </header>
@@ -1008,7 +1180,7 @@ export default function App() {
         <div className="site-footer-inner">
           <span>{t.footer}</span>
           <div className="site-footer-links">
-            <a href={STORYBOOK_URL}>Storybook</a>
+            <a href={sbHref}>Storybook</a>
             <a href={REPO_URL} target="_blank" rel="noreferrer">
               GitHub
             </a>

@@ -66,7 +66,8 @@ export function AppointmentField() {
 ## 문서
 
 - [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
-- [테마와 스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — OKLCH 변수, 다크 모드, Tailwind v4, `DayButton` 레시피
+- [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 5종 내장 프리셋(`theme`), `density`, 포털 안전 다크 모드
+- [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
 - [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD 시나리오, StrykerJS 뮤테이션 테스트(97.94%), 릴리스 파이프라인
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [변경 이력](./CHANGELOG.ko.md)

@@ -1,8 +1,8 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
-import { ko } from "date-fns/locale";
-import { Bi, bi } from "@/stories/i18n";
+import { dateTimePickerPanelArgTypes } from "@/stories/argTypes";
+import { Bi, bi, useStoryDateFnsLocale } from "@/stories/i18n";
 import {
   DateTimePickerPanel,
   type DateTimePickerPanelProps
@@ -12,6 +12,9 @@ function ControlledPanel(
   props: DateTimePickerPanelProps & { noteEn?: string; noteKo?: string }
 ) {
   const { noteEn, noteKo, ...rest } = props;
+  const storyLocale = useStoryDateFnsLocale();
+  const activeLocale = rest.locale ?? storyLocale;
+
   const [value, setValue] = React.useState<Date>(() => rest.value);
   const [lastAction, setLastAction] = React.useState<string>("idle");
 
@@ -25,6 +28,7 @@ function ControlledPanel(
       <div className="inline-block max-w-full overflow-x-auto rounded-lg border bg-card shadow-xs">
         <DateTimePickerPanel
           {...rest}
+          locale={activeLocale}
           value={value}
           onChange={next => {
             setValue(next);
@@ -43,7 +47,7 @@ function ControlledPanel(
         />
       </div>
       <p className="sb-result">
-        {format(value, "yyyy-MM-dd HH:mm", { locale: ko })} · event:{" "}
+        {format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale })} · event:{" "}
         {lastAction}
       </p>
     </div>
@@ -58,22 +62,13 @@ const meta = {
     docs: {
       description: {
         component: bi(
-          "Embeddable calendar + time panel rendered directly without an overlay. Toggle footer controls with showFooter.",
-          "오버레이 없이 화면에 직접 임베딩하는 달력 + 시간 통합 패널 컴포넌트입니다. showFooter 옵션으로 하단 확인/취소 푸터를 제어합니다."
+          "Embeddable calendar + time panel rendered directly without an overlay. Supports built-in themes, density, classNames, and footer toggling.",
+          "오버레이 없이 화면에 직접 임베딩하는 달력 + 시간 통합 패널 컴포넌트입니다. 내장 테마, 밀도, classNames, 푸터 제어 옵션을 지원합니다."
         )
       }
     }
   },
-  argTypes: {
-    hourCycle: {
-      control: "inline-radio",
-      options: [12, 24]
-    },
-    minuteStep: {
-      control: { type: "number", min: 1, max: 30, step: 1 }
-    },
-    showFooter: { control: "boolean" }
-  }
+  argTypes: dateTimePickerPanelArgTypes
 } satisfies Meta<typeof DateTimePickerPanel>;
 
 export default meta;

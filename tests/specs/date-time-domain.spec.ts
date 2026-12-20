@@ -314,6 +314,11 @@ describeFeature(feature, ({ Scenario }) => {
     Then("the formatted outputs match the expected locale strings", () => {
       const formatted12 = formatDateTimeDisplay(target);
       const formatted24 = formatDateTimeDisplay(target, { hourCycle: 24 });
+      const formattedEn12 = formatDateTimeDisplay(target, { locale: enUS });
+      const formattedEn24 = formatDateTimeDisplay(target, {
+        locale: enUS,
+        hourCycle: 24
+      });
       const formattedCustom = formatDateTimeDisplay(target, {
         locale: enUS,
         formatStr: "yyyy-MM-dd HH:mm"
@@ -323,6 +328,8 @@ describeFeature(feature, ({ Scenario }) => {
       expect(formatted12).toContain("오후 02:05");
       expect(formatted24).toContain("2026년 5월 15일");
       expect(formatted24).toContain("14:05");
+      expect(formattedEn12).toBe("May 15, 2026 (Fri) 02:05 PM");
+      expect(formattedEn24).toBe("May 15, 2026 (Fri) 14:05");
       expect(formattedCustom).toBe("2026-05-15 14:05");
     });
   });

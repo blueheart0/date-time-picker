@@ -1,40 +1,133 @@
+import type { Locale } from "date-fns";
+import { isKoreanLocale } from "@/lib/date-time";
+
+export type DateTimePickerTheme =
+  | "neutral"
+  | "ocean"
+  | "emerald"
+  | "amber"
+  | "rose";
+
+export type DateTimePickerDensity = "default" | "compact";
+
+export interface DateTimePickerClassNames {
+  root?: string;
+  trigger?: string;
+  clearButton?: string;
+  content?: string;
+  panel?: string;
+  header?: string;
+  calendar?: string;
+  timePanel?: string;
+  footer?: string;
+}
+
+export const dtpThemeClassMap: Record<DateTimePickerTheme, string> = {
+  neutral: "dtp-theme-neutral",
+  ocean: "dtp-theme-ocean",
+  emerald: "dtp-theme-emerald",
+  amber: "dtp-theme-amber",
+  rose: "dtp-theme-rose"
+};
+
+export const dtpDensityClassMap: Record<DateTimePickerDensity, string> = {
+  default: "",
+  compact: "dtp-density-compact"
+};
+
+export interface ResolvedDefaultLabels {
+  placeholder: string;
+  selected: string;
+  hour: string;
+  minute: string;
+  meridiem: string;
+  listSuffix: string;
+  now: string;
+  cancel: string;
+  confirm: string;
+  clear: string;
+  dialogTitle: string;
+  dialogDescription: string;
+}
+
+export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
+  placeholder: "날짜와 시간을 선택하세요",
+  selected: "선택 일시",
+  hour: "시",
+  minute: "분",
+  meridiem: "오전/오후",
+  listSuffix: "목록",
+  now: "현재",
+  cancel: "취소",
+  confirm: "확인",
+  clear: "선택 초기화",
+  dialogTitle: "날짜 및 시간 선택",
+  dialogDescription:
+    "달력에서 날짜를 고르고 시간과 분을 선택한 뒤 확인 버튼을 누르세요."
+};
+
+export const EN_DEFAULT_LABELS: ResolvedDefaultLabels = {
+  placeholder: "Select date and time",
+  selected: "Selected",
+  hour: "Hour",
+  minute: "Min",
+  meridiem: "AM/PM",
+  listSuffix: "list",
+  now: "Now",
+  cancel: "Cancel",
+  confirm: "Confirm",
+  clear: "Clear selection",
+  dialogTitle: "Select date and time",
+  dialogDescription:
+    "Choose a date from the calendar, set hours and minutes, and confirm."
+};
+
+export function resolveDefaultLabels(locale?: Locale): ResolvedDefaultLabels {
+  return isKoreanLocale(locale) ? KO_DEFAULT_LABELS : EN_DEFAULT_LABELS;
+}
+
 export const dateTimePickerStyles = {
-  triggerWrapper: "relative inline-flex w-full max-w-xs items-center",
+  triggerWrapper:
+    "relative inline-flex w-full max-w-[var(--dtp-trigger-width,280px)] items-center",
   triggerButton:
     "w-full justify-start gap-2 pr-9 text-left font-normal tabular-nums",
-  triggerPlaceholder: "text-muted-foreground",
+  triggerPlaceholder: "text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   clearButton:
-    "absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
-  popoverContent: "w-auto p-0 overflow-hidden",
-  dialogContent: "w-fit max-w-[calc(100vw-2rem)] gap-0 p-0 sm:max-w-fit",
+    "absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] transition-colors hover:bg-[var(--dtp-hover-bg,var(--accent))] hover:text-[var(--dtp-hover-fg,var(--accent-foreground))] focus-visible:ring-2 focus-visible:ring-[var(--dtp-ring,var(--ring))] focus-visible:outline-none",
+  popoverContent: "dtp-overlay w-auto p-0 overflow-hidden",
+  dialogContent:
+    "dtp-overlay w-fit max-w-[calc(100vw-2rem)] gap-0 p-0 sm:max-w-fit",
   panelRoot:
-    "flex flex-col overflow-hidden rounded-lg bg-popover text-popover-foreground",
+    "flex flex-col overflow-hidden rounded-[var(--dtp-radius,var(--radius))] bg-[var(--dtp-surface,var(--popover))] text-[var(--dtp-fg,var(--popover-foreground))]",
   panelHeader:
-    "flex items-center justify-between gap-3 border-b bg-primary px-4 py-3 text-primary-foreground",
+    "flex items-center justify-between gap-3 border-b bg-[var(--dtp-accent,var(--primary))] px-4 py-3 text-[var(--dtp-accent-fg,var(--primary-foreground))]",
   panelHeaderLabel: "text-xs font-medium opacity-80",
   panelHeaderValue: "text-sm font-semibold tabular-nums",
   panelBody: "flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0",
   calendarWrapper: "flex items-center justify-center p-1",
   panelFooter:
-    "flex items-center justify-between gap-2 border-t bg-muted/30 px-3 py-2.5",
+    "flex items-center justify-between gap-2 border-t bg-[var(--dtp-muted,var(--muted))]/30 px-3 py-2.5",
   footerActions: "flex items-center gap-2",
   timePanelRoot:
     "flex w-full flex-col justify-between gap-3 p-3 sm:w-[228px]",
   timeInputsSection: "flex flex-col gap-2",
   timeInputsRow: "flex items-center justify-center gap-1.5",
   timeSegmentGroup: "flex flex-col items-center gap-1",
-  timeSegmentLabel: "text-[11px] font-medium text-muted-foreground",
+  timeSegmentLabel:
+    "text-[11px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   timeInput:
-    "h-10 w-14 text-center text-lg font-semibold tabular-nums px-1",
+    "h-10 w-14 text-center text-lg font-semibold tabular-nums px-1 border-[var(--dtp-border,var(--border))]",
   timeColon:
-    "mt-4 select-none text-lg font-bold text-muted-foreground",
-  meridiemGroup: "grid w-full grid-cols-2 gap-1 rounded-md bg-muted p-1",
+    "mt-4 select-none text-lg font-bold text-[var(--dtp-muted-fg,var(--muted-foreground))]",
+  meridiemGroup:
+    "grid w-full grid-cols-2 gap-1 rounded-md bg-[var(--dtp-muted,var(--muted))] p-1",
   meridiemItem: "h-8 w-full text-xs font-semibold",
   timeColumnsWrapper: "grid grid-cols-2 gap-2",
   timeColumn: "flex flex-col gap-1",
   timeColumnHeader:
-    "text-center text-[11px] font-medium text-muted-foreground",
-  timeScrollArea: "h-[184px] rounded-md border bg-background",
+    "text-center text-[11px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]",
+  timeScrollArea:
+    "h-[var(--dtp-time-height,13.5rem)] overflow-x-hidden rounded-md border border-[var(--dtp-border,var(--border))] bg-[var(--dtp-bg,var(--background))]",
   timeList: "flex flex-col gap-0.5 p-1",
   timeOptionButton:
     "h-8 w-full justify-center px-2 text-xs font-medium tabular-nums"

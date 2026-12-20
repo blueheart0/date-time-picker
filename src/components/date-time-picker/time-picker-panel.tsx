@@ -1,4 +1,6 @@
 import * as React from "react";
+import type { Locale } from "date-fns";
+import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -16,7 +18,11 @@ import {
   type HourCycle,
   type Meridiem
 } from "@/lib/date-time";
-import { dateTimePickerStyles as styles } from "./date-time-picker.styles";
+import { cn } from "@/lib/utils";
+import {
+  dateTimePickerStyles as styles,
+  resolveDefaultLabels
+} from "./date-time-picker.styles";
 
 export interface TimePickerPanelLabels {
   hour?: string;
@@ -29,7 +35,10 @@ export interface TimePickerPanelProps {
   onChange: (next: Date) => void;
   hourCycle?: HourCycle;
   minuteStep?: number;
+  locale?: Locale;
   labels?: TimePickerPanelLabels;
+  className?: string;
+  style?: React.CSSProperties;
 }
 
 export function TimePickerPanel({
@@ -37,11 +46,16 @@ export function TimePickerPanel({
   onChange,
   hourCycle = 12,
   minuteStep = 1,
-  labels
+  locale = ko,
+  labels,
+  className,
+  style
 }: TimePickerPanelProps) {
-  const hourLabel = labels?.hour ?? "시";
-  const minuteLabel = labels?.minute ?? "분";
-  const meridiemLabel = labels?.meridiem ?? "오전/오후";
+  const defaults = resolveDefaultLabels(locale);
+  const hourLabel = labels?.hour ?? defaults.hour;
+  const minuteLabel = labels?.minute ?? defaults.minute;
+  const meridiemLabel = labels?.meridiem ?? defaults.meridiem;
+  const listSuffix = defaults.listSuffix;
 
   const currentMeridiem = getMeridiem(value);
   const currentDisplayHour = getDisplayHour(value, hourCycle);
@@ -111,8 +125,15 @@ export function TimePickerPanel({
   };
 
   return (
-    <div data-slot="time-picker-panel" className={styles.timePanelRoot}>
-      <div className={styles.timeInputsSection}>
+    <div
+      data-slot="time-picker-panel"
+      className={cn(styles.timePanelRoot, className)}
+      style={style}
+    >
+      <div
+        data-slot="time-picker-inputs"
+        className={styles.timeInputsSection}
+      >
         <div className={styles.timeInputsRow}>
           <div className={styles.timeSegmentGroup}>
             <span className={styles.timeSegmentLabel}>{hourLabel}</span>
@@ -148,6 +169,7 @@ export function TimePickerPanel({
         {hourCycle === 12 && (
           <div
             role="group"
+            data-slot="time-picker-meridiem"
             aria-label={meridiemLabel}
             className={styles.meridiemGroup}
           >
@@ -175,13 +197,16 @@ export function TimePickerPanel({
         )}
       </div>
 
-      <div className={styles.timeColumnsWrapper}>
+      <div
+        data-slot="time-picker-columns"
+        className={styles.timeColumnsWrapper}
+      >
         <div className={styles.timeColumn}>
           <span className={styles.timeColumnHeader}>{hourLabel}</span>
           <ScrollArea className={styles.timeScrollArea}>
             <div
               role="group"
-              aria-label={`${hourLabel} 목록`}
+              aria-label={`${hourLabel} ${listSuffix}`}
               className={styles.timeList}
             >
               {hourOptions.map(hour => {
@@ -215,7 +240,7 @@ export function TimePickerPanel({
           <ScrollArea className={styles.timeScrollArea}>
             <div
               role="group"
-              aria-label={`${minuteLabel} 목록`}
+              aria-label={`${minuteLabel} ${listSuffix}`}
               className={styles.timeList}
             >
               {minuteOptions.map(minute => {

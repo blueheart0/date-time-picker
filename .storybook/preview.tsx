@@ -1,26 +1,64 @@
+import * as React from "react";
 import type { Decorator, Preview } from "@storybook/react-vite";
 import { addons } from "storybook/preview-api";
 import "../src/styles/globals.css";
 import "./preview.css";
 
-const applyLocale = ({ globals }: { globals: Record<string, unknown> }) => {
-  const locale = globals.locale === "ko" ? "ko" : "en";
+const THEME_CLASSES = [
+  "dtp-theme-neutral",
+  "dtp-theme-ocean",
+  "dtp-theme-emerald",
+  "dtp-theme-amber",
+  "dtp-theme-rose"
+];
+
+function readInitialLocaleFromUrl(): "en" | "ko" {
+  if (typeof window === "undefined") {
+    return "en";
+  }
+  const params = new URLSearchParams(window.location.search);
+  const globalsParam = params.get("globals") ?? "";
+  return /(?:^|;)locale:ko(?:;|$)/.test(globalsParam) ? "ko" : "en";
+}
+
+const applyLocale = (localeValue: unknown) => {
+  const locale = localeValue === "ko" ? "ko" : "en";
   document.documentElement.dataset.locale = locale;
   document.documentElement.lang = locale;
 };
 
+if (typeof document !== "undefined") {
+  applyLocale(readInitialLocaleFromUrl());
+}
+
 const channel = addons.getChannel();
-channel.on("setGlobals", applyLocale);
-channel.on("updateGlobals", applyLocale);
-channel.on(
-  "globalsUpdated",
-  ({ globals }: { globals: Record<string, unknown> }) => applyLocale({ globals })
-);
+const onGlobals = (payload: unknown) => {
+  if (typeof payload !== "object" || payload === null) {
+    return;
+  }
+  const record = payload as Record<string, unknown>;
+  const globals =
+    typeof record.globals === "object" && record.globals !== null
+      ? (record.globals as Record<string, unknown>)
+      : record;
+  if ("locale" in globals) {
+    applyLocale(globals.locale);
+  }
+  if ("scheme" in globals) {
+    applyScheme(globals.scheme);
+  }
+  if ("theme" in globals) {
+    applyTheme(globals.theme);
+  }
+};
 
 type Scheme = "system" | "light" | "dark";
 
-const withColorScheme: Decorator = (Story, context) => {
-  const scheme = (context.globals.scheme ?? "system") as Scheme;
+const applyScheme = (schemeValue: unknown) => {
+  if (typeof document === "undefined") {
+    return;
+  }
+  const scheme = (schemeValue ?? "system") as Scheme;
   const prefersDark =
     typeof window !== "undefined" &&
     window.matchMedia("(prefers-color-scheme: dark)").matches;
@@ -28,21 +66,36 @@ const withColorScheme: Decorator = (Story, context) => {
   const root = document.documentElement;
   root.classList.toggle("dark", isDark);
   root.style.colorScheme = isDark ? "dark" : "light";
+};
 
-  applyLocale({ globals: context.globals });
+const applyTheme = (themeValue: unknown) => {
+  if (typeof document === "undefined") {
+    return;
+  }
+  const root = document.documentElement;
+  root.classList.remove(...THEME_CLASSES);
+  const candidate = String(themeValue ?? "dtp-theme-neutral");
+  if (THEME_CLASSES.includes(candidate)) {
+    root.classList.add(candidate);
+  }
+};
 
-  return (
-    <div className="rounded-lg bg-background p-6 text-foreground">
-      <Story />
-    </div>
-  );
+channel.on("setGlobals", onGlobals);
+channel.on("updateGlobals", onGlobals);
+channel.on("globalsUpdated", onGlobals);
+
+const withGlobalControls: Decorator = (Story, context) => {
+  applyLocale(context.globals.locale);
+  applyScheme(context.globals.scheme);
+  applyTheme(context.globals.theme);
+  return <Story />;
 };
 
 const preview: Preview = {
-  decorators: [withColorScheme],
+  decorators: [withGlobalControls],
   globalTypes: {
     locale: {
-      description: "Language of guides, notes, and docs",
+      description: "Language of guides, notes, prop descriptions, and picker labels",
       toolbar: {
         title: "Language",
         icon: "globe",
@@ -65,14 +118,52 @@ const preview: Preview = {
         ],
         dynamicTitle: true
       }
+    },
+    theme: {
+      description: "Built-in DateTimePicker theme preset (--dtp-* variables)",
+      toolbar: {
+        title: "Theme",
+        icon: "paintbrush",
+        items: [
+          { value: "dtp-theme-neutral", title: "Neutral" },
+          { value: "dtp-theme-ocean", title: "Ocean" },
+          { value: "dtp-theme-emerald", title: "Emerald" },
+          { value: "dtp-theme-amber", title: "Amber" },
+          { value: "dtp-theme-rose", title: "Rose" }
+        ],
+        dynamicTitle: true
+      }
     }
   },
   initialGlobals: {
     locale: "en",
-    scheme: "system"
+    scheme: "system",
+    theme: "dtp-theme-neutral"
   },
   parameters: {
     layout: "padded",
+    options: {
+      storySort: {
+        order: [
+          "Introduction",
+          "Getting started",
+          "DateTimePicker",
+          "DateTimePickerPanel",
+          "TimePickerPanel",
+          "Theming",
+          [
+            "Overview",
+            "Variables",
+            "Dark mode",
+            "Customizing styles",
+            "Variable controls",
+            "Theme presets",
+            "Style recipes"
+          ],
+          "Playground"
+        ]
+      }
+    },
     backgrounds: {
       disable: true
     },

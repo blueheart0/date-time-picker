@@ -11,9 +11,11 @@ const SPA_ROUTES = [
   "ko",
   "docs/api",
   "docs/theming",
+  "docs/customizing",
   "docs/testing",
   "ko/docs/api",
   "ko/docs/theming",
+  "ko/docs/customizing",
   "ko/docs/testing"
 ];
 

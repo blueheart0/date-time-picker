@@ -1,0 +1,45 @@
+import { Canvas, Meta, Source } from "@storybook/addon-docs/blocks";
+import * as VariableStories from "../../Theming.stories";
+import { En, Ko } from "../../i18n";
+
+<Meta title="Theming/Dark mode" />
+
+<En>
+
+# Dark mode & Radix portals
+
+`DateTimePicker` renders its `Popover` and `Dialog` surfaces inside Radix UI portals attached to `document.body`. Always toggle `.dark` on `<html>` (`document.documentElement`) so overlays inherit dark tokens and color-scheme styles cleanly.
+
+</En>
+<Ko>
+
+# 다크 모드와 Radix 포털
+
+`DateTimePicker`의 `Popover`와 `Dialog`는 `document.body` 아래 Radix UI 포털로 렌더링됩니다. 내부 래퍼가 아니라 `<html>`(`document.documentElement`)에 `.dark` 클래스를 토글해야 오버레이 포털까지 다크 토큰과 `color-scheme`이 정확히 적용됩니다.
+
+</Ko>
+
+<Source
+  language="ts"
+  dark
+  code={`const isDark = scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.classList.toggle("dark", isDark);
+document.documentElement.style.colorScheme = isDark ? "dark" : "light";`}
+/>
+
+<Canvas of={VariableStories.SideBySide} sourceState="none" />
+
+<En>
+
+## Built-in dark preset tuning
+
+Every preset class (`.dtp-theme-neutral`, `.dtp-theme-ocean`, `.dtp-theme-emerald`, `.dtp-theme-amber`, `.dtp-theme-rose`) includes calibrated `.dark` OKLCH values for contrast-safe headers, selected days, hover states, and focus rings.
+
+</En>
+<Ko>
+
+## 내장 프리셋의 다크 모드 보정
+
+모든 내장 프리셋(`.dtp-theme-neutral`, `.dtp-theme-ocean`, `.dtp-theme-emerald`, `.dtp-theme-amber`, `.dtp-theme-rose`)은 `.dark` 상태에서 대비가 유지되도록 별도 조정된 OKLCH 값을 제공합니다.
+
+</Ko>

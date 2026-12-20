@@ -14,3 +14,10 @@ export {
   type TimePickerPanelLabels,
   type TimePickerPanelProps
 } from "./time-picker-panel";
+export {
+  dtpDensityClassMap,
+  dtpThemeClassMap,
+  type DateTimePickerClassNames,
+  type DateTimePickerDensity,
+  type DateTimePickerTheme
+} from "./date-time-picker.styles";

@@ -71,6 +71,195 @@
   --color-ring: var(--ring);
 }
 
+/* Built-in DateTimePicker theme presets (--dtp-* public custom properties) */
+.dtp-theme-neutral {
+  --dtp-bg: var(--background);
+  --dtp-fg: var(--foreground);
+  --dtp-surface: var(--popover);
+  --dtp-muted: var(--muted);
+  --dtp-muted-fg: var(--muted-foreground);
+  --dtp-border: var(--border);
+  --dtp-accent: var(--primary);
+  --dtp-accent-fg: var(--primary-foreground);
+  --dtp-hover-bg: var(--accent);
+  --dtp-hover-fg: var(--accent-foreground);
+  --dtp-ring: var(--ring);
+}
+
+.dtp-theme-ocean {
+  --dtp-accent: oklch(0.52 0.17 248);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-hover-bg: oklch(0.95 0.035 245);
+  --dtp-hover-fg: oklch(0.28 0.09 250);
+  --dtp-ring: oklch(0.62 0.17 248);
+  --dtp-border: oklch(0.89 0.025 245);
+}
+
+.dark .dtp-theme-ocean,
+.dark.dtp-theme-ocean {
+  --dtp-accent: oklch(0.68 0.15 242);
+  --dtp-accent-fg: oklch(0.16 0.03 250);
+  --dtp-hover-bg: oklch(0.28 0.05 248);
+  --dtp-hover-fg: oklch(0.92 0.03 242);
+  --dtp-ring: oklch(0.68 0.15 242);
+  --dtp-border: oklch(0.32 0.04 248);
+}
+
+.dtp-theme-emerald {
+  --dtp-accent: oklch(0.51 0.14 162);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-hover-bg: oklch(0.95 0.035 162);
+  --dtp-hover-fg: oklch(0.26 0.08 162);
+  --dtp-ring: oklch(0.58 0.14 162);
+  --dtp-border: oklch(0.89 0.025 162);
+  --dtp-radius: 0.75rem;
+}
+
+.dark .dtp-theme-emerald,
+.dark.dtp-theme-emerald {
+  --dtp-accent: oklch(0.71 0.14 162);
+  --dtp-accent-fg: oklch(0.16 0.04 162);
+  --dtp-hover-bg: oklch(0.27 0.045 162);
+  --dtp-hover-fg: oklch(0.92 0.04 162);
+  --dtp-ring: oklch(0.71 0.14 162);
+  --dtp-border: oklch(0.31 0.04 162);
+  --dtp-radius: 0.75rem;
+}
+
+.dtp-theme-amber {
+  --dtp-accent: oklch(0.58 0.16 68);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-hover-bg: oklch(0.95 0.05 78);
+  --dtp-hover-fg: oklch(0.3 0.09 62);
+  --dtp-ring: oklch(0.66 0.16 70);
+  --dtp-border: oklch(0.89 0.04 78);
+}
+
+.dark .dtp-theme-amber,
+.dark.dtp-theme-amber {
+  --dtp-accent: oklch(0.77 0.15 78);
+  --dtp-accent-fg: oklch(0.2 0.05 62);
+  --dtp-hover-bg: oklch(0.29 0.05 72);
+  --dtp-hover-fg: oklch(0.94 0.04 82);
+  --dtp-ring: oklch(0.77 0.15 78);
+  --dtp-border: oklch(0.34 0.04 72);
+}
+
+.dtp-theme-rose {
+  --dtp-accent: oklch(0.55 0.19 14);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-hover-bg: oklch(0.95 0.035 12);
+  --dtp-hover-fg: oklch(0.32 0.12 14);
+  --dtp-ring: oklch(0.63 0.18 14);
+  --dtp-border: oklch(0.89 0.03 12);
+  --dtp-radius: 0.875rem;
+}
+
+.dark .dtp-theme-rose,
+.dark.dtp-theme-rose {
+  --dtp-accent: oklch(0.72 0.16 14);
+  --dtp-accent-fg: oklch(0.18 0.05 14);
+  --dtp-hover-bg: oklch(0.29 0.05 14);
+  --dtp-hover-fg: oklch(0.93 0.03 14);
+  --dtp-ring: oklch(0.72 0.16 14);
+  --dtp-border: oklch(0.34 0.04 14);
+  --dtp-radius: 0.875rem;
+}
+
+/* Compact density preset for back-office sidebars and dense forms */
+.dtp-density-compact {
+  --dtp-cell-size: 1.75rem;
+  --dtp-trigger-height: 2rem;
+  --dtp-time-height: 11.5rem;
+  --dtp-radius: 0.375rem;
+}
+
+/* Component styling hooks using --dtp-* custom properties */
+[data-slot="date-time-picker"],
+[data-slot="date-time-picker-panel"],
+[data-slot="time-picker-panel"] {
+  font-family: var(--dtp-font-family, inherit);
+}
+
+[data-slot="date-time-picker-trigger"] {
+  height: var(--dtp-trigger-height, 2.25rem);
+  border-radius: var(--dtp-radius, var(--radius));
+  border-color: var(--dtp-border, var(--border));
+  background-color: var(--dtp-bg, var(--background));
+  color: var(--dtp-fg, var(--foreground));
+}
+
+[data-slot="date-time-picker-trigger"][data-placeholder="true"] {
+  color: var(--dtp-muted-fg, var(--muted-foreground));
+}
+
+[data-slot="date-time-picker-trigger"]:hover:not(:disabled) {
+  background-color: var(--dtp-hover-bg, var(--accent));
+  color: var(--dtp-hover-fg, var(--accent-foreground));
+}
+
+[data-slot="date-time-picker-trigger"]:focus-visible {
+  border-color: var(--dtp-ring, var(--ring));
+  --tw-ring-color: color-mix(in oklch, var(--dtp-ring, var(--ring)) 50%, transparent);
+}
+
+[data-slot="date-time-picker-panel"] {
+  border-radius: var(--dtp-radius, var(--radius));
+  background-color: var(--dtp-surface, var(--popover));
+  color: var(--dtp-fg, var(--popover-foreground));
+}
+
+[data-slot="date-time-picker-header"] {
+  background-color: var(--dtp-accent, var(--primary));
+  color: var(--dtp-accent-fg, var(--primary-foreground));
+  border-color: var(--dtp-border, var(--border));
+}
+
+[data-slot="date-time-picker-footer"] {
+  background-color: color-mix(in oklch, var(--dtp-muted, var(--muted)) 45%, transparent);
+  border-color: var(--dtp-border, var(--border));
+}
+
+[data-slot="date-time-picker-footer"] [data-variant="default"],
+[data-slot="time-picker-meridiem"] [data-variant="default"],
+[data-slot="time-picker-columns"] [data-selected="true"] {
+  background-color: var(--dtp-accent, var(--primary));
+  color: var(--dtp-accent-fg, var(--primary-foreground));
+}
+
+[data-slot="date-time-picker-footer"] [data-variant="default"]:hover,
+[data-slot="time-picker-meridiem"] [data-variant="default"]:hover,
+[data-slot="time-picker-columns"] [data-selected="true"]:hover {
+  background-color: color-mix(in oklch, var(--dtp-accent, var(--primary)) 90%, transparent);
+}
+
+[data-slot="calendar-day-button"][data-selected="true"],
+[data-slot="calendar-day-button"][data-selected="true"]:hover {
+  background-color: var(--dtp-accent, var(--primary));
+  color: var(--dtp-accent-fg, var(--primary-foreground));
+}
+
+[data-slot="calendar-day-button"]:not([data-selected="true"]):hover {
+  background-color: var(--dtp-hover-bg, var(--accent));
+  color: var(--dtp-hover-fg, var(--accent-foreground));
+}
+
+[data-slot="calendar-day-button"][data-today="true"]:not([data-selected="true"]) {
+  border-color: color-mix(in oklch, var(--dtp-accent, var(--primary)) 45%, transparent);
+}
+
+[data-slot="popover-content"].dtp-overlay,
+[data-slot="dialog-content"].dtp-overlay {
+  border-radius: var(--dtp-radius, var(--radius));
+  border-color: var(--dtp-border, var(--border));
+  background-color: var(--dtp-surface, var(--popover));
+  box-shadow: var(
+    --dtp-shadow,
+    0 10px 25px -5px rgb(0 0 0 / 0.1),
+    0 4px 10px -6px rgb(0 0 0 / 0.08)
+  );
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;

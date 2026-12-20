@@ -1,0 +1,75 @@
+import { Meta } from "@storybook/addon-docs/blocks";
+import { En, Go, Ko } from "../../i18n";
+
+<Meta title="Theming/Variables" />
+
+<En>
+
+# CSS variables reference
+
+All public `--dtp-*` variables read their fallback from standard `shadcn/ui` tokens, so existing theme setups work out of the box. Try them interactively in <Go to="docs/theming-variable-controls--docs">Variable controls</Go>.
+
+## Color tokens
+
+| Variable | Fallback | Role |
+| --- | --- | --- |
+| `--dtp-bg` | `var(--background)` | Trigger button and time list background |
+| `--dtp-fg` | `var(--foreground)` | Primary text across trigger and panel |
+| `--dtp-surface` | `var(--popover)` | Floating overlay and calendar surface |
+| `--dtp-muted` | `var(--muted)` | Footer tint, meridiem rail, and subtle surfaces |
+| `--dtp-muted-fg` | `var(--muted-foreground)` | Placeholder, weekday headers, and field labels |
+| `--dtp-border` | `var(--border)` | Input borders, dividers, and overlay outline |
+| `--dtp-accent` | `var(--primary)` | Header bar, selected day, active time slot, and Confirm button |
+| `--dtp-accent-fg` | `var(--primary-foreground)` | Foreground text/icon color on `--dtp-accent` |
+| `--dtp-hover-bg` | `var(--accent)` | Hover surface for days, trigger, and clear button |
+| `--dtp-hover-fg` | `var(--accent-foreground)` | Hover text color |
+| `--dtp-ring` | `var(--ring)` | Focus-visible ring color |
+
+## Size & shape tokens
+
+| Variable | Default | Role |
+| --- | --- | --- |
+| `--dtp-radius` | `var(--radius)` (`0.625rem`) | Corner radius shared across trigger, panel, and overlays |
+| `--dtp-trigger-width` | `280px` | Max width of the trigger wrapper |
+| `--dtp-trigger-height` | `2.25rem` | Height of the trigger button |
+| `--dtp-cell-size` | `2rem` | Width and height of each calendar day cell |
+| `--dtp-time-height` | `13.5rem` | Scrollable height of hour and minute columns |
+| `--dtp-shadow` | Elevation shadow | Shadow applied to Popover and Dialog overlays |
+| `--dtp-font-family` | `inherit` | Font family override scoped to picker slots |
+
+</En>
+<Ko>
+
+# CSS 변수 레퍼런스
+
+모든 공개 `--dtp-*` 변수는 표준 `shadcn/ui` 토큰을 폴백으로 사용하므로 기존 프로젝트 테마와 충돌 없이 바로 동작합니다. <Go to="docs/theming-variable-controls--docs">Variable controls</Go>에서 실시간으로 값을 조절해 볼 수 있습니다.
+
+## 색상 토큰
+
+| 변수 | 기본 폴백 | 역할 |
+| --- | --- | --- |
+| `--dtp-bg` | `var(--background)` | 트리거 버튼 및 시간 스크롤 영역 배경색 |
+| `--dtp-fg` | `var(--foreground)` | 트리거·패널 기본 텍스트 색상 |
+| `--dtp-surface` | `var(--popover)` | 플로팅 오버레이 및 달력 표면 배경색 |
+| `--dtp-muted` | `var(--muted)` | 푸터 틴트, AM/PM 레일 등 보조 배경색 |
+| `--dtp-muted-fg` | `var(--muted-foreground)` | placeholder, 요일 헤더, 입력 라벨 색상 |
+| `--dtp-border` | `var(--border)` | 입력 테두리, 구분선, 오버레이 외곽선 |
+| `--dtp-accent` | `var(--primary)` | 헤더 바, 선택된 날짜, 활성 시간 버튼, 확인 버튼 색상 |
+| `--dtp-accent-fg` | `var(--primary-foreground)` | `--dtp-accent` 위의 텍스트·아이콘 색상 |
+| `--dtp-hover-bg` | `var(--accent)` | 날짜 셀·트리거·초기화 버튼 호버 배경색 |
+| `--dtp-hover-fg` | `var(--accent-foreground)` | 호버 텍스트 색상 |
+| `--dtp-ring` | `var(--ring)` | 키보드 포커스 링 색상 |
+
+## 크기 및 형태 토큰
+
+| 변수 | 기본값 | 역할 |
+| --- | --- | --- |
+| `--dtp-radius` | `var(--radius)` (`0.625rem`) | 트리거·패널·오버레이 공통 모서리 반경 |
+| `--dtp-trigger-width` | `280px` | 트리거 래퍼 최대 너비 |
+| `--dtp-trigger-height` | `2.25rem` | 트리거 버튼 높이 |
+| `--dtp-cell-size` | `2rem` | 달력 날짜 셀의 가로·세로 크기 |
+| `--dtp-time-height` | `13.5rem` | 시·분 스크롤 컬럼 높이 |
+| `--dtp-shadow` | 기본 그림자 | Popover·Dialog 오버레이 그림자 |
+| `--dtp-font-family` | `inherit` | 피커 슬롯 전용 글꼴 재정의 |
+
+</Ko>

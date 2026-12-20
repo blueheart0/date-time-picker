@@ -3,11 +3,11 @@ import type { DocSlug, Lang } from "./router";
 export interface SiteStrings {
   nav: {
     docs: string;
+    theming: string;
     storybook: string;
     github: string;
     npm: string;
-    other: string;
-    otherLang: Lang;
+    langLabel: string;
   };
   scheme: {
     label: string;
@@ -31,6 +31,8 @@ export interface SiteStrings {
     hour12: string;
     hour24: string;
     stepUnit: (step: number) => string;
+    themeLabel: string;
+    compact: string;
     clearable: string;
     constraints: string;
     customDay: string;
@@ -40,6 +42,13 @@ export interface SiteStrings {
     hintDialog: string;
     hintExternal: string;
     hintInline: string;
+  };
+  themeSection: {
+    title: string;
+    lead: string;
+    themingLink: string;
+    customizingLink: string;
+    storybookLink: string;
   };
   quick: {
     title: string;
@@ -81,11 +90,11 @@ export interface SiteStrings {
 const en: SiteStrings = {
   nav: {
     docs: "Docs",
+    theming: "Theming",
     storybook: "Storybook",
     github: "GitHub",
     npm: "npm",
-    other: "한국어",
-    otherLang: "ko"
+    langLabel: "Language"
   },
   scheme: {
     label: "Color scheme",
@@ -95,7 +104,7 @@ const en: SiteStrings = {
   },
   hero: {
     title: "A date and time picker built on shadcn/ui and Radix",
-    body: "Accessible React 18 / 19 components styled with Tailwind CSS v4 and OKLCH tokens. Switch cleanly between floating Popover, Dialog modal, externally controlled hideTrigger modal, and embeddable inline panels.",
+    body: "Accessible React 18 / 19 components styled with Tailwind CSS v4 and --dtp-* OKLCH tokens. Switch cleanly between floating Popover, Dialog modal, externally controlled hideTrigger modal, and embeddable inline panels.",
     start: "Read the docs",
     storybook: "Open Storybook",
     github: "GitHub"
@@ -109,6 +118,8 @@ const en: SiteStrings = {
     hour12: "12h",
     hour24: "24h",
     stepUnit: step => `${step}m`,
+    themeLabel: "Theme preset",
+    compact: "Compact",
     clearable: "Clearable",
     constraints: "Range & no weekends",
     customDay: "Event dots",
@@ -122,6 +133,13 @@ const en: SiteStrings = {
       "Trigger-less mode (hideTrigger) controlled by external open state.",
     hintInline:
       "Standalone DateTimePickerPanel embedded directly without an overlay."
+  },
+  themeSection: {
+    title: "Theming & customizing",
+    lead: "Restyle every picker with 5 built-in OKLCH theme presets, compact density, public --dtp-* custom properties, slot classNames, or [data-slot] CSS selectors—all automatically forwarded into Radix portals.",
+    themingLink: "Variables & presets →",
+    customizingLink: "Selectors & recipes →",
+    storybookLink: "Try live Variable controls →"
   },
   quick: {
     title: "Quick start",
@@ -145,24 +163,24 @@ const en: SiteStrings = {
         "One component covers floating triggers (`mode=\"popover\"`), centered modals (`mode=\"dialog\"`), and trigger-less controlled modals (`hideTrigger`)."
       ],
       [
-        "Scroll, type, or arrow-step time",
-        "Pick hours and minutes from `ScrollArea` columns, type digits directly (`HH`/`mm`), or cycle with `ArrowUp` / `ArrowDown` wrap-around."
+        "Three-tier theming & portals",
+        "Built-in `theme` presets, `density=\"compact\"`, `--dtp-*` CSS variables, and `classNames` forward directly into Radix Popover and Dialog portals."
       ],
       [
-        "Noon & midnight conversion",
-        "Pure helpers map `00:00` to `12:00 AM` and `12:00` to `12:00 PM` with zero AM/PM inversion bugs and minute-level normalization."
+        "Locale-aware defaults",
+        "Passing `locale={enUS}` switches date formatting, calendar month dropdowns, placeholder, and all ARIA labels automatically with zero mixed text."
+      ],
+      [
+        "Scroll, type, or arrow-step time",
+        "Pick hours and minutes from `ScrollArea` columns, type digits directly (`HH`/`mm`), or cycle with `ArrowUp` / `ArrowDown` wrap-around."
       ],
       [
         "Draft edits with cancel restore",
         "Inside overlays, edits stay in draft state until Confirm. Clicking Cancel or dismissing restores the previous value without calling `onChange`."
       ],
       [
-        "Date limits & custom DayButton",
-        "Combine `minDate`, `maxDate`, `disabledDate`, and `nowProvider` clamping with `components={{ DayButton }}` to attach badges or markers."
-      ],
-      [
         "BDD & mutation verified",
-        "Backed by 52 `@amiceli/vitest-cucumber` Gherkin tests and StrykerJS mutation testing (97.94% total score across domain and UI panels)."
+        "Backed by `@amiceli/vitest-cucumber` Gherkin specs and StrykerJS mutation testing across domain helpers and UI components."
       ]
     ],
     more: "Read Component API →"
@@ -177,12 +195,14 @@ const en: SiteStrings = {
     edit: "Edit this repository on GitHub",
     navTitle: {
       api: "Component API",
-      theming: "Theming & customizing",
+      theming: "Theming & dark mode",
+      customizing: "Customizing styles",
       testing: "Testing & architecture"
     },
     desc: {
       api: "Props for DateTimePicker and panels, keyboard UX, and pure date helpers.",
-      theming: "OKLCH tokens, .dark portal theming, Tailwind v4, and DayButton slot.",
+      theming: "All --dtp-* CSS variables, 5 built-in presets, density, and dark mode.",
+      customizing: "classNames prop, public [data-slot] selectors, and DayButton recipes.",
       testing: "Gherkin BDD specs, StrykerJS mutation results, and release pipeline."
     }
   },
@@ -197,11 +217,11 @@ const en: SiteStrings = {
 const ko: SiteStrings = {
   nav: {
     docs: "문서",
+    theming: "테마",
     storybook: "Storybook",
     github: "GitHub",
     npm: "npm",
-    other: "English",
-    otherLang: "en"
+    langLabel: "언어"
   },
   scheme: {
     label: "테마",
@@ -211,7 +231,7 @@ const ko: SiteStrings = {
   },
   hero: {
     title: "shadcn/ui와 Radix 기반의 날짜·시간 선택 컴포넌트",
-    body: "Tailwind CSS v4와 OKLCH 토큰으로 구성된 접근성 높은 React 18 / 19 라이브러리입니다. Popover, Dialog 모달, 외부 제어 모달(hideTrigger), 인라인 패널을 하나의 일관된 API로 제공합니다.",
+    body: "Tailwind CSS v4와 --dtp-* OKLCH 토큰으로 구성된 접근성 높은 React 18 / 19 라이브러리입니다. Popover, Dialog 모달, 외부 제어 모달(hideTrigger), 인라인 패널을 일관된 API로 제공합니다.",
     start: "문서 보기",
     storybook: "Storybook 열기",
     github: "GitHub"
@@ -225,6 +245,8 @@ const ko: SiteStrings = {
     hour12: "12시간제",
     hour24: "24시간제",
     stepUnit: step => `${step}분`,
+    themeLabel: "테마 프리셋",
+    compact: "컴팩트",
     clearable: "초기화 버튼",
     constraints: "날짜 범위·주말 제한",
     customDay: "이벤트 점 표시",
@@ -238,6 +260,13 @@ const ko: SiteStrings = {
       "트리거를 숨긴 상태(hideTrigger)에서 외부 open 상태로 모달을 제어합니다.",
     hintInline:
       "오버레이 없이 화면에 직접 임베딩하는 단독 DateTimePickerPanel입니다."
+  },
+  themeSection: {
+    title: "테마와 커스터마이징",
+    lead: "5종 내장 OKLCH 테마 프리셋, 컴팩트 밀도, 공개 --dtp-* CSS 변수, 파트별 classNames, [data-slot] 선택자를 지원하며 모든 테마 속성이 Radix 포털까지 자동으로 전달됩니다.",
+    themingLink: "변수·프리셋 가이드 →",
+    customizingLink: "선택자·레시피 →",
+    storybookLink: "실시간 Variable controls →"
   },
   quick: {
     title: "빠른 시작",
@@ -261,24 +290,24 @@ const ko: SiteStrings = {
         "하나의 컴포넌트로 플로팅 트리거(`mode=\"popover\"`), 모달(`mode=\"dialog\"`), 트리거 없는 외부 제어 모달(`hideTrigger`)을 모두 지원합니다."
       ],
       [
-        "스크롤 · 직접 입력 · 방향키 시간 조작",
-        "`ScrollArea` 컬럼 클릭, 숫자 직접 입력(`HH`/`mm`), `ArrowUp` / `ArrowDown` 순환 증감을 동시에 제공합니다."
+        "3단계 테마잉 & 포털 자동 전달",
+        "내장 `theme` 프리셋, `density=\"compact\"`, `--dtp-*` 변수, `classNames`가 Radix Popover·Dialog 포털까지 그대로 전달됩니다."
       ],
       [
-        "정오 · 자정 12시간제 변환",
-        "순수 도메인 함수로 `00:00` → `12:00 AM`, `12:00` → `12:00 PM` 매핑과 분 단위 정규화를 정확히 처리해 AM/PM 반전 오류를 제거했습니다."
+        "로케일 자동 전환",
+        "`locale={enUS}` 전달 시 날짜 포맷, 달력 월 드롭다운, placeholder, 모든 ARIA 라벨이 한·영 혼용 없이 자동으로 바뀝니다."
+      ],
+      [
+        "스크롤 · 직접 입력 · 방향키 시간 조작",
+        "`ScrollArea` 컬럼 클릭, 숫자 직접 입력(`HH`/`mm`), `ArrowUp` / `ArrowDown` 순환 증감을 동시에 제공합니다."
       ],
       [
         "확인 전 임시 Draft 및 취소 복원",
         "오버레이 내부 변경은 확인 클릭 시에만 확정됩니다. 취소하거나 닫으면 `onChange` 호출 없이 이전 값으로 되돌립니다."
       ],
       [
-        "날짜 범위 제한 & 커스텀 DayButton",
-        "`minDate`, `maxDate`, `disabledDate`, `nowProvider` 클램핑과 `components={{ DayButton }}` 슬롯으로 배지·점 마커를 자유롭게 확장할 수 있습니다."
-      ],
-      [
         "BDD 및 뮤테이션 테스트 검증",
-        "`@amiceli/vitest-cucumber` Gherkin 테스트 52건과 StrykerJS 뮤테이션 테스트(전체 97.94%)로 동작 신뢰성을 검증합니다."
+        "`@amiceli/vitest-cucumber` Gherkin 명세와 StrykerJS 뮤테이션 테스트로 도메인·UI 동작 신뢰성을 검증합니다."
       ]
     ],
     more: "컴포넌트 API 자세히 보기 →"
@@ -293,12 +322,14 @@ const ko: SiteStrings = {
     edit: "GitHub에서 저장소 보기",
     navTitle: {
       api: "컴포넌트 API",
-      theming: "테마와 스타일 커스터마이징",
+      theming: "테마와 다크 모드",
+      customizing: "스타일 커스터마이징",
       testing: "테스트와 품질 검증"
     },
     desc: {
       api: "DateTimePicker 및 패널 Props, 키보드 동작, 순수 도메인 함수 명세.",
-      theming: "OKLCH 토큰, Radix 포털 .dark 다크 모드, Tailwind v4, DayButton 레시피.",
+      theming: "전체 --dtp-* CSS 변수, 5종 내장 프리셋, 밀도, 다크 모드.",
+      customizing: "classNames prop, 공개 [data-slot] 선택자, DayButton 레시피.",
       testing: "Gherkin BDD 명세, StrykerJS 뮤테이션 결과, 릴리스 파이프라인."
     }
   },

@@ -30,13 +30,15 @@ function Calendar({
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
-        "group/calendar bg-background p-3 [--cell-size:--spacing(9)]",
+        "group/calendar bg-[var(--dtp-surface,var(--background))] p-3 [--cell-size:var(--dtp-cell-size,2rem)]",
         className
       )}
       captionLayout={captionLayout}
       formatters={{
         formatMonthDropdown: date =>
-          date.toLocaleString("ko-KR", { month: "short" }),
+          date.toLocaleString(props.locale?.code ?? "ko-KR", {
+            month: "short"
+          }),
         ...formatters
       }}
       classNames={{
@@ -171,6 +173,7 @@ function CalendarDayButton({
       data-slot="calendar-day-button"
       data-day={localDayKey}
       data-selected={modifiers.selected ? "true" : undefined}
+      data-today={modifiers.today ? "true" : undefined}
       className={cn(
         "size-(--cell-size) rounded-md p-0 text-sm font-normal transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:hover:bg-primary data-[selected=true]:hover:text-primary-foreground",
         modifiers.outside && "text-muted-foreground opacity-50",

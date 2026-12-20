@@ -2,6 +2,7 @@ import * as React from "react";
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { enUS } from "date-fns/locale";
 import { expect } from "vitest";
 import { CalendarDayButton } from "@/components/ui/calendar";
 import {
@@ -478,6 +479,155 @@ describeFeature(feature, ({ Scenario }) => {
             expect(
               screen.queryByRole("button", { name: "Apply" })
             ).not.toBeInTheDocument();
+          } finally {
+            cleanup();
+          }
+        }
+      );
+    }
+  );
+
+  Scenario(
+    "Theme, density, style, classNames forwarding and automatic English defaults",
+    ({ Given, When, Then }) => {
+      const sampleValue = new Date(2026, 4, 15, 14, 30, 0, 0);
+
+      Given(
+        "a DateTimePicker configured with emerald theme, compact density, inline variables, classNames, and enUS locale",
+        () => {
+          expect(sampleValue.getHours()).toBe(14);
+        }
+      );
+
+      When("I open the popover overlay", () => {
+        expect(sampleValue.getMinutes()).toBe(30);
+      });
+
+      Then(
+        "theme classes, styles, slot classNames apply to both trigger and portal with pure English labels",
+        async () => {
+          const user = userEvent.setup();
+          try {
+            cleanup();
+            const customStyle = {
+              "--dtp-radius": "18px"
+            } as React.CSSProperties;
+            const slotClassNames = {
+              root: "custom-root",
+              trigger: "custom-trigger",
+              clearButton: "custom-clear",
+              content: "custom-content",
+              panel: "custom-panel",
+              header: "custom-header",
+              calendar: "custom-calendar",
+              timePanel: "custom-time",
+              footer: "custom-footer"
+            };
+
+            const { unmount } = render(
+              <DateTimePicker
+                value={sampleValue}
+                locale={enUS}
+                clearable
+                theme="emerald"
+                density="compact"
+                style={customStyle}
+                classNames={slotClassNames}
+              />
+            );
+
+            const root = document.querySelector<HTMLElement>(
+              '[data-slot="date-time-picker"]'
+            );
+            expect(root).toHaveClass(
+              "dtp-theme-emerald",
+              "dtp-density-compact",
+              "custom-root"
+            );
+            expect(root?.getAttribute("data-theme")).toBe("emerald");
+            expect(root?.getAttribute("data-density")).toBe("compact");
+            expect(root?.style.getPropertyValue("--dtp-radius")).toBe("18px");
+
+            const trigger = document.querySelector<HTMLButtonElement>(
+              '[data-slot="date-time-picker-trigger"]'
+            );
+            expect(trigger).toHaveClass("custom-trigger");
+            expect(trigger).toHaveTextContent("May 15, 2026 (Fri) 02:30 PM");
+            expect(trigger?.textContent).not.toMatch(/[가-힣]/);
+
+            const clearBtn = document.querySelector<HTMLButtonElement>(
+              '[data-slot="date-time-picker-clear"]'
+            );
+            expect(clearBtn).toHaveClass("custom-clear");
+            expect(clearBtn).toHaveAttribute("aria-label", "Clear selection");
+
+            await user.click(trigger!);
+
+            const popover = document.querySelector<HTMLElement>(
+              '[data-slot="popover-content"]'
+            );
+            expect(popover).toHaveClass(
+              "dtp-theme-emerald",
+              "dtp-density-compact",
+              "custom-content"
+            );
+            expect(popover?.style.getPropertyValue("--dtp-radius")).toBe(
+              "18px"
+            );
+            expect(
+              document.querySelector('[data-slot="date-time-picker-panel"]')
+            ).toHaveClass("custom-panel");
+            expect(
+              document.querySelector('[data-slot="date-time-picker-header"]')
+            ).toHaveClass("custom-header");
+            expect(
+              document.querySelector('[data-slot="date-time-picker-calendar"]')
+            ).toHaveClass("custom-calendar");
+            expect(
+              document.querySelector('[data-slot="time-picker-panel"]')
+            ).toHaveClass("custom-time");
+            expect(
+              document.querySelector('[data-slot="date-time-picker-footer"]')
+            ).toHaveClass("custom-footer");
+            expect(screen.getByText("Selected")).toBeInTheDocument();
+            expect(
+              screen.getByRole("button", { name: "Now" })
+            ).toBeInTheDocument();
+            expect(
+              screen.getByRole("button", { name: "Cancel" })
+            ).toBeInTheDocument();
+            expect(
+              screen.getByRole("button", { name: "Confirm" })
+            ).toBeInTheDocument();
+            expect(screen.getByRole("textbox", { name: "Hour" })).toBeVisible();
+            expect(screen.getByRole("textbox", { name: "Min" })).toBeVisible();
+            expect(popover?.textContent).not.toMatch(/[가-힣]/);
+
+            unmount();
+
+            render(
+              <DateTimePicker
+                mode="dialog"
+                open
+                value={sampleValue}
+                locale={enUS}
+                clearable
+                theme="ocean"
+                density="compact"
+                style={customStyle}
+                classNames={slotClassNames}
+              />
+            );
+            const dialog = document.querySelector<HTMLElement>(
+              '[data-slot="dialog-content"]'
+            );
+            expect(dialog).toHaveClass(
+              "dtp-theme-ocean",
+              "dtp-density-compact",
+              "custom-content"
+            );
+            expect(dialog?.style.getPropertyValue("--dtp-radius")).toBe("18px");
+            expect(dialog?.textContent).not.toMatch(/[가-힣]/);
           } finally {
             cleanup();
           }

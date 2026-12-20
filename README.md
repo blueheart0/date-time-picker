@@ -66,7 +66,8 @@ export function AppointmentField() {
 ## Documentation
 
 - [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
-- [Theming & Customizing](https://blueheart0.github.io/date-time-picker/docs/theming/) — OKLCH tokens, dark mode, Tailwind v4, and `DayButton` recipes
+- [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 5 built-in presets (`theme`), `density`, and portal-safe dark mode
+- [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
 - [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD scenarios, StrykerJS mutation testing (97.94%), and release pipeline
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [Changelog](./CHANGELOG.md)

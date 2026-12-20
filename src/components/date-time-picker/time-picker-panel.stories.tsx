@@ -1,9 +1,14 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { format } from "date-fns";
-import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
-import { Bi, bi } from "@/stories/i18n";
+import { timePickerPanelArgTypes } from "@/stories/argTypes";
+import {
+  Bi,
+  bi,
+  useStoryDateFnsLocale,
+  useStoryLocale
+} from "@/stories/i18n";
 import { TimePickerPanel, type TimePickerPanelProps } from "./time-picker-panel";
 
 function ControlledTimePanel(
@@ -15,6 +20,10 @@ function ControlledTimePanel(
   }
 ) {
   const { showPresets = false, noteEn, noteKo, ...rest } = props;
+  const localeKey = useStoryLocale();
+  const storyLocale = useStoryDateFnsLocale();
+  const activeLocale = rest.locale ?? storyLocale;
+
   const [value, setValue] = React.useState<Date>(() => rest.value);
 
   return (
@@ -32,7 +41,7 @@ function ControlledTimePanel(
             variant="outline"
             onClick={() => setValue(new Date(2026, 4, 15, 0, 0, 0, 0))}
           >
-            자정 (12:00 AM)
+            {localeKey === "ko" ? "자정 (12:00 AM)" : "Midnight (12:00 AM)"}
           </Button>
           <Button
             type="button"
@@ -40,7 +49,7 @@ function ControlledTimePanel(
             variant="outline"
             onClick={() => setValue(new Date(2026, 4, 15, 12, 0, 0, 0))}
           >
-            정오 (12:00 PM)
+            {localeKey === "ko" ? "정오 (12:00 PM)" : "Noon (12:00 PM)"}
           </Button>
           <Button
             type="button"
@@ -55,6 +64,7 @@ function ControlledTimePanel(
       <div className="inline-block rounded-lg border bg-card shadow-xs">
         <TimePickerPanel
           {...rest}
+          locale={activeLocale}
           value={value}
           onChange={next => {
             setValue(next);
@@ -63,8 +73,8 @@ function ControlledTimePanel(
         />
       </div>
       <p className="sb-result">
-        {format(value, "yyyy-MM-dd HH:mm", { locale: ko })} (
-        {format(value, "a hh:mm", { locale: ko })})
+        {format(value, "yyyy-MM-dd HH:mm", { locale: activeLocale })} (
+        {format(value, "hh:mm a", { locale: activeLocale })})
       </p>
     </div>
   );
@@ -84,15 +94,7 @@ const meta = {
       }
     }
   },
-  argTypes: {
-    hourCycle: {
-      control: "inline-radio",
-      options: [12, 24]
-    },
-    minuteStep: {
-      control: { type: "number", min: 1, max: 30, step: 1 }
-    }
-  }
+  argTypes: timePickerPanelArgTypes
 } satisfies Meta<typeof TimePickerPanel>;
 
 export default meta;

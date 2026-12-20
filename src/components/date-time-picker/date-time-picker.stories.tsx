@@ -1,10 +1,16 @@
 import * as React from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { addDays, format, isWeekend, subDays } from "date-fns";
-import { enUS, ko } from "date-fns/locale";
+import { enUS } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { CalendarDayButton } from "@/components/ui/calendar";
-import { Bi, bi } from "@/stories/i18n";
+import { dateTimePickerArgTypes } from "@/stories/argTypes";
+import {
+  Bi,
+  bi,
+  useStoryDateFnsLocale,
+  useStoryLocale
+} from "@/stories/i18n";
 import { DateTimePicker, type DateTimePickerProps } from "./date-time-picker";
 
 function CustomEventDayButton(
@@ -19,7 +25,7 @@ function CustomEventDayButton(
       {hasEvent && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 size-1 rounded-full bg-primary"
+          className="pointer-events-none absolute bottom-1 size-1 rounded-full bg-[var(--dtp-accent,var(--primary))]"
         />
       )}
     </div>
@@ -42,6 +48,9 @@ function ControlledDateTimePicker(
   }
 ) {
   const { initialValue = null, noteEn, noteKo, ...rest } = props;
+  const storyLocale = useStoryDateFnsLocale();
+  const activeLocale = rest.locale ?? storyLocale;
+
   const [value, setValue] = React.useState<Date | null>(
     rest.value !== undefined ? rest.value : initialValue
   );
@@ -52,14 +61,13 @@ function ControlledDateTimePicker(
     }
   }, [rest.value]);
 
-  const activeLocale = rest.locale ?? ko;
-
   return (
     <div className="flex min-w-[280px] flex-col gap-3">
       {noteEn && noteKo && <StoryNote en={noteEn} ko={noteKo} />}
       <div>
         <DateTimePicker
           {...rest}
+          locale={activeLocale}
           value={value}
           onChange={next => {
             setValue(next);
@@ -84,28 +92,13 @@ const meta = {
     docs: {
       description: {
         component: bi(
-          "Overlay date & time picker supporting floating Popover (default), Dialog modal, externally controlled hideTrigger modal, date limits, locale, and custom DayButton slots.",
-          "Popover(기본), Dialog 모달, 외부 제어 hideTrigger 모달, 날짜 범위 제한, 다국어, 커스텀 DayButton 슬롯을 지원하는 날짜·시간 선택 컴포넌트입니다."
+          "Overlay date & time picker supporting floating Popover (default), Dialog modal, externally controlled hideTrigger modal, built-in theme presets, density, classNames forwarding, date limits, locale, and custom DayButton slots.",
+          "Popover(기본), Dialog 모달, 외부 제어 hideTrigger 모달, 내장 테마 프리셋, 밀도, classNames 포털 전달, 날짜 범위 제한, 다국어, 커스텀 DayButton 슬롯을 지원하는 날짜·시간 선택 컴포넌트입니다."
         )
       }
     }
   },
-  argTypes: {
-    mode: {
-      control: "inline-radio",
-      options: ["popover", "dialog"]
-    },
-    hourCycle: {
-      control: "inline-radio",
-      options: [12, 24]
-    },
-    minuteStep: {
-      control: { type: "number", min: 1, max: 30, step: 1 }
-    },
-    clearable: { control: "boolean" },
-    disabled: { control: "boolean" },
-    hideTrigger: { control: "boolean" }
-  }
+  argTypes: dateTimePickerArgTypes
 } satisfies Meta<typeof DateTimePicker>;
 
 export default meta;
@@ -122,8 +115,8 @@ export const DefaultPopover: Story = {
     docs: {
       description: {
         story: bi(
-          "Default Popover trigger mode with 12-hour AM/PM toggle and clear button.",
-          "기본 Popover 트리거 모드입니다. 12시간제(AM/PM 토글)와 선택 초기화(clearable) 버튼을 제공합니다."
+          "Default Popover trigger mode with 12-hour AM/PM toggle and clear button. Follows the toolbar Language switch automatically.",
+          "기본 Popover 트리거 모드입니다. 12시간제(AM/PM 토글)와 선택 초기화(clearable) 버튼을 제공하며 상단 Language 툴바를 자동으로 따릅니다."
         )
       }
     }
@@ -192,6 +185,8 @@ export const DialogModal: Story = {
 };
 
 function ExternalControlledDialogExample(args: DateTimePickerProps) {
+  const localeKey = useStoryLocale();
+  const storyLocale = useStoryDateFnsLocale();
   const [open, setOpen] = React.useState(false);
   const [value, setValue] = React.useState<Date | null>(
     () => new Date(2026, 4, 20, 11, 30, 0, 0)
@@ -204,19 +199,22 @@ function ExternalControlledDialogExample(args: DateTimePickerProps) {
         ko="hideTrigger를 활성화해 외부 버튼이나 액션에서 open/onOpenChange 상태로 모달을 직접 엽니다."
       />
       <Button type="button" onClick={() => setOpen(true)}>
-        외부 버튼으로 모달 열기 / Open dialog
+        {localeKey === "ko" ? "외부 버튼으로 모달 열기" : "Open controlled dialog"}
       </Button>
       <DateTimePicker
         {...args}
         mode="dialog"
         hideTrigger
+        locale={storyLocale}
         open={open}
         onOpenChange={setOpen}
         value={value}
         onChange={setValue}
       />
       <p className="sb-result w-full">
-        {value ? format(value, "yyyy-MM-dd HH:mm", { locale: ko }) : "null"}
+        {value
+          ? format(value, "yyyy-MM-dd HH:mm", { locale: storyLocale })
+          : "null"}
       </p>
     </div>
   );
@@ -308,27 +306,17 @@ export const EnglishLocaleAndCustomLabels: Story = {
     mode: "popover",
     hourCycle: 12,
     clearable: true,
-    placeholder: "Select date & time",
     locale: enUS,
     labels: {
-      selected: "Selected",
-      hour: "Hour",
-      minute: "Min",
-      meridiem: "AM/PM",
-      now: "Now",
-      cancel: "Cancel",
-      confirm: "Apply",
-      clear: "Clear selection",
-      dialogTitle: "Select date and time",
-      dialogDescription: "Pick a date and time, then click Apply."
+      confirm: "Apply"
     }
   },
   parameters: {
     docs: {
       description: {
         story: bi(
-          "Uses date-fns enUS locale with custom English labels and placeholder.",
-          "date-fns/locale의 enUS 로케일과 영문 labels·placeholder를 적용한 다국어 예시입니다."
+          "Demonstrates automatic English defaults from locale={enUS} with a single confirm label override.",
+          "locale={enUS}만으로 모든 기본 문구가 영문으로 전환되며 labels로 필요한 문구만 부분 재정의하는 예시입니다."
         )
       }
     }
@@ -336,8 +324,8 @@ export const EnglishLocaleAndCustomLabels: Story = {
   render: args => (
     <ControlledDateTimePicker
       {...args}
-      noteEn="All labels (Selected, Hour, Min, Now, Cancel, Apply) are configurable via the labels prop."
-      noteKo="Selected, Hour, Min, Now, Cancel, Apply 등 모든 문구를 labels prop으로 재정의할 수 있습니다."
+      noteEn="Only labels.confirm is overridden to 'Apply'; all other strings and formatting come automatically from locale={enUS}."
+      noteKo="labels.confirm만 'Apply'로 재정의했으며 나머지 문구·포맷은 locale={enUS}에서 자동으로 전환됩니다."
       initialValue={new Date(2026, 4, 15, 9, 45, 0, 0)}
     />
   )

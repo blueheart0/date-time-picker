@@ -194,6 +194,11 @@ export function isDateDisabled(
   return disabledDate ? disabledDate(day) : false;
 }
 
+export function isKoreanLocale(locale?: Locale): boolean {
+  const code = locale?.code ?? "ko";
+  return code.toLowerCase().startsWith("ko");
+}
+
 export function formatDateTimeDisplay(
   date: Date,
   options?: {
@@ -204,10 +209,13 @@ export function formatDateTimeDisplay(
 ): string {
   const locale = options?.locale ?? ko;
   const hourCycle = options?.hourCycle ?? 12;
-  const defaultFormat =
-    hourCycle === 24
+  const defaultFormat = isKoreanLocale(locale)
+    ? hourCycle === 24
       ? "yyyy년 M월 d일 (EEE) HH:mm"
-      : "yyyy년 M월 d일 (EEE) a hh:mm";
+      : "yyyy년 M월 d일 (EEE) a hh:mm"
+    : hourCycle === 24
+      ? "MMM d, yyyy (EEE) HH:mm"
+      : "MMM d, yyyy (EEE) hh:mm a";
   const formatStr = options?.formatStr ?? defaultFormat;
 
   return format(date, formatStr, { locale });

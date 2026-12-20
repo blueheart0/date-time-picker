@@ -24,3 +24,8 @@ Feature: DateTimePicker dialog mode, keyboard input, and customization
     Given a DateTimePickerPanel with PM value 2026-05-15 15:30 and custom labels
     When I switch to AM, rerender with a new value, and toggle showFooter off
     Then AM switches to 03:30, external value syncs, footer hides, and labels apply
+
+  Scenario: Theme, density, style, classNames forwarding and automatic English defaults
+    Given a DateTimePicker configured with emerald theme, compact density, inline variables, classNames, and enUS locale
+    When I open the popover overlay
+    Then theme classes, styles, slot classNames apply to both trigger and portal with pure English labels

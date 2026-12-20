@@ -26,7 +26,7 @@ const enDocs: Record<DocSlug, DocContent> = {
   api: {
     title: "Component API",
     summary:
-      "Props, keyboard behavior, and pure date-time helper exports included in @blueheart0/date-time-picker.",
+      "Props, locale-aware defaults, keyboard behavior, and pure date-time helper exports included in @blueheart0/date-time-picker.",
     sections: [
       {
         id: "date-time-picker-props",
@@ -34,120 +34,34 @@ const enDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "Top-level overlay picker that supports floating `Popover` mode, centered `Dialog` mode, and trigger-less externally controlled modals (`hideTrigger`)."
+            text: "Top-level overlay picker supporting floating `Popover`, centered `Dialog`, and trigger-less externally controlled modals (`hideTrigger`)."
           },
           {
             kind: "table",
             headers: ["Prop", "Type", "Default", "Description"],
             rows: [
-              [
-                "value / defaultValue",
-                "Date | null",
-                "null",
-                "Controlled or uncontrolled selected timestamp."
-              ],
-              [
-                "onChange",
-                "(date: Date | null) => void",
-                "-",
-                "Called on Confirm or when the clear button resets the value."
-              ],
-              [
-                "mode",
-                '"popover" | "dialog"',
-                '"popover"',
-                "Overlay surface used to render the panel."
-              ],
-              [
-                "open / defaultOpen",
-                "boolean",
-                "false",
-                "Controlled or uncontrolled overlay open state."
-              ],
-              [
-                "onOpenChange / onClose",
-                "callbacks",
-                "-",
-                "Invoked when open state changes or the overlay closes."
-              ],
-              [
-                "hourCycle",
-                "12 | 24",
-                "12",
-                "12-hour cycle with AM/PM toggle or 24-hour cycle."
-              ],
-              [
-                "minuteStep",
-                "number",
-                "1",
-                "Minute interval (clamped integer between 1 and 30)."
-              ],
-              [
-                "locale",
-                "Locale",
-                "ko",
-                "`date-fns` locale object for calendar labels and display format."
-              ],
-              [
-                "displayFormat",
-                "string",
-                "auto",
-                "Custom `date-fns` format string for trigger and panel summary."
-              ],
-              [
-                "placeholder",
-                "string",
-                "날짜와 시간을 선택하세요",
-                "Trigger text shown when value is `null`."
-              ],
-              [
-                "clearable",
-                "boolean",
-                "false",
-                "Displays a clear (`X`) button when a value is selected."
-              ],
-              [
-                "disabled",
-                "boolean",
-                "false",
-                "Disables trigger and clear button interactions."
-              ],
-              [
-                "hideTrigger",
-                "boolean",
-                "false",
-                "Hides the built-in trigger button for external modal control."
-              ],
-              [
-                "minDate / maxDate",
-                "Date",
-                "-",
-                "Inclusive date/time bounds; also clamps Now and Confirm."
-              ],
-              [
-                "disabledDate",
-                "(date: Date) => boolean",
-                "-",
-                "Custom predicate to disable specific calendar dates."
-              ],
-              [
-                "components",
-                "{ DayButton }",
-                "-",
-                "Custom slot component overriding calendar day cells."
-              ],
-              [
-                "labels",
-                "DateTimePickerLabels",
-                "Korean defaults",
-                "Override all button, field, clear, and accessible dialog labels."
-              ],
-              [
-                "nowProvider",
-                "() => Date",
-                "() => new Date()",
-                "Injectable clock for deterministic Now behavior and tests."
-              ]
+              ["value / defaultValue", "Date | null", "null", "Controlled or uncontrolled selected timestamp."],
+              ["onChange", "(date: Date | null) => void", "-", "Called on Confirm or when the clear button resets to `null`."],
+              ["mode", '"popover" | "dialog"', '"popover"', "Overlay surface used to render the panel."],
+              ["open / defaultOpen", "boolean", "false", "Controlled or uncontrolled overlay open state."],
+              ["onOpenChange / onClose", "callbacks", "-", "Invoked when open state changes or the overlay closes."],
+              ["hourCycle", "12 | 24", "12", "12-hour cycle with AM/PM toggle or 24-hour cycle."],
+              ["minuteStep", "number", "1", "Minute interval (clamped integer between 1 and 30)."],
+              ["locale", "Locale", "ko", "`date-fns` locale; automatically selects matching date format, dropdowns, placeholder, and labels."],
+              ["displayFormat", "string", "auto", "Custom `date-fns` format string for trigger and panel summary."],
+              ["placeholder", "string", "auto by locale", "Trigger text shown when value is `null`."],
+              ["clearable", "boolean", "false", "Displays a clear (`X`) button when a value is selected."],
+              ["disabled", "boolean", "false", "Disables trigger and clear button interactions."],
+              ["hideTrigger", "boolean", "false", "Hides the built-in trigger button for external modal control."],
+              ["minDate / maxDate", "Date", "-", "Inclusive date/time bounds; also clamps Now and Confirm."],
+              ["disabledDate", "(date: Date) => boolean", "-", "Custom predicate to disable specific calendar dates."],
+              ["components", "{ DayButton }", "-", "Custom slot component overriding calendar day cells."],
+              ["labels", "DateTimePickerLabels", "auto by locale", "Override button, field, clear, and accessible dialog labels."],
+              ["nowProvider", "() => Date", "() => new Date()", "Injectable clock for deterministic Now behavior and tests."],
+              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose"', '"neutral"', "Built-in OKLCH preset forwarded to Radix portals."],
+              ["density", '"default" | "compact"', '"default"', "Compact sizing preset forwarded to Radix portals."],
+              ["style", "CSSProperties", "-", "Inline styles including `--dtp-*` variables, forwarded to portals."],
+              ["classNames", "DateTimePickerClassNames", "-", "Per-slot class overrides (`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`)."]
             ]
           }
         ]
@@ -164,16 +78,20 @@ const enDocs: Record<DocSlug, DocContent> = {
             kind: "code",
             title: "InlinePanel.tsx",
             code: `import { DateTimePickerPanel, TimePickerPanel } from "@blueheart0/date-time-picker";
+import { enUS } from "date-fns/locale";
 
 <DateTimePickerPanel
   value={value}
   onChange={setValue}
+  locale={enUS}
+  theme="emerald"
+  density="compact"
   hourCycle={24}
   minuteStep={10}
   showFooter={false}
 />
 
-<TimePickerPanel value={value} onChange={setValue} hourCycle={12} minuteStep={15} />`
+<TimePickerPanel value={value} onChange={setValue} locale={enUS} hourCycle={12} minuteStep={15} />`
           }
         ]
       },
@@ -198,16 +116,16 @@ const enDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "The package root also exports pure helpers: `normalizeToMinute`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `formatDateTimeDisplay`, and `padTwoDigits`."
+            text: "Exported from the package root: `isKoreanLocale`, `normalizeToMinute`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `formatDateTimeDisplay`, and `padTwoDigits`."
           }
         ]
       }
     ]
   },
   theming: {
-    title: "Theming & customizing",
+    title: "Theming & dark mode",
     summary:
-      "Style tokens, dark mode across Radix portals, Tailwind CSS v4 integration, and custom DayButton slots.",
+      "Public --dtp-* CSS custom properties, 5 built-in OKLCH presets, compact density, and portal-safe dark mode.",
     sections: [
       {
         id: "stylesheet",
@@ -215,7 +133,7 @@ const enDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "Import the prebuilt stylesheet once in your app entry file. All colors are defined with OKLCH custom properties following the `shadcn/ui` (`new-york`) convention."
+            text: "Import the prebuilt stylesheet once in your app entry file. All `--dtp-*` variables fall back cleanly to standard `shadcn/ui` tokens."
           },
           {
             kind: "code",
@@ -225,20 +143,53 @@ const enDocs: Record<DocSlug, DocContent> = {
         ]
       },
       {
+        id: "presets",
+        heading: "Built-in theme & density presets",
+        blocks: [
+          {
+            kind: "p",
+            text: "Five calibrated light/dark OKLCH presets ship in `styles.css`. Pass `theme` and `density` as props (forwarded automatically to Radix portals) or apply the matching class on a parent wrapper."
+          },
+          {
+            kind: "table",
+            headers: ["Preset / Class", "Description"],
+            rows: [
+              ["neutral / .dtp-theme-neutral", "Default monochrome palette inheriting shadcn `--primary` and `--border`."],
+              ["ocean / .dtp-theme-ocean", "Crisp blue/cyan accent palette with calibrated dark-mode contrast."],
+              ["emerald / .dtp-theme-emerald", "Green botanical accent palette with slightly softer `0.75rem` corners."],
+              ["amber / .dtp-theme-amber", "Warm gold/amber accent palette for scheduling or booking flows."],
+              ["rose / .dtp-theme-rose", "Coral/rose accent palette with `0.875rem` rounded surfaces."],
+              ["compact / .dtp-density-compact", "Tighter sizing (`1.75rem` cells, `2rem` trigger height, `11.5rem` scroll lists)."]
+            ]
+          }
+        ]
+      },
+      {
         id: "css-tokens",
-        heading: "CSS custom properties",
+        heading: "All --dtp-* custom properties",
         blocks: [
           {
             kind: "table",
-            headers: ["Variable", "Role"],
+            headers: ["Variable", "Default / Fallback", "Role"],
             rows: [
-              ["--radius", "Base border radius shared across inputs, buttons, and overlays."],
-              ["--background / --foreground", "Page and inline panel surface/text colors."],
-              ["--popover / --popover-foreground", "Floating Popover surface and text colors."],
-              ["--primary / --primary-foreground", "Selected calendar day, active time button, and Confirm action."],
-              ["--secondary / --muted", "Subtle button backgrounds, summary bar, and disabled states."],
-              ["--accent / --accent-foreground", "Hover highlights across calendar days and menu controls."],
-              ["--border / --input / --ring", "Dividers, input borders, and keyboard focus rings."]
+              ["--dtp-bg", "var(--background)", "Trigger button and time list background."],
+              ["--dtp-fg", "var(--foreground)", "Primary text color."],
+              ["--dtp-surface", "var(--popover)", "Overlay and calendar surface color."],
+              ["--dtp-muted", "var(--muted)", "Footer tint, meridiem rail, and subtle surfaces."],
+              ["--dtp-muted-fg", "var(--muted-foreground)", "Placeholder, weekdays, and field labels."],
+              ["--dtp-border", "var(--border)", "Input borders, dividers, and overlay outline."],
+              ["--dtp-accent", "var(--primary)", "Header bar, selected day, active slot, and Confirm button."],
+              ["--dtp-accent-fg", "var(--primary-foreground)", "Text/icon color on `--dtp-accent`."],
+              ["--dtp-hover-bg", "var(--accent)", "Hover background for days, trigger, and clear button."],
+              ["--dtp-hover-fg", "var(--accent-foreground)", "Hover text color."],
+              ["--dtp-ring", "var(--ring)", "Keyboard focus ring color."],
+              ["--dtp-radius", "var(--radius)", "Shared corner radius across trigger, panel, and overlays."],
+              ["--dtp-trigger-width", "280px", "Maximum trigger width."],
+              ["--dtp-trigger-height", "2.25rem", "Trigger button height."],
+              ["--dtp-cell-size", "2rem", "Calendar day button width and height."],
+              ["--dtp-time-height", "13.5rem", "Scrollable height of hour and minute columns."],
+              ["--dtp-shadow", "Elevation shadow", "Shadow on Popover and Dialog overlays."],
+              ["--dtp-font-family", "inherit", "Font family override scoped to picker slots."]
             ]
           }
         ]
@@ -249,44 +200,112 @@ const enDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "Because Radix `PopoverContent` and `DialogContent` render inside portals on `document.body`, toggle the `.dark` class on `<html>` (`document.documentElement`) rather than a nested wrapper div so overlays inherit dark tokens properly."
+            text: "Because Radix `PopoverContent` and `DialogContent` render in portals on `document.body`, toggle `.dark` on `<html>` (`document.documentElement`) rather than a nested wrapper so overlays inherit dark tokens."
           },
           {
             kind: "code",
             title: "theme.ts",
-            code: `document.documentElement.classList.toggle("dark", isDark);`
+            code: `const isDark = scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.classList.toggle("dark", isDark);
+document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
+          }
+        ]
+      }
+    ]
+  },
+  customizing: {
+    title: "Customizing styles",
+    summary:
+      "Target individual slots via classNames, stable [data-slot] CSS selectors, and custom DayButton components.",
+    sections: [
+      {
+        id: "three-levels",
+        heading: "Three levels of customization",
+        blocks: [
+          {
+            kind: "table",
+            headers: ["Level", "Best for", "Mechanism"],
+            rows: [
+              ["1. Presets & density", "Fast brand alignment or compact sidebars", '`theme="ocean"`, `density="compact"`'],
+              ["2. CSS variables", "Exact colors, radii, cell size, scroll height", "`--dtp-*` on `:root`, wrapper, or `style` prop"],
+              ["3. Slots & selectors", "Gradients, shadows, badges, prices in cells", "`classNames`, `[data-slot=\"...\"]`, `components={{ DayButton }}`"]
+            ]
+          }
+        ]
+      },
+      {
+        id: "data-slots",
+        heading: "Public [data-slot] selectors",
+        blocks: [
+          {
+            kind: "table",
+            headers: ["Selector", "Target element"],
+            rows: [
+              ['[data-slot="date-time-picker"]', "Trigger wrapper root element."],
+              ['[data-slot="date-time-picker-trigger"]', "Trigger button."],
+              ['[data-slot="date-time-picker-clear"]', "Clear (`X`) button."],
+              ['[data-slot="date-time-picker-content"]', "Inner wrapper inside Popover/Dialog portal."],
+              ['[data-slot="date-time-picker-panel"]', "Panel root (header + calendar + time + footer)."],
+              ['[data-slot="date-time-picker-header"]', "Top summary bar."],
+              ['[data-slot="date-time-picker-calendar"]', "Calendar wrapper."],
+              ['[data-slot="calendar-day-button"]', "Each day button (`[data-selected=\"true\"]`, `[data-today=\"true\"]`)."],
+              ['[data-slot="time-picker-panel"]', "Time selector panel root."],
+              ['[data-slot="time-picker-inputs"]', "Numeric `HH` / `mm` inputs and meridiem area."],
+              ['[data-slot="time-picker-meridiem"]', "AM/PM toggle group."],
+              ['[data-slot="time-picker-columns"]', "Scrollable hour and minute lists."],
+              ['[data-slot="date-time-picker-footer"]', "Bottom Now / Cancel / Confirm bar."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "classnames-recipe",
+        heading: "classNames recipe (portal-safe)",
+        blocks: [
+          {
+            kind: "code",
+            title: "CustomSlots.tsx",
+            code: `<DateTimePicker
+  theme="ocean"
+  density="compact"
+  classNames={{
+    trigger: "rounded-full px-4 shadow-sm",
+    content: "border-2 border-sky-500/40",
+    header: "bg-gradient-to-r from-indigo-600 to-sky-500 text-white",
+    footer: "bg-slate-50 dark:bg-slate-900"
+  }}
+  style={{ "--dtp-radius": "0.875rem" } as React.CSSProperties}
+/>`
           }
         ]
       },
       {
         id: "day-button-slot",
-        heading: "Custom DayButton slot",
+        heading: "Custom DayButton with rates or event dots",
         blocks: [
           {
-            kind: "p",
-            text: "Wrap `CalendarDayButton` via `components={{ DayButton }}` to render event dots, prices, or reservation indicators while keeping built-in keyboard navigation and selected styles."
-          },
-          {
             kind: "code",
-            title: "CustomDayButton.tsx",
+            title: "PriceDayButton.tsx",
             code: `import { CalendarDayButton, DateTimePicker } from "@blueheart0/date-time-picker";
 
-function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
-  const hasEvent = props.day.date.getDate() % 5 === 0 && !props.modifiers.outside;
+function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
+  const isPromo = props.day.date.getDate() % 4 === 0 && !props.modifiers.outside;
   return (
     <div className="relative flex size-full items-center justify-center">
-      <CalendarDayButton {...props} />
-      {hasEvent && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 size-1 rounded-full bg-primary"
-        />
+      <CalendarDayButton {...props} className="pb-2.5" />
+      {!props.modifiers.outside && (
+        <span className={isPromo ? "absolute bottom-0.5 text-[9px] font-semibold text-emerald-600" : "absolute bottom-0.5 text-[9px] text-muted-foreground"}>
+          {isPromo ? "$45" : "$60"}
+        </span>
       )}
     </div>
   );
 }
 
-<DateTimePicker components={{ DayButton: EventDayButton }} />`
+<DateTimePicker
+  style={{ "--dtp-cell-size": "2.625rem" } as React.CSSProperties}
+  components={{ DayButton: PriceDayButton }}
+/>`
           }
         ]
       }
@@ -295,7 +314,7 @@ function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
   testing: {
     title: "Testing & architecture",
     summary:
-      "How domain logic and UI overlays are verified using Gherkin BDD scenarios, StrykerJS mutation testing, and GitHub Actions.",
+      "How domain logic, locale-aware defaults, theming portal forwarding, and UI overlays are verified.",
     sections: [
       {
         id: "bdd-testing",
@@ -303,14 +322,14 @@ function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "All 52 automated tests are written with `@amiceli/vitest-cucumber` across three feature files under `tests/features/` and step specs under `tests/specs/`."
+            text: "Automated scenarios are written with `@amiceli/vitest-cucumber` across three feature files under `tests/features/` and step specs under `tests/specs/`."
           },
           {
             kind: "ul",
             items: [
-              "`date-time-domain.feature` (25 tests): runs in Node environment covering hour cycles, noon/midnight boundaries, leap years, clamping, and formatting.",
-              "`date-time-picker-popover.feature` (12 tests): covers preview-before-confirm, cancel rollback, `nowProvider` clamping, placeholder, and `clearable`.",
-              "`date-time-picker-dialog-and-keyboard.feature` (15 tests): covers `Dialog` mode, `hideTrigger` external control, 24h keyboard stepping, blur restore, custom `DayButton`, and labels."
+              "`date-time-domain.feature`: runs in Node covering hour cycles, noon/midnight boundaries, leap years, clamping, and KO/EN `formatDateTimeDisplay`.",
+              "`date-time-picker-popover.feature`: covers preview-before-confirm, cancel rollback, `nowProvider` clamping, placeholder, and `clearable`.",
+              "`date-time-picker-dialog-and-keyboard.feature`: covers `Dialog`, `hideTrigger`, keyboard stepping, blur restore, custom `DayButton`, `theme`/`density`/`style`/`classNames` portal forwarding, and pure English defaults."
             ]
           }
         ]
@@ -321,18 +340,7 @@ function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Mutation runs execute via `@stryker-mutator/vitest-runner` and `@stryker-mutator/typescript-checker` (`break: 80`). Pure CSS style maps live in `date-time-picker.styles.ts` and are excluded so scores reflect behavioral logic only."
-          },
-          {
-            kind: "table",
-            headers: ["Target", "Score", "Killed / Valid"],
-            rows: [
-              ["src/lib/date-time.ts", "96.84%", "147 killed, 6 timeout, 5 equivalent survived"],
-              ["time-picker-panel.tsx", "100.00%", "77 killed, 0 survived"],
-              ["date-time-picker-panel.tsx", "100.00%", "30 killed, 0 survived"],
-              ["date-time-picker.tsx", "97.30%", "72 killed, 2 equivalent survived"],
-              ["Total", "97.94%", "326 killed, 6 timeout, 7 survived (0 noCov)"]
-            ]
+            text: "Mutation runs execute via `@stryker-mutator/vitest-runner` and `@stryker-mutator/typescript-checker` (`break: 80`). Static Tailwind class maps live in `date-time-picker.styles.ts` and are excluded so scores reflect behavioral logic only."
           }
         ]
       },
@@ -358,7 +366,7 @@ const koDocs: Record<DocSlug, DocContent> = {
   api: {
     title: "컴포넌트 API",
     summary:
-      "@blueheart0/date-time-picker의 전체 Props, 키보드 조작 규칙, 순수 도메인 유틸 함수 명세입니다.",
+      "@blueheart0/date-time-picker의 전체 Props, 로케일 자동 기본값, 키보드 조작 규칙, 순수 도메인 유틸 함수 명세입니다.",
     sections: [
       {
         id: "date-time-picker-props",
@@ -372,114 +380,28 @@ const koDocs: Record<DocSlug, DocContent> = {
             kind: "table",
             headers: ["Prop", "타입", "기본값", "설명"],
             rows: [
-              [
-                "value / defaultValue",
-                "Date | null",
-                "null",
-                "제어 / 비제어 선택 일시 값."
-              ],
-              [
-                "onChange",
-                "(date: Date | null) => void",
-                "-",
-                "`확인` 클릭 또는 초기화(`X`) 시 호출."
-              ],
-              [
-                "mode",
-                '"popover" | "dialog"',
-                '"popover"',
-                "패널을 렌더링할 오버레이 방식."
-              ],
-              [
-                "open / defaultOpen",
-                "boolean",
-                "false",
-                "제어 / 비제어 열림 상태."
-              ],
-              [
-                "onOpenChange / onClose",
-                "callbacks",
-                "-",
-                "열림 상태 변경 및 닫힘 이벤트 콜백."
-              ],
-              [
-                "hourCycle",
-                "12 | 24",
-                "12",
-                "12시간제(AM/PM 토글) 또는 24시간제."
-              ],
-              [
-                "minuteStep",
-                "number",
-                "1",
-                "분 선택 간격(1~30 정수 범위로 보정)."
-              ],
-              [
-                "locale",
-                "Locale",
-                "ko",
-                "달력 요일·월 표시 및 포맷에 사용할 `date-fns` 로케일."
-              ],
-              [
-                "displayFormat",
-                "string",
-                "자동",
-                "트리거 및 패널 요약 영역의 커스텀 포맷 문자열."
-              ],
-              [
-                "placeholder",
-                "string",
-                "날짜와 시간을 선택하세요",
-                "값이 `null`일 때 트리거 버튼에 표시할 문구."
-              ],
-              [
-                "clearable",
-                "boolean",
-                "false",
-                "값이 선택된 상태에서 초기화(`X`) 버튼 표시."
-              ],
-              [
-                "disabled",
-                "boolean",
-                "false",
-                "트리거 및 초기화 버튼 상호작용 비활성화."
-              ],
-              [
-                "hideTrigger",
-                "boolean",
-                "false",
-                "외부 제어 모달용 내장 트리거 버튼 숨김."
-              ],
-              [
-                "minDate / maxDate",
-                "Date",
-                "-",
-                "선택 가능한 최소/최대 일시(`현재`·`확인` 시 클램핑)."
-              ],
-              [
-                "disabledDate",
-                "(date: Date) => boolean",
-                "-",
-                "특정 날짜를 비활성화하는 커스텀 판별 함수."
-              ],
-              [
-                "components",
-                "{ DayButton }",
-                "-",
-                "달력 날짜 셀을 교체·래핑하는 커스텀 슬롯."
-              ],
-              [
-                "labels",
-                "DateTimePickerLabels",
-                "한국어 기본값",
-                "버튼, 입력 라벨, 초기화 및 다이얼로그 접근성 문구 재정의."
-              ],
-              [
-                "nowProvider",
-                "() => Date",
-                "() => new Date()",
-                "`현재` 버튼과 테스트 결정론적 실행을 위한 시계 주입 함수."
-              ]
+              ["value / defaultValue", "Date | null", "null", "제어 / 비제어 선택 일시 값."],
+              ["onChange", "(date: Date | null) => void", "-", "`확인` 클릭 또는 초기화(`X`) 시 호출."],
+              ["mode", '"popover" | "dialog"', '"popover"', "패널을 렌더링할 오버레이 방식."],
+              ["open / defaultOpen", "boolean", "false", "제어 / 비제어 열림 상태."],
+              ["onOpenChange / onClose", "callbacks", "-", "열림 상태 변경 및 닫힘 이벤트 콜백."],
+              ["hourCycle", "12 | 24", "12", "12시간제(AM/PM 토글) 또는 24시간제."],
+              ["minuteStep", "number", "1", "분 선택 간격(1~30 정수 범위로 보정)."],
+              ["locale", "Locale", "ko", "`date-fns` 로케일. 날짜 포맷·월 드롭다운·placeholder·라벨 기본 언어가 자동으로 맞춰집니다."],
+              ["displayFormat", "string", "자동", "트리거 및 패널 요약 영역의 커스텀 포맷 문자열."],
+              ["placeholder", "string", "로케일 자동", "값이 `null`일 때 트리거 버튼에 표시할 문구."],
+              ["clearable", "boolean", "false", "값이 선택된 상태에서 초기화(`X`) 버튼 표시."],
+              ["disabled", "boolean", "false", "트리거 및 초기화 버튼 상호작용 비활성화."],
+              ["hideTrigger", "boolean", "false", "외부 제어 모달용 내장 트리거 버튼 숨김."],
+              ["minDate / maxDate", "Date", "-", "선택 가능한 최소/최대 일시(`현재`·`확인` 시 클램핑)."],
+              ["disabledDate", "(date: Date) => boolean", "-", "특정 날짜를 비활성화하는 커스텀 판별 함수."],
+              ["components", "{ DayButton }", "-", "달력 날짜 셀을 교체·래핑하는 커스텀 슬롯."],
+              ["labels", "DateTimePickerLabels", "로케일 자동", "버튼, 입력 라벨, 초기화 및 다이얼로그 접근성 문구 재정의."],
+              ["nowProvider", "() => Date", "() => new Date()", "`현재` 버튼과 테스트 결정론적 실행을 위한 시계 주입 함수."],
+              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose"', '"neutral"', "Radix 포털까지 전달되는 내장 OKLCH 프리셋."],
+              ["density", '"default" | "compact"', '"default"', "Radix 포털까지 전달되는 컴팩트 크기 프리셋."],
+              ["style", "CSSProperties", "-", "`--dtp-*` 인라인 변수 포함(포털까지 자동 전달)."],
+              ["classNames", "DateTimePickerClassNames", "-", "파트별 클래스(`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`)."]
             ]
           }
         ]
@@ -496,16 +418,20 @@ const koDocs: Record<DocSlug, DocContent> = {
             kind: "code",
             title: "InlinePanel.tsx",
             code: `import { DateTimePickerPanel, TimePickerPanel } from "@blueheart0/date-time-picker";
+import { ko } from "date-fns/locale";
 
 <DateTimePickerPanel
   value={value}
   onChange={setValue}
+  locale={ko}
+  theme="emerald"
+  density="compact"
   hourCycle={24}
   minuteStep={10}
   showFooter={false}
 />
 
-<TimePickerPanel value={value} onChange={setValue} hourCycle={12} minuteStep={15} />`
+<TimePickerPanel value={value} onChange={setValue} locale={ko} hourCycle={12} minuteStep={15} />`
           }
         ]
       },
@@ -530,16 +456,16 @@ const koDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 다음 순수 함수도 함께 제공합니다: `normalizeToMinute`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `formatDateTimeDisplay`, `padTwoDigits`."
+            text: "패키지 루트에서 함께 제공하는 순수 함수: `isKoreanLocale`, `normalizeToMinute`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `formatDateTimeDisplay`, `padTwoDigits`."
           }
         ]
       }
     ]
   },
   theming: {
-    title: "테마와 스타일 커스터마이징",
+    title: "테마와 다크 모드",
     summary:
-      "OKLCH CSS 변수 토큰, Radix 포털 다크 모드 처리, Tailwind CSS v4 연동, 커스텀 DayButton 슬롯 레시피입니다.",
+      "공개 --dtp-* CSS 변수, 5종 내장 OKLCH 프리셋, 컴팩트 밀도, Radix 포털 다크 모드 적용 가이드입니다.",
     sections: [
       {
         id: "stylesheet",
@@ -547,7 +473,7 @@ const koDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "애플리케이션 엔트리 파일에서 배포된 스타일시트를 한 번 임포트하세요. 모든 색상은 `shadcn/ui` (`new-york`) 규칙의 OKLCH 변수로 정의되어 있습니다."
+            text: "앱 진입점에서 배포된 스타일시트를 한 번 임포트하세요. 모든 `--dtp-*` 변수는 표준 `shadcn/ui` 토큰을 기본 폴백으로 삼습니다."
           },
           {
             kind: "code",
@@ -557,20 +483,53 @@ const koDocs: Record<DocSlug, DocContent> = {
         ]
       },
       {
+        id: "presets",
+        heading: "내장 테마 및 밀도 프리셋",
+        blocks: [
+          {
+            kind: "p",
+            text: "라이트·다크 대비가 조정된 5종 OKLCH 프리셋이 `styles.css`에 기본 포함됩니다. `theme` / `density` prop으로 전달하면 Radix 포털까지 자동으로 적용됩니다."
+          },
+          {
+            kind: "table",
+            headers: ["프리셋 / 클래스", "설명"],
+            rows: [
+              ["neutral / .dtp-theme-neutral", "기존 shadcn `--primary`·`--border`를 따르는 기본 뉴트럴 테마."],
+              ["ocean / .dtp-theme-ocean", "선명한 블루/시안 강조 팔레트 및 다크 모드 대비 보정."],
+              ["emerald / .dtp-theme-emerald", "에메랄드 그린 강조 팔레트와 부드러운 `0.75rem` 모서리."],
+              ["amber / .dtp-theme-amber", "예약·일정 화면에 어울리는 따뜻한 앰버/골드 팔레트."],
+              ["rose / .dtp-theme-rose", "코랄/로즈 강조 팔레트와 `0.875rem` 둥근 표면."],
+              ["compact / .dtp-density-compact", "좁은 사이드바·백오피스용(`1.75rem` 셀, `2rem` 트리거, `11.5rem` 스크롤 높이)."]
+            ]
+          }
+        ]
+      },
+      {
         id: "css-tokens",
-        heading: "CSS 커스텀 프로퍼티",
+        heading: "전체 --dtp-* 커스텀 프로퍼티",
         blocks: [
           {
             kind: "table",
-            headers: ["변수", "역할"],
+            headers: ["변수", "기본 폴백", "역할"],
             rows: [
-              ["--radius", "입력란·버튼·오버레이 전반에 공유되는 기본 모서리 반경."],
-              ["--background / --foreground", "페이지 및 인라인 패널 배경/텍스트 색상."],
-              ["--popover / --popover-foreground", "플로팅 Popover 배경과 텍스트 색상."],
-              ["--primary / --primary-foreground", "선택된 날짜, 활성 시간 버튼, 확인 액션 색상."],
-              ["--secondary / --muted", "보조 버튼 배경, 요약 바, 비활성 표면 색상."],
-              ["--accent / --accent-foreground", "날짜 셀과 메뉴 컨트롤의 호버 강조 색상."],
-              ["--border / --input / --ring", "구분선, 입력란 테두리, 키보드 포커스 링."]
+              ["--dtp-bg", "var(--background)", "트리거 버튼 및 시간 목록 배경색."],
+              ["--dtp-fg", "var(--foreground)", "기본 텍스트 색상."],
+              ["--dtp-surface", "var(--popover)", "오버레이 및 달력 표면 배경색."],
+              ["--dtp-muted", "var(--muted)", "푸터 틴트, AM/PM 레일 등 보조 배경색."],
+              ["--dtp-muted-fg", "var(--muted-foreground)", "placeholder, 요일 헤더, 입력 라벨."],
+              ["--dtp-border", "var(--border)", "테두리, 구분선, 오버레이 외곽선."],
+              ["--dtp-accent", "var(--primary)", "헤더 바, 선택 날짜, 활성 시간 버튼, 확인 버튼."],
+              ["--dtp-accent-fg", "var(--primary-foreground)", "`--dtp-accent` 위의 텍스트·아이콘."],
+              ["--dtp-hover-bg", "var(--accent)", "날짜·트리거·초기화 버튼 호버 배경."],
+              ["--dtp-hover-fg", "var(--accent-foreground)", "호버 텍스트 색상."],
+              ["--dtp-ring", "var(--ring)", "키보드 포커스 링 색상."],
+              ["--dtp-radius", "var(--radius)", "트리거·패널·오버레이 공통 모서리 반경."],
+              ["--dtp-trigger-width", "280px", "트리거 최대 너비."],
+              ["--dtp-trigger-height", "2.25rem", "트리거 버튼 높이."],
+              ["--dtp-cell-size", "2rem", "달력 날짜 버튼 가로·세로 크기."],
+              ["--dtp-time-height", "13.5rem", "시·분 스크롤 목록 높이."],
+              ["--dtp-shadow", "기본 그림자", "Popover·Dialog 오버레이 그림자."],
+              ["--dtp-font-family", "inherit", "피커 슬롯 전용 글꼴 재정의."]
             ]
           }
         ]
@@ -581,44 +540,112 @@ const koDocs: Record<DocSlug, DocContent> = {
         blocks: [
           {
             kind: "p",
-            text: "Radix `PopoverContent`와 `DialogContent`는 `document.body` 포털에 렌더링되므로, 내부 래퍼가 아닌 `<html>`(`document.documentElement`)에 `.dark` 클래스를 토글해야 오버레이 포털까지 다크 테마가 정상 적용됩니다."
+            text: "Radix `PopoverContent`와 `DialogContent`는 `document.body` 포털에 렌더링되므로 내부 래퍼가 아닌 `<html>`(`document.documentElement`)에 `.dark` 클래스를 토글해야 오버레이 포털까지 다크 테마가 적용됩니다."
           },
           {
             kind: "code",
             title: "theme.ts",
-            code: `document.documentElement.classList.toggle("dark", isDark);`
+            code: `const isDark = scheme === "dark" || (scheme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
+document.documentElement.classList.toggle("dark", isDark);
+document.documentElement.style.colorScheme = isDark ? "dark" : "light";`
+          }
+        ]
+      }
+    ]
+  },
+  customizing: {
+    title: "스타일 커스터마이징",
+    summary:
+      "classNames prop, 안정적인 [data-slot] 공개 선택자, 커스텀 DayButton 슬롯으로 모든 파트를 세밀하게 꾸미는 방법입니다.",
+    sections: [
+      {
+        id: "three-levels",
+        heading: "3단계 커스터마이징 전략",
+        blocks: [
+          {
+            kind: "table",
+            headers: ["단계", "적합한 경우", "사용 방법"],
+            rows: [
+              ["1. 프리셋 · 밀도", "빠른 브랜드 색상 적용, 컴팩트 사이드바", '`theme="ocean"`, `density="compact"`'],
+              ["2. CSS 변수", "정확한 색상·모서리·셀 크기·스크롤 높이", "`:root`, 래퍼, `style` prop에 `--dtp-*` 지정"],
+              ["3. 슬롯 · 선택자", "그라데이션, 그림자, 날짜 셀 배지·요금", "`classNames`, `[data-slot=\"...\"]`, `components={{ DayButton }}`"]
+            ]
+          }
+        ]
+      },
+      {
+        id: "data-slots",
+        heading: "공개 [data-slot] 선택자",
+        blocks: [
+          {
+            kind: "table",
+            headers: ["선택자", "대상 요소"],
+            rows: [
+              ['[data-slot="date-time-picker"]', "트리거 래퍼 루트 요소."],
+              ['[data-slot="date-time-picker-trigger"]', "트리거 버튼."],
+              ['[data-slot="date-time-picker-clear"]', "초기화(`X`) 버튼."],
+              ['[data-slot="date-time-picker-content"]', "Popover/Dialog 포털 내부 패널 래퍼."],
+              ['[data-slot="date-time-picker-panel"]', "패널 루트(헤더 + 달력 + 시간 + 푸터)."],
+              ['[data-slot="date-time-picker-header"]', "상단 요약 바."],
+              ['[data-slot="date-time-picker-calendar"]', "달력 컨테이너."],
+              ['[data-slot="calendar-day-button"]', "개별 날짜 버튼 (`[data-selected=\"true\"]`, `[data-today=\"true\"]`)."],
+              ['[data-slot="time-picker-panel"]', "시간 패널 루트."],
+              ['[data-slot="time-picker-inputs"]', "`HH` / `mm` 숫자 입력 및 오전/오후 영역."],
+              ['[data-slot="time-picker-meridiem"]', "AM/PM 토글 그룹."],
+              ['[data-slot="time-picker-columns"]', "시·분 스크롤 목록."],
+              ['[data-slot="date-time-picker-footer"]', "하단 현재 / 취소 / 확인 바."]
+            ]
+          }
+        ]
+      },
+      {
+        id: "classnames-recipe",
+        heading: "classNames 레시피 (포털 자동 전달)",
+        blocks: [
+          {
+            kind: "code",
+            title: "CustomSlots.tsx",
+            code: `<DateTimePicker
+  theme="ocean"
+  density="compact"
+  classNames={{
+    trigger: "rounded-full px-4 shadow-sm",
+    content: "border-2 border-sky-500/40",
+    header: "bg-gradient-to-r from-indigo-600 to-sky-500 text-white",
+    footer: "bg-slate-50 dark:bg-slate-900"
+  }}
+  style={{ "--dtp-radius": "0.875rem" } as React.CSSProperties}
+/>`
           }
         ]
       },
       {
         id: "day-button-slot",
-        heading: "커스텀 DayButton 슬롯",
+        heading: "요금·이벤트 점을 표시하는 커스텀 DayButton",
         blocks: [
           {
-            kind: "p",
-            text: "`components={{ DayButton }}`로 기본 `CalendarDayButton`을 감싸면 키보드 포커스·선택 스타일을 유지하면서 이벤트 점, 가격, 예약 마감 배지 등을 자유롭게 표시할 수 있습니다."
-          },
-          {
             kind: "code",
-            title: "CustomDayButton.tsx",
+            title: "PriceDayButton.tsx",
             code: `import { CalendarDayButton, DateTimePicker } from "@blueheart0/date-time-picker";
 
-function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
-  const hasEvent = props.day.date.getDate() % 5 === 0 && !props.modifiers.outside;
+function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
+  const isPromo = props.day.date.getDate() % 4 === 0 && !props.modifiers.outside;
   return (
     <div className="relative flex size-full items-center justify-center">
-      <CalendarDayButton {...props} />
-      {hasEvent && (
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-1 size-1 rounded-full bg-primary"
-        />
+      <CalendarDayButton {...props} className="pb-2.5" />
+      {!props.modifiers.outside && (
+        <span className={isPromo ? "absolute bottom-0.5 text-[9px] font-semibold text-emerald-600" : "absolute bottom-0.5 text-[9px] text-muted-foreground"}>
+          {isPromo ? "₩45k" : "₩60k"}
+        </span>
       )}
     </div>
   );
 }
 
-<DateTimePicker components={{ DayButton: EventDayButton }} />`
+<DateTimePicker
+  style={{ "--dtp-cell-size": "2.625rem" } as React.CSSProperties}
+  components={{ DayButton: PriceDayButton }}
+/>`
           }
         ]
       }
@@ -627,7 +654,7 @@ function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
   testing: {
     title: "테스트와 품질 검증",
     summary:
-      "Gherkin BDD 시나리오 테스트, StrykerJS 뮤테이션 테스트, GitHub Actions CI·Pages·Release 파이프라인 구성입니다.",
+      "도메인 로직, 로케일 자동 기본값, 테마 포털 전달, 오버레이 동작을 검증하는 BDD·뮤테이션 테스트 및 CI 파이프라인입니다.",
     sections: [
       {
         id: "bdd-testing",
@@ -635,14 +662,14 @@ function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "전체 52개 자동화 테스트는 `@amiceli/vitest-cucumber`로 작성되었으며 `tests/features/` 명세와 `tests/specs/` 스텝 정의로 관리합니다."
+            text: "`@amiceli/vitest-cucumber`로 작성된 시나리오 명세(`tests/features/`)와 스텝 정의(`tests/specs/`)로 모든 핵심 동작을 검증합니다."
           },
           {
             kind: "ul",
             items: [
-              "`date-time-domain.feature` (25건): Node 환경에서 12/24시간제, 정오/자정 경계값, 윤년, 클램핑, 포맷팅 검증.",
-              "`date-time-picker-popover.feature` (12건): 확인 전 미리보기, 취소 복원, `nowProvider` 클램핑, placeholder·`clearable` 동작 검증.",
-              "`date-time-picker-dialog-and-keyboard.feature` (15건): `Dialog` 모드, `hideTrigger` 외부 제어, 24시간제 키보드 입력·방향키 증감·blur 복원, 커스텀 `DayButton`, 라벨 커스터마이징 검증."
+              "`date-time-domain.feature`: Node 환경에서 12/24시간제, 정오/자정 경계값, 윤년, 클램핑, 한/영 `formatDateTimeDisplay` 검증.",
+              "`date-time-picker-popover.feature`: 확인 전 미리보기, 취소 복원, `nowProvider` 클램핑, placeholder·`clearable` 동작 검증.",
+              "`date-time-picker-dialog-and-keyboard.feature`: `Dialog`, `hideTrigger`, 키보드 증감·복원, 커스텀 `DayButton`, `theme`/`density`/`style`/`classNames` 포털 전달, 영문 기본값 자동 전환 검증."
             ]
           }
         ]
@@ -653,18 +680,7 @@ function EventDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`@stryker-mutator/vitest-runner`와 `@stryker-mutator/typescript-checker`(`break: 80`)로 검증합니다. 정적 Tailwind 클래스 맵은 `date-time-picker.styles.ts`로 분리해 제외함으로써 순수 동작 로직의 검증 강도를 측정합니다."
-          },
-          {
-            kind: "table",
-            headers: ["대상 파일", "점수", "상세"],
-            rows: [
-              ["src/lib/date-time.ts", "96.84%", "147 killed, 6 timeout, 5 equivalent survived"],
-              ["time-picker-panel.tsx", "100.00%", "77 killed, 0 survived"],
-              ["date-time-picker-panel.tsx", "100.00%", "30 killed, 0 survived"],
-              ["date-time-picker.tsx", "97.30%", "72 killed, 2 equivalent survived"],
-              ["전체 합계", "97.94%", "326 killed, 6 timeout, 7 survived (0 noCov)"]
-            ]
+            text: "`@stryker-mutator/vitest-runner`와 `@stryker-mutator/typescript-checker`(`break: 80`)로 검증합니다. 정적 스타일 맵은 `date-time-picker.styles.ts`로 분리해 순수 동작 로직의 검증 강도를 측정합니다."
           }
         ]
       },
