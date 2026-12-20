@@ -2,6 +2,19 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.3.0 — 2026-12-20
+
+### Added
+- 10 built-in light/dark OKLCH theme presets (`neutral`, `ocean`, `emerald`, `amber`, `rose`, `violet`, `teal`, `slate`, `sunset`, `midnight`).
+- Composable design axes across all components and Radix portals: `variant` (`default`, `minimal`, `soft`, `outline`, `glass`), `headerVariant` (`solid`, `subtle`, `none`), `dayShape` (`rounded`, `circle`, `square`), `size` (`sm`, `md`, `lg`), `radius` (`none`, `sm`, `md`, `lg`, `xl`), and `orientation` (`horizontal`, `vertical`).
+- Extended `components` slots (`Header`, `Footer`, `TriggerIcon`, `ClearIcon` alongside `DayButton`) and fine-grained `classNames` slots (`triggerIcon`, `headerLabel`, `headerValue`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presetButton`, `nowButton`, `cancelButton`, `confirmButton`).
+- Range calendar band styling (`--dtp-range-bg`, `--dtp-range-fg`, `data-range-start`/`middle`/`end`), weekend foreground hook (`--dtp-weekend-fg`, `data-weekend`), and `--dtp-*` styling hooks for `DateTimeField`, `DateTimeRangePicker`, and `aria-invalid`.
+- Interactive Theme Studio in the demo site with live prop controls, custom accent color picker, and generated JSX/CSS snippets.
+- Expanded Storybook theme/variant showcase and BDD design customization suite (97 tests).
+
+### Fixed
+- Removed global `body` rule from `@blueheart0/date-time-picker/styles.css` to prevent polluting consumer apps.
+
 ## 1.2.0 — 2026-12-20
 
 ### Added

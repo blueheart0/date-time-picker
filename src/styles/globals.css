@@ -71,7 +71,9 @@
   --color-ring: var(--ring);
 }
 
-/* Built-in DateTimePicker theme presets (--dtp-* public custom properties) */
+/* =====================================================================
+   10 Built-in Theme Presets (--dtp-* public custom properties)
+   ===================================================================== */
 .dtp-theme-neutral {
   --dtp-bg: var(--background);
   --dtp-fg: var(--foreground);
@@ -84,6 +86,8 @@
   --dtp-hover-bg: var(--accent);
   --dtp-hover-fg: var(--accent-foreground);
   --dtp-ring: var(--ring);
+  --dtp-range-bg: color-mix(in oklch, var(--primary) 12%, transparent);
+  --dtp-range-fg: var(--foreground);
 }
 
 .dtp-theme-ocean {
@@ -93,8 +97,9 @@
   --dtp-hover-fg: oklch(0.28 0.09 250);
   --dtp-ring: oklch(0.62 0.17 248);
   --dtp-border: oklch(0.89 0.025 245);
+  --dtp-range-bg: oklch(0.93 0.04 245);
+  --dtp-range-fg: oklch(0.26 0.09 250);
 }
-
 .dark .dtp-theme-ocean,
 .dark.dtp-theme-ocean {
   --dtp-accent: oklch(0.68 0.15 242);
@@ -103,6 +108,8 @@
   --dtp-hover-fg: oklch(0.92 0.03 242);
   --dtp-ring: oklch(0.68 0.15 242);
   --dtp-border: oklch(0.32 0.04 248);
+  --dtp-range-bg: oklch(0.29 0.06 248);
+  --dtp-range-fg: oklch(0.93 0.03 242);
 }
 
 .dtp-theme-emerald {
@@ -112,9 +119,10 @@
   --dtp-hover-fg: oklch(0.26 0.08 162);
   --dtp-ring: oklch(0.58 0.14 162);
   --dtp-border: oklch(0.89 0.025 162);
+  --dtp-range-bg: oklch(0.93 0.04 162);
+  --dtp-range-fg: oklch(0.24 0.08 162);
   --dtp-radius: 0.75rem;
 }
-
 .dark .dtp-theme-emerald,
 .dark.dtp-theme-emerald {
   --dtp-accent: oklch(0.71 0.14 162);
@@ -123,6 +131,8 @@
   --dtp-hover-fg: oklch(0.92 0.04 162);
   --dtp-ring: oklch(0.71 0.14 162);
   --dtp-border: oklch(0.31 0.04 162);
+  --dtp-range-bg: oklch(0.28 0.055 162);
+  --dtp-range-fg: oklch(0.92 0.04 162);
   --dtp-radius: 0.75rem;
 }
 
@@ -133,8 +143,9 @@
   --dtp-hover-fg: oklch(0.3 0.09 62);
   --dtp-ring: oklch(0.66 0.16 70);
   --dtp-border: oklch(0.89 0.04 78);
+  --dtp-range-bg: oklch(0.94 0.055 78);
+  --dtp-range-fg: oklch(0.3 0.09 62);
 }
-
 .dark .dtp-theme-amber,
 .dark.dtp-theme-amber {
   --dtp-accent: oklch(0.77 0.15 78);
@@ -143,6 +154,8 @@
   --dtp-hover-fg: oklch(0.94 0.04 82);
   --dtp-ring: oklch(0.77 0.15 78);
   --dtp-border: oklch(0.34 0.04 72);
+  --dtp-range-bg: oklch(0.3 0.06 72);
+  --dtp-range-fg: oklch(0.94 0.04 82);
 }
 
 .dtp-theme-rose {
@@ -152,9 +165,10 @@
   --dtp-hover-fg: oklch(0.32 0.12 14);
   --dtp-ring: oklch(0.63 0.18 14);
   --dtp-border: oklch(0.89 0.03 12);
+  --dtp-range-bg: oklch(0.93 0.045 12);
+  --dtp-range-fg: oklch(0.3 0.12 14);
   --dtp-radius: 0.875rem;
 }
-
 .dark .dtp-theme-rose,
 .dark.dtp-theme-rose {
   --dtp-accent: oklch(0.72 0.16 14);
@@ -163,55 +177,267 @@
   --dtp-hover-fg: oklch(0.93 0.03 14);
   --dtp-ring: oklch(0.72 0.16 14);
   --dtp-border: oklch(0.34 0.04 14);
+  --dtp-range-bg: oklch(0.3 0.06 14);
+  --dtp-range-fg: oklch(0.93 0.03 14);
   --dtp-radius: 0.875rem;
 }
 
-/* Compact density preset for back-office sidebars and dense forms */
+.dtp-theme-violet {
+  --dtp-accent: oklch(0.52 0.21 292);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-hover-bg: oklch(0.95 0.04 292);
+  --dtp-hover-fg: oklch(0.28 0.11 292);
+  --dtp-ring: oklch(0.62 0.19 292);
+  --dtp-border: oklch(0.88 0.03 292);
+  --dtp-range-bg: oklch(0.92 0.05 292);
+  --dtp-range-fg: oklch(0.28 0.11 292);
+  --dtp-radius: 0.75rem;
+}
+.dark .dtp-theme-violet,
+.dark.dtp-theme-violet {
+  --dtp-accent: oklch(0.71 0.17 292);
+  --dtp-accent-fg: oklch(0.16 0.05 292);
+  --dtp-hover-bg: oklch(0.28 0.06 292);
+  --dtp-hover-fg: oklch(0.93 0.03 292);
+  --dtp-ring: oklch(0.71 0.17 292);
+  --dtp-border: oklch(0.33 0.05 292);
+  --dtp-range-bg: oklch(0.3 0.07 292);
+  --dtp-range-fg: oklch(0.93 0.03 292);
+}
+
+.dtp-theme-teal {
+  --dtp-accent: oklch(0.5 0.12 195);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-hover-bg: oklch(0.94 0.03 195);
+  --dtp-hover-fg: oklch(0.25 0.07 195);
+  --dtp-ring: oklch(0.58 0.12 195);
+  --dtp-border: oklch(0.88 0.025 195);
+  --dtp-range-bg: oklch(0.92 0.04 195);
+  --dtp-range-fg: oklch(0.24 0.07 195);
+}
+.dark .dtp-theme-teal,
+.dark.dtp-theme-teal {
+  --dtp-accent: oklch(0.72 0.13 195);
+  --dtp-accent-fg: oklch(0.16 0.04 195);
+  --dtp-hover-bg: oklch(0.27 0.045 195);
+  --dtp-hover-fg: oklch(0.92 0.035 195);
+  --dtp-ring: oklch(0.72 0.13 195);
+  --dtp-border: oklch(0.32 0.04 195);
+  --dtp-range-bg: oklch(0.29 0.055 195);
+  --dtp-range-fg: oklch(0.92 0.035 195);
+}
+
+.dtp-theme-slate {
+  --dtp-accent: oklch(0.36 0.03 255);
+  --dtp-accent-fg: oklch(0.98 0 0);
+  --dtp-hover-bg: oklch(0.94 0.012 255);
+  --dtp-hover-fg: oklch(0.24 0.025 255);
+  --dtp-ring: oklch(0.5 0.035 255);
+  --dtp-border: oklch(0.86 0.015 255);
+  --dtp-range-bg: oklch(0.92 0.015 255);
+  --dtp-range-fg: oklch(0.25 0.025 255);
+  --dtp-radius: 0.375rem;
+}
+.dark .dtp-theme-slate,
+.dark.dtp-theme-slate {
+  --dtp-accent: oklch(0.82 0.02 255);
+  --dtp-accent-fg: oklch(0.18 0.02 255);
+  --dtp-hover-bg: oklch(0.28 0.02 255);
+  --dtp-hover-fg: oklch(0.94 0.01 255);
+  --dtp-ring: oklch(0.7 0.03 255);
+  --dtp-border: oklch(0.34 0.02 255);
+  --dtp-range-bg: oklch(0.3 0.025 255);
+  --dtp-range-fg: oklch(0.94 0.01 255);
+}
+
+.dtp-theme-sunset {
+  --dtp-accent: oklch(0.6 0.19 36);
+  --dtp-accent-fg: oklch(0.99 0 0);
+  --dtp-header-bg: linear-gradient(135deg, oklch(0.6 0.19 36), oklch(0.56 0.2 10));
+  --dtp-hover-bg: oklch(0.95 0.04 38);
+  --dtp-hover-fg: oklch(0.3 0.1 32);
+  --dtp-ring: oklch(0.66 0.19 36);
+  --dtp-border: oklch(0.89 0.035 36);
+  --dtp-range-bg: oklch(0.93 0.05 36);
+  --dtp-range-fg: oklch(0.3 0.1 32);
+  --dtp-radius: 0.875rem;
+}
+.dark .dtp-theme-sunset,
+.dark.dtp-theme-sunset {
+  --dtp-accent: oklch(0.72 0.17 42);
+  --dtp-accent-fg: oklch(0.18 0.04 32);
+  --dtp-header-bg: linear-gradient(135deg, oklch(0.45 0.14 34), oklch(0.42 0.15 10));
+  --dtp-header-fg: oklch(0.98 0.01 42);
+  --dtp-hover-bg: oklch(0.29 0.055 34);
+  --dtp-hover-fg: oklch(0.94 0.03 42);
+  --dtp-ring: oklch(0.72 0.17 42);
+  --dtp-border: oklch(0.34 0.04 34);
+  --dtp-range-bg: oklch(0.3 0.06 34);
+  --dtp-range-fg: oklch(0.94 0.03 42);
+}
+
+.dtp-theme-midnight {
+  --dtp-bg: oklch(0.17 0.025 262);
+  --dtp-surface: oklch(0.2 0.03 262);
+  --dtp-fg: oklch(0.95 0.015 262);
+  --dtp-muted: oklch(0.26 0.035 262);
+  --dtp-muted-fg: oklch(0.7 0.035 262);
+  --dtp-border: oklch(0.33 0.04 262);
+  --dtp-accent: oklch(0.72 0.16 260);
+  --dtp-accent-fg: oklch(0.15 0.04 262);
+  --dtp-hover-bg: oklch(0.28 0.055 262);
+  --dtp-hover-fg: oklch(0.95 0.02 262);
+  --dtp-ring: oklch(0.72 0.16 260);
+  --dtp-range-bg: oklch(0.3 0.065 262);
+  --dtp-range-fg: oklch(0.95 0.02 262);
+  --dtp-radius: 0.75rem;
+}
+
+/* =====================================================================
+   5 Appearance Variants (variant prop)
+   ===================================================================== */
+.dtp-variant-minimal {
+  --dtp-header-bg: transparent;
+  --dtp-header-fg: var(--dtp-fg, var(--foreground));
+  --dtp-shadow: 0 4px 16px -4px rgb(0 0 0 / 0.08);
+}
+
+.dtp-variant-soft {
+  --dtp-surface: color-mix(in oklch, var(--dtp-accent, var(--primary)) 4%, var(--popover));
+  --dtp-header-bg: color-mix(in oklch, var(--dtp-accent, var(--primary)) 12%, var(--popover));
+  --dtp-header-fg: var(--dtp-accent, var(--primary));
+  --dtp-shadow: 0 12px 30px -10px color-mix(in oklch, var(--dtp-accent, var(--primary)) 22%, transparent);
+}
+
+.dtp-variant-outline {
+  --dtp-header-bg: transparent;
+  --dtp-header-fg: var(--dtp-fg, var(--foreground));
+  --dtp-border: color-mix(in oklch, var(--dtp-accent, var(--primary)) 45%, var(--border));
+  --dtp-shadow: none;
+}
+
+.dtp-variant-glass {
+  --dtp-surface: color-mix(in oklch, var(--popover) 78%, transparent);
+  --dtp-header-bg: color-mix(in oklch, var(--dtp-accent, var(--primary)) 82%, transparent);
+  --dtp-shadow: 0 20px 45px -16px rgb(0 0 0 / 0.28);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+}
+
+/* Header variants */
+.dtp-header-subtle {
+  --dtp-header-bg: color-mix(in oklch, var(--dtp-muted, var(--muted)) 65%, transparent);
+  --dtp-header-fg: var(--dtp-fg, var(--foreground));
+}
+
+/* Day shapes */
+.dtp-day-shape-circle {
+  --dtp-day-radius: 9999px;
+}
+.dtp-day-shape-square {
+  --dtp-day-radius: 0px;
+}
+
+/* Sizes & Density */
+.dtp-size-sm,
 .dtp-density-compact {
   --dtp-cell-size: 1.75rem;
   --dtp-trigger-height: 2rem;
   --dtp-time-height: 11.5rem;
+  --dtp-font-size: 0.8125rem;
+}
+
+.dtp-density-compact {
   --dtp-radius: 0.375rem;
 }
 
-/* Component styling hooks using --dtp-* custom properties */
-[data-slot="date-time-picker"],
-[data-slot="date-time-picker-panel"],
-[data-slot="time-picker-panel"] {
-  font-family: var(--dtp-font-family, inherit);
+.dtp-size-lg {
+  --dtp-cell-size: 2.375rem;
+  --dtp-trigger-height: 2.75rem;
+  --dtp-time-height: 15.5rem;
+  --dtp-font-size: 0.9375rem;
 }
 
-[data-slot="date-time-picker-trigger"] {
+/* Radius presets */
+.dtp-radius-none {
+  --dtp-radius: 0px;
+}
+.dtp-radius-sm {
+  --dtp-radius: 0.25rem;
+}
+.dtp-radius-md {
+  --dtp-radius: 0.5rem;
+}
+.dtp-radius-lg {
+  --dtp-radius: 0.875rem;
+}
+.dtp-radius-xl {
+  --dtp-radius: 1.25rem;
+}
+
+/* =====================================================================
+   Component styling hooks using --dtp-* custom properties
+   ===================================================================== */
+[data-slot="date-time-picker"],
+[data-slot="date-time-range-picker"],
+[data-slot="date-time-picker-panel"],
+[data-slot="date-time-range-picker-panel"],
+[data-slot="date-time-field"],
+[data-slot="time-picker-panel"] {
+  font-family: var(--dtp-font-family, inherit);
+  font-size: var(--dtp-font-size, inherit);
+}
+
+[data-slot="date-time-picker-trigger"],
+[data-slot="date-time-range-picker-trigger"] {
   height: var(--dtp-trigger-height, 2.25rem);
-  border-radius: var(--dtp-radius, var(--radius));
+  border-radius: var(--dtp-trigger-radius, var(--dtp-radius, var(--radius)));
   border-color: var(--dtp-border, var(--border));
   background-color: var(--dtp-bg, var(--background));
   color: var(--dtp-fg, var(--foreground));
 }
 
-[data-slot="date-time-picker-trigger"][data-placeholder="true"] {
+[data-slot="date-time-picker-trigger"][data-placeholder="true"],
+[data-slot="date-time-range-picker-trigger"][data-placeholder="true"] {
   color: var(--dtp-muted-fg, var(--muted-foreground));
 }
 
-[data-slot="date-time-picker-trigger"]:hover:not(:disabled) {
+[data-slot="date-time-picker-trigger"]:hover:not(:disabled),
+[data-slot="date-time-range-picker-trigger"]:hover:not(:disabled) {
   background-color: var(--dtp-hover-bg, var(--accent));
   color: var(--dtp-hover-fg, var(--accent-foreground));
 }
 
-[data-slot="date-time-picker-trigger"]:focus-visible {
+[data-slot="date-time-picker-trigger"]:focus-visible,
+[data-slot="date-time-range-picker-trigger"]:focus-visible {
   border-color: var(--dtp-ring, var(--ring));
   --tw-ring-color: color-mix(in oklch, var(--dtp-ring, var(--ring)) 50%, transparent);
 }
 
-[data-slot="date-time-picker-panel"] {
+[data-slot="date-time-picker-trigger"][aria-invalid="true"],
+[data-slot="date-time-range-picker-trigger"][aria-invalid="true"],
+[data-slot="date-time-field"][aria-invalid="true"] {
+  border-color: var(--dtp-invalid-border, var(--destructive));
+  --tw-ring-color: color-mix(in oklch, var(--dtp-invalid-ring, var(--destructive)) 35%, transparent);
+}
+
+[data-slot="date-time-field"] {
+  border-radius: var(--dtp-trigger-radius, var(--dtp-radius, var(--radius)));
+  border-color: var(--dtp-border, var(--input));
+  background-color: var(--dtp-bg, var(--background));
+  color: var(--dtp-fg, var(--foreground));
+}
+
+[data-slot="date-time-picker-panel"],
+[data-slot="date-time-range-picker-panel"] {
   border-radius: var(--dtp-radius, var(--radius));
   background-color: var(--dtp-surface, var(--popover));
   color: var(--dtp-fg, var(--popover-foreground));
 }
 
 [data-slot="date-time-picker-header"] {
-  background-color: var(--dtp-accent, var(--primary));
-  color: var(--dtp-accent-fg, var(--primary-foreground));
+  background: var(--dtp-header-bg, var(--dtp-accent, var(--primary)));
+  color: var(--dtp-header-fg, var(--dtp-accent-fg, var(--primary-foreground)));
   border-color: var(--dtp-border, var(--border));
 }
 
@@ -222,7 +448,8 @@
 
 [data-slot="date-time-picker-footer"] [data-variant="default"],
 [data-slot="time-picker-meridiem"] [data-variant="default"],
-[data-slot="time-picker-columns"] [data-selected="true"] {
+[data-slot="time-picker-columns"] [data-selected="true"],
+[data-slot="date-time-range-picker-panel"] [role="tab"][aria-selected="true"] {
   background-color: var(--dtp-accent, var(--primary));
   color: var(--dtp-accent-fg, var(--primary-foreground));
 }
@@ -233,13 +460,36 @@
   background-color: color-mix(in oklch, var(--dtp-accent, var(--primary)) 90%, transparent);
 }
 
-[data-slot="calendar-day-button"][data-selected="true"],
-[data-slot="calendar-day-button"][data-selected="true"]:hover {
+/* Weekend & Range Calendar cell styling */
+[data-slot="calendar-day-button"][data-weekend="true"]:not([data-selected="true"]):not([data-range-middle="true"]) {
+  color: var(--dtp-weekend-fg, inherit);
+}
+
+[data-slot="calendar-day-button"][data-range-middle="true"] {
+  border-radius: 0;
+  background-color: var(--dtp-range-bg, color-mix(in oklch, var(--dtp-accent, var(--primary)) 16%, transparent));
+  color: var(--dtp-range-fg, var(--dtp-fg, var(--foreground)));
+}
+
+[data-slot="calendar-day-button"][data-range-start="true"],
+[data-slot="calendar-day-button"][data-range-end="true"],
+[data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]),
+[data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]):hover {
   background-color: var(--dtp-accent, var(--primary));
   color: var(--dtp-accent-fg, var(--primary-foreground));
 }
 
-[data-slot="calendar-day-button"]:not([data-selected="true"]):hover {
+[data-slot="calendar-day-button"][data-range-start="true"]:not([data-range-end="true"]) {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+[data-slot="calendar-day-button"][data-range-end="true"]:not([data-range-start="true"]) {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+[data-slot="calendar-day-button"]:not([data-selected="true"]):not([data-range-middle="true"]):hover {
   background-color: var(--dtp-hover-bg, var(--accent));
   color: var(--dtp-hover-fg, var(--accent-foreground));
 }
@@ -260,11 +510,4 @@
   );
 }
 
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground antialiased;
-  }
-}
+/* Note: No global body styles here to avoid polluting consumer apps. */

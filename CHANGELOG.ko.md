@@ -2,6 +2,19 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.3.0 — 2026-12-20
+
+### 추가
+- 10종 내장 라이트/다크 OKLCH 테마 프리셋(`neutral`, `ocean`, `emerald`, `amber`, `rose`, `violet`, `teal`, `slate`, `sunset`, `midnight`).
+- 모든 컴포넌트 및 Radix 포털로 전달되는 조합형 디자인 축: `variant` (`default`, `minimal`, `soft`, `outline`, `glass`), `headerVariant` (`solid`, `subtle`, `none`), `dayShape` (`rounded`, `circle`, `square`), `size` (`sm`, `md`, `lg`), `radius` (`none`, `sm`, `md`, `lg`, `xl`), `orientation` (`horizontal`, `vertical`).
+- `components` 슬롯 확장(`DayButton` 외 `Header`, `Footer`, `TriggerIcon`, `ClearIcon`) 및 세부 `classNames` 슬롯(`triggerIcon`, `headerLabel`, `headerValue`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presetButton`, `nowButton`, `cancelButton`, `confirmButton`).
+- 범위 달력 구간 띠 스타일(`--dtp-range-bg`, `--dtp-range-fg`, `data-range-start`/`middle`/`end`), 주말 색상 훅(`--dtp-weekend-fg`, `data-weekend`), `DateTimeField`/`DateTimeRangePicker`/`aria-invalid` `--dtp-*` 훅 연동.
+- 데모 사이트 Interactive Theme Studio(10종 테마·외형·모서리·셀 모양·방향·커스텀 강조색 실시간 미리보기 + JSX/CSS 코드 생성).
+- Storybook 테마/variant 쇼케이스 확장 및 BDD 디자인 커스터마이징 테스트 추가(97건).
+
+### 수정
+- 배포용 `styles.css`에서 전역 `body` 스타일을 제거해 소비자 앱 스타일 오염을 방지했습니다.
+
 ## 1.2.0 — 2026-12-20
 
 ### 추가

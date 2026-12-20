@@ -164,6 +164,7 @@ function CalendarDayButton({
   }, [modifiers.focused]);
 
   const localDayKey = `${day.date.getFullYear()}-${String(day.date.getMonth() + 1).padStart(2, "0")}-${String(day.date.getDate()).padStart(2, "0")}`;
+  const isWeekendDay = day.date.getDay() === 0 || day.date.getDay() === 6;
 
   return (
     <Button
@@ -174,8 +175,12 @@ function CalendarDayButton({
       data-day={localDayKey}
       data-selected={modifiers.selected ? "true" : undefined}
       data-today={modifiers.today ? "true" : undefined}
+      data-range-start={modifiers.range_start ? "true" : undefined}
+      data-range-middle={modifiers.range_middle ? "true" : undefined}
+      data-range-end={modifiers.range_end ? "true" : undefined}
+      data-weekend={isWeekendDay ? "true" : undefined}
       className={cn(
-        "size-(--cell-size) rounded-md p-0 text-sm font-normal transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:hover:bg-primary data-[selected=true]:hover:text-primary-foreground",
+        "size-(--cell-size) rounded-[var(--dtp-day-radius,var(--dtp-radius,0.375rem))] p-0 text-sm font-normal transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:hover:bg-primary data-[selected=true]:hover:text-primary-foreground",
         modifiers.outside && "text-muted-foreground opacity-50",
         modifiers.today && !modifiers.selected && "border border-primary/40 font-semibold",
         className

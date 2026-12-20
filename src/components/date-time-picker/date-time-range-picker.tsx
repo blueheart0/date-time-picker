@@ -40,12 +40,11 @@ import {
 import type { DateTimePickerComponents } from "./date-time-picker-panel";
 import {
   dateTimePickerStyles as styles,
-  dtpDensityClassMap,
-  dtpThemeClassMap,
   resolveDefaultLabels,
+  resolveDesignClasses,
+  resolveDesignDataAttrs,
   type DateTimePickerClassNames,
-  type DateTimePickerDensity,
-  type DateTimePickerTheme
+  type DateTimePickerDesignProps
 } from "./date-time-picker.styles";
 import { TimePickerPanel } from "./time-picker-panel";
 
@@ -59,7 +58,8 @@ export interface DateTimeRangePickerLabels extends DateTimePickerLabels {
   rangeEnd?: string;
 }
 
-export interface DateTimeRangePickerPanelProps {
+export interface DateTimeRangePickerPanelProps
+  extends DateTimePickerDesignProps {
   value: DateTimeRange;
   onChange?: (next: DateTimeRange) => void;
   onConfirm?: (confirmed: DateTimeRange) => void;
@@ -87,8 +87,6 @@ export interface DateTimeRangePickerPanelProps {
   showFooter?: boolean;
   showActions?: boolean;
   nowProvider?: () => Date;
-  theme?: DateTimePickerTheme;
-  density?: DateTimePickerDensity;
   style?: React.CSSProperties;
   className?: string;
   classNames?: DateTimePickerClassNames;
@@ -124,6 +122,12 @@ export function DateTimeRangePickerPanel({
   nowProvider = () => new Date(),
   theme,
   density,
+  variant,
+  headerVariant,
+  dayShape,
+  size,
+  radius,
+  orientation,
   style,
   className,
   classNames
@@ -131,8 +135,18 @@ export function DateTimeRangePickerPanel({
   const defaults = resolveDefaultLabels(locale);
   const startLabel = labels?.rangeStart ?? defaults.rangeStart;
   const endLabel = labels?.rangeEnd ?? defaults.rangeEnd;
-  const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
-  const densityClass = density ? dtpDensityClassMap[density] : undefined;
+  const designProps: DateTimePickerDesignProps = {
+    theme,
+    density,
+    variant,
+    headerVariant,
+    dayShape,
+    size,
+    radius,
+    orientation
+  };
+  const designClasses = resolveDesignClasses(designProps);
+  const designAttrs = resolveDesignDataAttrs(designProps);
 
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
@@ -290,33 +304,41 @@ export function DateTimeRangePickerPanel({
   return (
     <div
       data-slot="date-time-range-picker-panel"
-      data-theme={theme}
-      data-density={density}
+      {...designAttrs}
       style={style}
       className={cn(
         styles.panelRoot,
-        themeClass,
-        densityClass,
+        designClasses,
         classNames?.panel,
         className
       )}
     >
-      <div
-        data-slot="date-time-picker-header"
-        className={cn(styles.panelHeader, classNames?.header)}
-      >
-        <span className={styles.panelHeaderLabel}>
-          {labels?.selected ?? defaults.selected}
-        </span>
-        <span
-          data-testid="datetime-range-summary"
-          className={styles.panelHeaderValue}
+      {headerVariant !== "none" && (
+        <div
+          data-slot="date-time-picker-header"
+          className={cn(styles.panelHeader, classNames?.header)}
         >
-          {formatEdge(draft.from)} → {formatEdge(draft.to)}
-        </span>
-      </div>
+          <span
+            className={cn(styles.panelHeaderLabel, classNames?.headerLabel)}
+          >
+            {labels?.selected ?? defaults.selected}
+          </span>
+          <span
+            data-testid="datetime-range-summary"
+            className={cn(styles.panelHeaderValue, classNames?.headerValue)}
+          >
+            {formatEdge(draft.from)} → {formatEdge(draft.to)}
+          </span>
+        </div>
+      )}
 
-      <div className={styles.panelBody}>
+      <div
+        className={
+          orientation === "vertical"
+            ? styles.panelBodyVertical
+            : styles.panelBody
+        }
+      >
         <div
           data-slot="date-time-picker-calendar"
           className={cn(styles.calendarWrapper, classNames?.calendar)}
@@ -340,7 +362,11 @@ export function DateTimeRangePickerPanel({
             disabled={day =>
               isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate)
             }
-            components={components}
+            components={
+              components?.DayButton
+                ? { DayButton: components.DayButton }
+                : undefined
+            }
           />
         </div>
 
@@ -384,6 +410,7 @@ export function DateTimeRangePickerPanel({
               maxDate={wallMaxDate}
               disabledTime={disabledTime}
               className={classNames?.timePanel}
+              classNames={classNames}
             />
           </div>
         )}
@@ -461,7 +488,7 @@ export function DateTimeRangePickerPanel({
   );
 }
 
-export interface DateTimeRangePickerProps {
+export interface DateTimeRangePickerProps extends DateTimePickerDesignProps {
   id?: string;
   name?: string;
   required?: boolean;
@@ -502,8 +529,6 @@ export interface DateTimeRangePickerProps {
   components?: DateTimePickerComponents;
   labels?: DateTimeRangePickerLabels;
   nowProvider?: () => Date;
-  theme?: DateTimePickerTheme;
-  density?: DateTimePickerDensity;
   style?: React.CSSProperties;
   className?: string;
   classNames?: DateTimePickerClassNames;
@@ -552,6 +577,12 @@ export function DateTimeRangePicker({
   nowProvider = () => new Date(),
   theme,
   density,
+  variant,
+  headerVariant,
+  dayShape,
+  size,
+  radius,
+  orientation,
   style,
   className,
   classNames
@@ -562,8 +593,18 @@ export function DateTimeRangePicker({
     ? "second"
     : granularity;
   const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery);
-  const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
-  const densityClass = density ? dtpDensityClassMap[density] : undefined;
+  const designProps: DateTimePickerDesignProps = {
+    theme,
+    density,
+    variant,
+    headerVariant,
+    dayShape,
+    size,
+    radius,
+    orientation
+  };
+  const designClasses = resolveDesignClasses(designProps);
+  const designAttrs = resolveDesignDataAttrs(designProps);
 
   const isValueControlled = value !== undefined;
   const [uncontrolledValue, setUncontrolledValue] =
@@ -683,6 +724,9 @@ export function DateTimeRangePicker({
       components={components}
       labels={labels}
       nowProvider={nowProvider}
+      headerVariant={headerVariant}
+      dayShape={dayShape}
+      orientation={orientation}
       classNames={classNames}
     />
   );
@@ -690,13 +734,11 @@ export function DateTimeRangePicker({
   const triggerWrapper = (Trigger: typeof PopoverTrigger) => (
     <div
       data-slot="date-time-range-picker"
-      data-theme={theme}
-      data-density={density}
+      {...designAttrs}
       style={style}
       className={cn(
         styles.rangeTriggerWrapper,
-        themeClass,
-        densityClass,
+        designClasses,
         classNames?.root,
         className
       )}
@@ -726,13 +768,11 @@ export function DateTimeRangePicker({
         {triggerWrapper(DialogTrigger)}
         <DialogContent
           showCloseButton={false}
-          data-theme={theme}
-          data-density={density}
+          {...designAttrs}
           style={style}
           className={cn(
             styles.dialogContent,
-            themeClass,
-            densityClass,
+            designClasses,
             classNames?.content
           )}
         >
@@ -754,13 +794,11 @@ export function DateTimeRangePicker({
     <Popover open={isOpen} onOpenChange={setOpenState}>
       {triggerWrapper(PopoverTrigger)}
       <PopoverContent
-        data-theme={theme}
-        data-density={density}
+        {...designAttrs}
         style={style}
         className={cn(
           styles.popoverContent,
-          themeClass,
-          densityClass,
+          designClasses,
           classNames?.content
         )}
       >

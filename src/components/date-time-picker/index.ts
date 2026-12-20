@@ -27,9 +27,23 @@ export {
   type TimePickerPanelProps
 } from "./time-picker-panel";
 export {
+  dtpDayShapeClassMap,
   dtpDensityClassMap,
+  dtpHeaderVariantClassMap,
+  dtpRadiusClassMap,
+  dtpSizeClassMap,
   dtpThemeClassMap,
+  dtpVariantClassMap,
+  resolveDesignClasses,
+  resolveDesignDataAttrs,
   type DateTimePickerClassNames,
+  type DateTimePickerDayShape,
   type DateTimePickerDensity,
-  type DateTimePickerTheme
+  type DateTimePickerDesignProps,
+  type DateTimePickerHeaderVariant,
+  type DateTimePickerOrientation,
+  type DateTimePickerRadius,
+  type DateTimePickerSize,
+  type DateTimePickerTheme,
+  type DateTimePickerVariant
 } from "./date-time-picker.styles";

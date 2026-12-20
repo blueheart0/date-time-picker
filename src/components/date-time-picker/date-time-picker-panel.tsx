@@ -19,12 +19,11 @@ import {
 import { cn } from "@/lib/utils";
 import {
   dateTimePickerStyles as styles,
-  dtpDensityClassMap,
-  dtpThemeClassMap,
   resolveDefaultLabels,
+  resolveDesignClasses,
+  resolveDesignDataAttrs,
   type DateTimePickerClassNames,
-  type DateTimePickerDensity,
-  type DateTimePickerTheme
+  type DateTimePickerDesignProps
 } from "./date-time-picker.styles";
 import {
   TimePickerPanel,
@@ -40,6 +39,19 @@ export interface DateTimePickerPanelLabels extends TimePickerPanelLabels {
 
 export interface DateTimePickerComponents {
   DayButton?: typeof CalendarDayButton;
+  Header?: React.ComponentType<{
+    value: Date;
+    summary: string;
+    label: string;
+  }>;
+  Footer?: React.ComponentType<{
+    value: Date;
+    onNow: () => void;
+    onCancel: () => void;
+    onConfirm: () => void;
+  }>;
+  TriggerIcon?: React.ComponentType<{ className?: string }>;
+  ClearIcon?: React.ComponentType<{ className?: string }>;
 }
 
 export interface DateTimePickerPreset {
@@ -47,7 +59,7 @@ export interface DateTimePickerPreset {
   value: Date | ((now: Date) => Date);
 }
 
-export interface DateTimePickerPanelProps {
+export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   value: Date;
   onChange?: (next: Date) => void;
   onConfirm?: (confirmed: Date) => void;
@@ -75,14 +87,9 @@ export interface DateTimePickerPanelProps {
   showFooter?: boolean;
   showActions?: boolean;
   nowProvider?: () => Date;
-  theme?: DateTimePickerTheme;
-  density?: DateTimePickerDensity;
   style?: React.CSSProperties;
   className?: string;
-  classNames?: Pick<
-    DateTimePickerClassNames,
-    "panel" | "header" | "calendar" | "timePanel" | "presets" | "footer"
-  >;
+  classNames?: DateTimePickerClassNames;
 }
 
 export function DateTimePickerPanel({
@@ -115,13 +122,29 @@ export function DateTimePickerPanel({
   nowProvider = () => new Date(),
   theme,
   density,
+  variant,
+  headerVariant,
+  dayShape,
+  size,
+  radius,
+  orientation,
   style,
   className,
   classNames
 }: DateTimePickerPanelProps) {
   const defaults = resolveDefaultLabels(locale);
-  const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
-  const densityClass = density ? dtpDensityClassMap[density] : undefined;
+  const designProps: DateTimePickerDesignProps = {
+    theme,
+    density,
+    variant,
+    headerVariant,
+    dayShape,
+    size,
+    radius,
+    orientation
+  };
+  const designClasses = resolveDesignClasses(designProps);
+  const designAttrs = resolveDesignDataAttrs(designProps);
 
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
@@ -240,36 +263,55 @@ export function DateTimePickerPanel({
     ? new Date(wallMaxDate.getFullYear(), wallMaxDate.getMonth(), 1)
     : new Date(draft.getFullYear() + 50, 11, 1);
 
+  const CustomHeader = components?.Header;
+  const CustomFooter = components?.Footer;
+  const headerLabel = labels?.selected ?? defaults.selected;
+
   return (
     <div
       data-slot="date-time-picker-panel"
-      data-theme={theme}
-      data-density={density}
+      {...designAttrs}
       style={style}
       className={cn(
         styles.panelRoot,
-        themeClass,
-        densityClass,
+        designClasses,
         classNames?.panel,
         className
       )}
     >
-      <div
-        data-slot="date-time-picker-header"
-        className={cn(styles.panelHeader, classNames?.header)}
-      >
-        <span className={styles.panelHeaderLabel}>
-          {labels?.selected ?? defaults.selected}
-        </span>
-        <span
-          data-testid="datetime-summary"
-          className={styles.panelHeaderValue}
-        >
-          {summaryText}
-        </span>
-      </div>
+      {headerVariant !== "none" &&
+        (CustomHeader ? (
+          <CustomHeader
+            value={fromWall(draft)}
+            summary={summaryText}
+            label={headerLabel}
+          />
+        ) : (
+          <div
+            data-slot="date-time-picker-header"
+            className={cn(styles.panelHeader, classNames?.header)}
+          >
+            <span
+              className={cn(styles.panelHeaderLabel, classNames?.headerLabel)}
+            >
+              {headerLabel}
+            </span>
+            <span
+              data-testid="datetime-summary"
+              className={cn(styles.panelHeaderValue, classNames?.headerValue)}
+            >
+              {summaryText}
+            </span>
+          </div>
+        ))}
 
-      <div className={styles.panelBody}>
+      <div
+        className={
+          orientation === "vertical"
+            ? styles.panelBodyVertical
+            : styles.panelBody
+        }
+      >
         <div
           data-slot="date-time-picker-calendar"
           className={cn(styles.calendarWrapper, classNames?.calendar)}
@@ -289,7 +331,11 @@ export function DateTimePickerPanel({
             disabled={day =>
               isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate)
             }
-            components={components}
+            components={
+              components?.DayButton
+                ? { DayButton: components.DayButton }
+                : undefined
+            }
           />
         </div>
 
@@ -308,6 +354,7 @@ export function DateTimePickerPanel({
             maxDate={wallMaxDate}
             disabledTime={disabledTime}
             className={classNames?.timePanel}
+            classNames={classNames}
           />
         )}
       </div>
@@ -350,7 +397,7 @@ export function DateTimePickerPanel({
                 size="sm"
                 disabled={isPresetDisabled}
                 onClick={() => updateDraft(clampedWall)}
-                className={styles.presetButton}
+                className={cn(styles.presetButton, classNames?.presetButton)}
               >
                 {preset.label}
               </Button>
@@ -359,31 +406,51 @@ export function DateTimePickerPanel({
         </div>
       )}
 
-      {showFooter && (
-        <div
-          data-slot="date-time-picker-footer"
-          className={cn(styles.panelFooter, classNames?.footer)}
-        >
-          <Button type="button" variant="ghost" size="sm" onClick={handleNow}>
-            {labels?.now ?? defaults.now}
-          </Button>
-          {showActions && (
-            <div className={styles.footerActions}>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={handleCancel}
-              >
-                {labels?.cancel ?? defaults.cancel}
-              </Button>
-              <Button type="button" size="sm" onClick={handleConfirm}>
-                {labels?.confirm ?? defaults.confirm}
-              </Button>
-            </div>
-          )}
-        </div>
-      )}
+      {showFooter &&
+        (CustomFooter ? (
+          <CustomFooter
+            value={fromWall(draft)}
+            onNow={handleNow}
+            onCancel={handleCancel}
+            onConfirm={handleConfirm}
+          />
+        ) : (
+          <div
+            data-slot="date-time-picker-footer"
+            className={cn(styles.panelFooter, classNames?.footer)}
+          >
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleNow}
+              className={classNames?.nowButton}
+            >
+              {labels?.now ?? defaults.now}
+            </Button>
+            {showActions && (
+              <div className={styles.footerActions}>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCancel}
+                  className={classNames?.cancelButton}
+                >
+                  {labels?.cancel ?? defaults.cancel}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleConfirm}
+                  className={classNames?.confirmButton}
+                >
+                  {labels?.confirm ?? defaults.confirm}
+                </Button>
+              </div>
+            )}
+          </div>
+        ))}
     </div>
   );
 }

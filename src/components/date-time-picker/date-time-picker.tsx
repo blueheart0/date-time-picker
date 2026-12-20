@@ -32,12 +32,11 @@ import {
 } from "./date-time-picker-panel";
 import {
   dateTimePickerStyles as styles,
-  dtpDensityClassMap,
-  dtpThemeClassMap,
   resolveDefaultLabels,
+  resolveDesignClasses,
+  resolveDesignDataAttrs,
   type DateTimePickerClassNames,
-  type DateTimePickerDensity,
-  type DateTimePickerTheme
+  type DateTimePickerDesignProps
 } from "./date-time-picker.styles";
 
 export type DateTimePickerMode = "popover" | "dialog" | "auto";
@@ -91,7 +90,7 @@ export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
   dialogDescription?: string;
 }
 
-export interface DateTimePickerProps {
+export interface DateTimePickerProps extends DateTimePickerDesignProps {
   id?: string;
   name?: string;
   required?: boolean;
@@ -134,8 +133,6 @@ export interface DateTimePickerProps {
   components?: DateTimePickerComponents;
   labels?: DateTimePickerLabels;
   nowProvider?: () => Date;
-  theme?: DateTimePickerTheme;
-  density?: DateTimePickerDensity;
   style?: React.CSSProperties;
   className?: string;
   classNames?: DateTimePickerClassNames;
@@ -186,6 +183,12 @@ export function DateTimePicker({
   nowProvider = () => new Date(),
   theme,
   density,
+  variant,
+  headerVariant,
+  dayShape,
+  size,
+  radius,
+  orientation,
   style,
   className,
   classNames
@@ -196,8 +199,18 @@ export function DateTimePicker({
     ? "second"
     : granularity;
   const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery);
-  const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
-  const densityClass = density ? dtpDensityClassMap[density] : undefined;
+  const designProps: DateTimePickerDesignProps = {
+    theme,
+    density,
+    variant,
+    headerVariant,
+    dayShape,
+    size,
+    radius,
+    orientation
+  };
+  const designClasses = resolveDesignClasses(designProps);
+  const designAttrs = resolveDesignDataAttrs(designProps);
 
   const isValueControlled = value !== undefined;
   const safeDefaultValue = isValidDate(defaultValue) ? defaultValue : null;
@@ -279,6 +292,9 @@ export function DateTimePicker({
     }
   };
 
+  const TriggerIcon = components?.TriggerIcon ?? CalendarClockIcon;
+  const ClearIcon = components?.ClearIcon ?? XIcon;
+
   const triggerButton = (
     <Button
       id={id}
@@ -297,7 +313,12 @@ export function DateTimePicker({
         classNames?.trigger
       )}
     >
-      <CalendarClockIcon className="size-4 shrink-0 text-[var(--dtp-muted-fg,var(--muted-foreground))]" />
+      <TriggerIcon
+        className={cn(
+          "size-4 shrink-0 text-[var(--dtp-muted-fg,var(--muted-foreground))]",
+          classNames?.triggerIcon
+        )}
+      />
       <span className="truncate">{formattedTriggerText}</span>
     </Button>
   );
@@ -312,7 +333,12 @@ export function DateTimePicker({
       data-slot="date-time-picker-trigger"
       className="size-7 shrink-0"
     >
-      <CalendarClockIcon className="size-4 text-[var(--dtp-muted-fg,var(--muted-foreground))]" />
+      <TriggerIcon
+        className={cn(
+          "size-4 text-[var(--dtp-muted-fg,var(--muted-foreground))]",
+          classNames?.triggerIcon
+        )}
+      />
     </Button>
   );
 
@@ -353,6 +379,9 @@ export function DateTimePicker({
       components={components}
       labels={labels}
       nowProvider={nowProvider}
+      headerVariant={headerVariant}
+      dayShape={dayShape}
+      orientation={orientation}
       classNames={classNames}
     />
   );
@@ -369,14 +398,12 @@ export function DateTimePicker({
       return (
         <div
           data-slot="date-time-picker"
-          data-theme={theme}
-          data-density={density}
+          {...designAttrs}
           style={style}
           className={cn(
             styles.editableTriggerWrapper,
             "w-fit",
-            themeClass,
-            densityClass,
+            designClasses,
             classNames?.root,
             className
           )}
@@ -409,7 +436,7 @@ export function DateTimePicker({
               onClick={handleClear}
               className="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] hover:bg-[var(--dtp-hover-bg,var(--accent))]"
             >
-              <XIcon className="size-3.5" />
+              <ClearIcon className="size-3.5" />
             </button>
           )}
           <Trigger asChild>{openIconButton}</Trigger>
@@ -420,13 +447,11 @@ export function DateTimePicker({
     return (
       <div
         data-slot="date-time-picker"
-        data-theme={theme}
-        data-density={density}
+        {...designAttrs}
         style={style}
         className={cn(
           styles.triggerWrapper,
-          themeClass,
-          densityClass,
+          designClasses,
           classNames?.root,
           className
         )}
@@ -441,7 +466,7 @@ export function DateTimePicker({
             onClick={handleClear}
             className={cn(styles.clearButton, classNames?.clearButton)}
           >
-            <XIcon className="size-3.5" />
+            <ClearIcon className="size-3.5" />
           </button>
         )}
       </div>
@@ -454,13 +479,11 @@ export function DateTimePicker({
         {renderTriggerArea(DialogTrigger)}
         <DialogContent
           showCloseButton={false}
-          data-theme={theme}
-          data-density={density}
+          {...designAttrs}
           style={style}
           className={cn(
             styles.dialogContent,
-            themeClass,
-            densityClass,
+            designClasses,
             classNames?.content
           )}
         >
@@ -482,13 +505,11 @@ export function DateTimePicker({
     <Popover open={isOpen} onOpenChange={setOpenState}>
       {renderTriggerArea(PopoverTrigger)}
       <PopoverContent
-        data-theme={theme}
-        data-density={density}
+        {...designAttrs}
         style={style}
         className={cn(
           styles.popoverContent,
-          themeClass,
-          densityClass,
+          designClasses,
           classNames?.content
         )}
       >

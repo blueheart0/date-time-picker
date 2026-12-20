@@ -1,26 +1,65 @@
 import type { Locale } from "date-fns";
 import { isKoreanLocale } from "@/lib/date-time";
+import { cn } from "@/lib/utils";
 
 export type DateTimePickerTheme =
   | "neutral"
   | "ocean"
   | "emerald"
   | "amber"
-  | "rose";
+  | "rose"
+  | "violet"
+  | "teal"
+  | "slate"
+  | "sunset"
+  | "midnight";
 
 export type DateTimePickerDensity = "default" | "compact";
+export type DateTimePickerVariant =
+  | "default"
+  | "minimal"
+  | "soft"
+  | "outline"
+  | "glass";
+export type DateTimePickerHeaderVariant = "solid" | "subtle" | "none";
+export type DateTimePickerDayShape = "rounded" | "circle" | "square";
+export type DateTimePickerSize = "sm" | "md" | "lg";
+export type DateTimePickerRadius = "none" | "sm" | "md" | "lg" | "xl";
+export type DateTimePickerOrientation = "horizontal" | "vertical";
+
+export interface DateTimePickerDesignProps {
+  theme?: DateTimePickerTheme;
+  density?: DateTimePickerDensity;
+  variant?: DateTimePickerVariant;
+  headerVariant?: DateTimePickerHeaderVariant;
+  dayShape?: DateTimePickerDayShape;
+  size?: DateTimePickerSize;
+  radius?: DateTimePickerRadius;
+  orientation?: DateTimePickerOrientation;
+}
 
 export interface DateTimePickerClassNames {
   root?: string;
   trigger?: string;
+  triggerIcon?: string;
   clearButton?: string;
   content?: string;
   panel?: string;
   header?: string;
+  headerLabel?: string;
+  headerValue?: string;
   calendar?: string;
   timePanel?: string;
+  timeInput?: string;
+  meridiemGroup?: string;
+  meridiemButton?: string;
+  timeOption?: string;
   presets?: string;
+  presetButton?: string;
   footer?: string;
+  nowButton?: string;
+  cancelButton?: string;
+  confirmButton?: string;
 }
 
 export const dtpThemeClassMap: Record<DateTimePickerTheme, string> = {
@@ -28,13 +67,82 @@ export const dtpThemeClassMap: Record<DateTimePickerTheme, string> = {
   ocean: "dtp-theme-ocean",
   emerald: "dtp-theme-emerald",
   amber: "dtp-theme-amber",
-  rose: "dtp-theme-rose"
+  rose: "dtp-theme-rose",
+  violet: "dtp-theme-violet",
+  teal: "dtp-theme-teal",
+  slate: "dtp-theme-slate",
+  sunset: "dtp-theme-sunset",
+  midnight: "dtp-theme-midnight"
 };
 
 export const dtpDensityClassMap: Record<DateTimePickerDensity, string> = {
   default: "",
   compact: "dtp-density-compact"
 };
+
+export const dtpVariantClassMap: Record<DateTimePickerVariant, string> = {
+  default: "dtp-variant-default",
+  minimal: "dtp-variant-minimal",
+  soft: "dtp-variant-soft",
+  outline: "dtp-variant-outline",
+  glass: "dtp-variant-glass"
+};
+
+export const dtpHeaderVariantClassMap: Record<
+  DateTimePickerHeaderVariant,
+  string
+> = {
+  solid: "",
+  subtle: "dtp-header-subtle",
+  none: "dtp-header-none"
+};
+
+export const dtpDayShapeClassMap: Record<DateTimePickerDayShape, string> = {
+  rounded: "",
+  circle: "dtp-day-shape-circle",
+  square: "dtp-day-shape-square"
+};
+
+export const dtpSizeClassMap: Record<DateTimePickerSize, string> = {
+  sm: "dtp-size-sm",
+  md: "",
+  lg: "dtp-size-lg"
+};
+
+export const dtpRadiusClassMap: Record<DateTimePickerRadius, string> = {
+  none: "dtp-radius-none",
+  sm: "dtp-radius-sm",
+  md: "dtp-radius-md",
+  lg: "dtp-radius-lg",
+  xl: "dtp-radius-xl"
+};
+
+export function resolveDesignClasses(props: DateTimePickerDesignProps): string {
+  return cn(
+    props.theme ? dtpThemeClassMap[props.theme] : undefined,
+    props.density ? dtpDensityClassMap[props.density] : undefined,
+    props.variant ? dtpVariantClassMap[props.variant] : undefined,
+    props.headerVariant
+      ? dtpHeaderVariantClassMap[props.headerVariant]
+      : undefined,
+    props.dayShape ? dtpDayShapeClassMap[props.dayShape] : undefined,
+    props.size ? dtpSizeClassMap[props.size] : undefined,
+    props.radius ? dtpRadiusClassMap[props.radius] : undefined
+  );
+}
+
+export function resolveDesignDataAttrs(props: DateTimePickerDesignProps) {
+  return {
+    "data-theme": props.theme,
+    "data-density": props.density,
+    "data-variant": props.variant,
+    "data-header-variant": props.headerVariant,
+    "data-day-shape": props.dayShape,
+    "data-size": props.size,
+    "data-radius": props.radius,
+    "data-orientation": props.orientation
+  };
+}
 
 export interface ResolvedDefaultLabels {
   placeholder: string;
@@ -120,10 +228,11 @@ export const dateTimePickerStyles = {
   panelRoot:
     "flex flex-col overflow-hidden rounded-[var(--dtp-radius,var(--radius))] bg-[var(--dtp-surface,var(--popover))] text-[var(--dtp-fg,var(--popover-foreground))]",
   panelHeader:
-    "flex items-center justify-between gap-3 border-b bg-[var(--dtp-accent,var(--primary))] px-4 py-3 text-[var(--dtp-accent-fg,var(--primary-foreground))]",
+    "flex items-center justify-between gap-3 border-b bg-[var(--dtp-header-bg,var(--dtp-accent,var(--primary)))] px-4 py-3 text-[var(--dtp-header-fg,var(--dtp-accent-fg,var(--primary-foreground)))]",
   panelHeaderLabel: "text-xs font-medium opacity-80",
   panelHeaderValue: "text-sm font-semibold tabular-nums",
   panelBody: "flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0",
+  panelBodyVertical: "flex flex-col divide-y",
   calendarWrapper: "flex items-center justify-center p-1",
   presetsBar:
     "flex flex-wrap items-center gap-1.5 border-t bg-[var(--dtp-muted,var(--muted))]/20 px-3 py-2",

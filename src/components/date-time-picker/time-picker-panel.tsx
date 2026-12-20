@@ -29,7 +29,8 @@ import {
 import { cn } from "@/lib/utils";
 import {
   dateTimePickerStyles as styles,
-  resolveDefaultLabels
+  resolveDefaultLabels,
+  type DateTimePickerClassNames
 } from "./date-time-picker.styles";
 
 export interface TimePickerPanelLabels {
@@ -55,6 +56,10 @@ export interface TimePickerPanelProps {
   maxDate?: Date;
   disabledTime?: (date: Date) => boolean;
   className?: string;
+  classNames?: Pick<
+    DateTimePickerClassNames,
+    "timeInput" | "meridiemGroup" | "meridiemButton" | "timeOption"
+  >;
   style?: React.CSSProperties;
 }
 
@@ -72,6 +77,7 @@ export function TimePickerPanel({
   maxDate,
   disabledTime,
   className,
+  classNames,
   style
 }: TimePickerPanelProps) {
   const defaults = resolveDefaultLabels(locale);
@@ -318,7 +324,10 @@ export function TimePickerPanel({
     }
   };
 
-  const inputClass = showSeconds ? styles.timeInputCompact : styles.timeInput;
+  const inputClass = cn(
+    showSeconds ? styles.timeInputCompact : styles.timeInput,
+    classNames?.timeInput
+  );
   const visibleColumns = showSeconds ? 3 : hideMinutes ? 1 : 2;
 
   return (
@@ -418,7 +427,7 @@ export function TimePickerPanel({
             role="group"
             data-slot="time-picker-meridiem"
             aria-label={meridiemLabel}
-            className={styles.meridiemGroup}
+            className={cn(styles.meridiemGroup, classNames?.meridiemGroup)}
           >
             <Button
               type="button"
@@ -427,7 +436,7 @@ export function TimePickerPanel({
               aria-pressed={currentMeridiem === "AM"}
               disabled={amDisabled}
               onClick={() => handleMeridiemClick("AM")}
-              className={styles.meridiemItem}
+              className={cn(styles.meridiemItem, classNames?.meridiemButton)}
             >
               {amLabel}
             </Button>
@@ -438,7 +447,7 @@ export function TimePickerPanel({
               aria-pressed={currentMeridiem === "PM"}
               disabled={pmDisabled}
               onClick={() => handleMeridiemClick("PM")}
-              className={styles.meridiemItem}
+              className={cn(styles.meridiemItem, classNames?.meridiemButton)}
             >
               {pmLabel}
             </Button>
@@ -495,7 +504,7 @@ export function TimePickerPanel({
                         )
                       )
                     }
-                    className={styles.timeOptionButton}
+                    className={cn(styles.timeOptionButton, classNames?.timeOption)}
                   >
                     {padTwoDigits(hour)}
                   </Button>
@@ -537,7 +546,10 @@ export function TimePickerPanel({
                           setMinutesValue(value, minute, preserveSeconds)
                         )
                       }
-                      className={styles.timeOptionButton}
+                      className={cn(
+                        styles.timeOptionButton,
+                        classNames?.timeOption
+                      )}
                     >
                       {padTwoDigits(minute)}
                     </Button>
@@ -572,7 +584,10 @@ export function TimePickerPanel({
                       onClick={() =>
                         emitIfAllowed(setSecondsValue(value, second))
                       }
-                      className={styles.timeOptionButton}
+                      className={cn(
+                        styles.timeOptionButton,
+                        classNames?.timeOption
+                      )}
                     >
                       {padTwoDigits(second)}
                     </Button>

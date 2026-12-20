@@ -7,7 +7,13 @@ import {
   DateTimePicker,
   DateTimePickerPanel,
   DateTimeRangePicker,
+  type DateTimePickerDayShape,
+  type DateTimePickerHeaderVariant,
+  type DateTimePickerOrientation,
+  type DateTimePickerRadius,
+  type DateTimePickerSize,
   type DateTimePickerTheme,
+  type DateTimePickerVariant,
   type DateTimeRange,
   type HourCycle
 } from "@/index";
@@ -41,7 +47,12 @@ const THEME_OPTIONS: readonly {
   { id: "ocean", label: "Ocean", swatch: "#2563eb", accentCss: "oklch(0.52 0.17 248)" },
   { id: "emerald", label: "Emerald", swatch: "#059669", accentCss: "oklch(0.51 0.14 162)" },
   { id: "amber", label: "Amber", swatch: "#d97706", accentCss: "oklch(0.58 0.16 68)" },
-  { id: "rose", label: "Rose", swatch: "#e11d48", accentCss: "oklch(0.55 0.19 14)" }
+  { id: "rose", label: "Rose", swatch: "#e11d48", accentCss: "oklch(0.55 0.19 14)" },
+  { id: "violet", label: "Violet", swatch: "#7c3aed", accentCss: "oklch(0.52 0.21 292)" },
+  { id: "teal", label: "Teal", swatch: "#0d9488", accentCss: "oklch(0.5 0.12 195)" },
+  { id: "slate", label: "Slate", swatch: "#475569", accentCss: "oklch(0.36 0.03 255)" },
+  { id: "sunset", label: "Sunset", swatch: "#ea580c", accentCss: "oklch(0.6 0.19 36)" },
+  { id: "midnight", label: "Midnight", swatch: "#1e293b", accentCss: "oklch(0.72 0.16 260)" }
 ];
 
 const SNIPPETS: Record<SnippetTab, { title: string; code: string }> = {
@@ -282,6 +293,19 @@ function HomePage({
   const [hourCycle, setHourCycle] = React.useState<HourCycle>(12);
   const [minuteStep, setMinuteStep] = React.useState<number>(5);
   const [theme, setTheme] = React.useState<DateTimePickerTheme>("ocean");
+  const [studioVariant, setStudioVariant] =
+    React.useState<DateTimePickerVariant>("default");
+  const [studioHeader, setStudioHeader] =
+    React.useState<DateTimePickerHeaderVariant>("solid");
+  const [studioDayShape, setStudioDayShape] =
+    React.useState<DateTimePickerDayShape>("rounded");
+  const [studioSize, setStudioSize] =
+    React.useState<DateTimePickerSize>("md");
+  const [studioRadius, setStudioRadius] =
+    React.useState<DateTimePickerRadius>("md");
+  const [studioOrientation, setStudioOrientation] =
+    React.useState<DateTimePickerOrientation>("horizontal");
+  const [customAccent, setCustomAccent] = React.useState<string>("");
   const [compact, setCompact] = React.useState(false);
   const [clearable, setClearable] = React.useState(true);
   const [useConstraints, setUseConstraints] = React.useState(false);
@@ -335,20 +359,29 @@ function HomePage({
 
   const selectedThemeMeta =
     THEME_OPTIONS.find(option => option.id === theme) ?? THEME_OPTIONS[0]!;
+  const studioStyle = customAccent
+    ? ({ "--dtp-accent": customAccent } as React.CSSProperties)
+    : undefined;
   const liveThemeCss = `import "@blueheart0/date-time-picker/styles.css";
 
-// 1. Built-in preset prop (forwarded to Radix portals)
+// 1. Composable design props (forwarded to Radix portals)
 <DateTimePicker
   theme="${theme}"
+  variant="${studioVariant}"
+  headerVariant="${studioHeader}"
+  dayShape="${studioDayShape}"
+  size="${studioSize}"
+  radius="${studioRadius}"
+  orientation="${studioOrientation}"
   density="${density}"
-  locale={${lang === "ko" ? "ko" : "enUS"}}
+  locale={${lang === "ko" ? "ko" : "enUS"}}${customAccent ? `\n  style={{ "--dtp-accent": "${customAccent}" } as React.CSSProperties}` : ""}
 />
 
 // 2. Or override --dtp-* variables directly in CSS
 .custom-picker {
-  --dtp-accent: ${selectedThemeMeta.accentCss};
-  --dtp-radius: ${compact ? "0.375rem" : "0.75rem"};
-  --dtp-cell-size: ${compact ? "1.75rem" : "2rem"};
+  --dtp-accent: ${customAccent || selectedThemeMeta.accentCss};
+  --dtp-day-radius: ${studioDayShape === "circle" ? "9999px" : studioDayShape === "square" ? "0px" : "0.375rem"};
+  --dtp-radius: ${studioRadius === "none" ? "0px" : studioRadius === "sm" ? "0.25rem" : studioRadius === "md" ? "0.5rem" : studioRadius === "lg" ? "0.875rem" : "1.25rem"};
 }`;
 
   const sbThemeUrl = `${STORYBOOK_URL}${lang === "ko" ? "?path=/docs/theming-overview--docs&globals=locale:ko" : "?path=/docs/theming-overview--docs"}`;
@@ -807,6 +840,130 @@ function HomePage({
           </div>
         </div>
 
+        <div className="quick-controls flex-col items-start gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <div
+              className="control-chip-group flex-wrap"
+              role="group"
+              aria-label="Variant"
+            >
+              {(["default", "minimal", "soft", "outline", "glass"] as const).map(
+                v => (
+                  <button
+                    key={v}
+                    type="button"
+                    className="control-chip"
+                    aria-pressed={studioVariant === v}
+                    onClick={() => setStudioVariant(v)}
+                  >
+                    {v}
+                  </button>
+                )
+              )}
+            </div>
+            <div
+              className="control-chip-group"
+              role="group"
+              aria-label="Header variant"
+            >
+              {(["solid", "subtle", "none"] as const).map(h => (
+                <button
+                  key={h}
+                  type="button"
+                  className="control-chip"
+                  aria-pressed={studioHeader === h}
+                  onClick={() => setStudioHeader(h)}
+                >
+                  hdr:{h}
+                </button>
+              ))}
+            </div>
+            <div
+              className="control-chip-group"
+              role="group"
+              aria-label="Day shape"
+            >
+              {(["rounded", "circle", "square"] as const).map(d => (
+                <button
+                  key={d}
+                  type="button"
+                  className="control-chip"
+                  aria-pressed={studioDayShape === d}
+                  onClick={() => setStudioDayShape(d)}
+                >
+                  {d}
+                </button>
+              ))}
+            </div>
+            <div className="control-chip-group" role="group" aria-label="Size">
+              {(["sm", "md", "lg"] as const).map(s => (
+                <button
+                  key={s}
+                  type="button"
+                  className="control-chip"
+                  aria-pressed={studioSize === s}
+                  onClick={() => setStudioSize(s)}
+                >
+                  {s}
+                </button>
+              ))}
+            </div>
+            <div
+              className="control-chip-group"
+              role="group"
+              aria-label="Radius"
+            >
+              {(["none", "sm", "md", "lg", "xl"] as const).map(r => (
+                <button
+                  key={r}
+                  type="button"
+                  className="control-chip"
+                  aria-pressed={studioRadius === r}
+                  onClick={() => setStudioRadius(r)}
+                >
+                  r:{r}
+                </button>
+              ))}
+            </div>
+            <div
+              className="control-chip-group"
+              role="group"
+              aria-label="Orientation"
+            >
+              {(["horizontal", "vertical"] as const).map(o => (
+                <button
+                  key={o}
+                  type="button"
+                  className="control-chip"
+                  aria-pressed={studioOrientation === o}
+                  onClick={() => setStudioOrientation(o)}
+                >
+                  {o === "horizontal" ? "row" : "col"}
+                </button>
+              ))}
+            </div>
+            <label className="toggle-label gap-1.5">
+              <span>{lang === "ko" ? "강조색" : "Accent"}</span>
+              <input
+                type="color"
+                aria-label="Custom accent color"
+                value={customAccent || selectedThemeMeta.swatch}
+                onChange={e => setCustomAccent(e.target.value)}
+                className="h-6 w-8 cursor-pointer rounded border border-border bg-transparent p-0"
+              />
+              {customAccent && (
+                <button
+                  type="button"
+                  className="text-xs underline opacity-75 hover:opacity-100"
+                  onClick={() => setCustomAccent("")}
+                >
+                  reset
+                </button>
+              )}
+            </label>
+          </div>
+        </div>
+
         <div className="theme-showcase-grid">
           <div className="hero-demo-panel-frame">
             <DateTimePickerPanel
@@ -814,7 +971,14 @@ function HomePage({
               onChange={setThemeValue}
               onConfirm={setThemeValue}
               theme={theme}
+              variant={studioVariant}
+              headerVariant={studioHeader}
+              dayShape={studioDayShape}
+              size={studioSize}
+              radius={studioRadius}
+              orientation={studioOrientation}
               density={density}
+              style={studioStyle}
               locale={activeLocale}
               hourCycle={hourCycle}
               minuteStep={minuteStep}

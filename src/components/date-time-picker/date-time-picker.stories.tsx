@@ -427,6 +427,37 @@ export const TimeZoneAndEditableTrigger: Story = {
   )
 };
 
+export const CustomSlotsAndGlassVariant: Story = {
+  args: {
+    mode: "popover",
+    theme: "sunset",
+    variant: "glass",
+    headerVariant: "subtle",
+    dayShape: "circle",
+    size: "lg",
+    radius: "xl",
+    clearable: true
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: bi(
+          "Demonstrates composable design props (sunset theme, glass variant, circular days, xl radius, lg size) plus custom Header/TriggerIcon/ClearIcon slots.",
+          "조합형 디자인 축(sunset 테마, glass 외형, 원형 셀, xl radius, lg size)과 커스텀 Header/TriggerIcon/ClearIcon 슬롯 예시입니다."
+        )
+      }
+    }
+  },
+  render: args => (
+    <ControlledDateTimePicker
+      {...args}
+      noteEn="Customize every visual axis and replace Header, Footer, TriggerIcon, or ClearIcon slots."
+      noteKo="모든 시각 축을 조합하고 Header, Footer, TriggerIcon, ClearIcon 슬롯을 자유롭게 교체할 수 있습니다."
+      initialValue={new Date(2026, 4, 15, 14, 30)}
+    />
+  )
+};
+
 export const Disabled: Story = {
   args: {
     mode: "popover",
