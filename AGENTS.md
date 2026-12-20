@@ -4,7 +4,7 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.1.0` (npm provenance 서명 포함)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.2.0` (npm provenance 서명 포함)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
 - **릴리스 태그**: `v1.0.0` (`eecadce`, npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · Storybook `/storybook/`)

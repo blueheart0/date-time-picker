@@ -6,10 +6,14 @@ import { Calendar, type CalendarDayButton } from "@/components/ui/calendar";
 import {
   clampDateTime,
   formatDateTimeDisplay,
+  fromZonedWallDate,
   isDateDisabled,
   isTimeDisabled,
+  isValidDate,
   mergeDatePreserveTime,
-  normalizeToMinute,
+  normalizeToGranularity,
+  toZonedWallDate,
+  type DateTimeGranularity,
   type HourCycle
 } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
@@ -50,10 +54,19 @@ export interface DateTimePickerPanelProps {
   onCancel?: () => void;
   hourCycle?: HourCycle;
   minuteStep?: number;
+  granularity?: DateTimeGranularity;
+  showSeconds?: boolean;
+  secondStep?: number;
   locale?: Locale;
   displayFormat?: string;
+  timeZone?: string;
+  showTimeZone?: boolean;
   minDate?: Date;
   maxDate?: Date;
+  disablePast?: boolean;
+  disableFuture?: boolean;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  numberOfMonths?: number;
   disabledDate?: (date: Date) => boolean;
   disabledTime?: (date: Date) => boolean;
   presets?: DateTimePickerPreset[];
@@ -79,10 +92,19 @@ export function DateTimePickerPanel({
   onCancel,
   hourCycle = 12,
   minuteStep = 1,
+  granularity = "minute",
+  showSeconds = false,
+  secondStep = 1,
   locale = ko,
   displayFormat,
+  timeZone,
+  showTimeZone = false,
   minDate,
   maxDate,
+  disablePast = false,
+  disableFuture = false,
+  weekStartsOn,
+  numberOfMonths,
   disabledDate,
   disabledTime,
   presets,
@@ -101,59 +123,121 @@ export function DateTimePickerPanel({
   const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
   const densityClass = density ? dtpDensityClassMap[density] : undefined;
 
-  const [draft, setDraft] = React.useState<Date>(() => normalizeToMinute(value));
-  const [month, setMonth] = React.useState<Date>(() => normalizeToMinute(value));
+  const resolvedGranularity: DateTimeGranularity = showSeconds
+    ? "second"
+    : granularity;
+  const preserveSeconds = resolvedGranularity === "second";
 
-  const valueTimestamp = value.getTime();
+  const toWall = React.useCallback(
+    (date: Date) =>
+      normalizeToGranularity(
+        timeZone ? toZonedWallDate(date, timeZone) : date,
+        resolvedGranularity
+      ),
+    [timeZone, resolvedGranularity]
+  );
+
+  const fromWall = React.useCallback(
+    (wall: Date) => {
+      const normalized = normalizeToGranularity(wall, resolvedGranularity);
+      return timeZone ? fromZonedWallDate(normalized, timeZone) : normalized;
+    },
+    [timeZone, resolvedGranularity]
+  );
+
+  const safeValue = isValidDate(value) ? value : nowProvider();
+  const effectiveMinDate = React.useMemo(() => {
+    const base = disablePast ? nowProvider() : undefined;
+    if (!minDate) return base;
+    if (!base) return minDate;
+    return base.getTime() > minDate.getTime() ? base : minDate;
+  }, [minDate, disablePast, nowProvider]);
+
+  const effectiveMaxDate = React.useMemo(() => {
+    const base = disableFuture ? nowProvider() : undefined;
+    if (!maxDate) return base;
+    if (!base) return maxDate;
+    return base.getTime() < maxDate.getTime() ? base : maxDate;
+  }, [maxDate, disableFuture, nowProvider]);
+
+  const wallMinDate = React.useMemo(
+    () => (effectiveMinDate ? toWall(effectiveMinDate) : undefined),
+    [effectiveMinDate, toWall]
+  );
+  const wallMaxDate = React.useMemo(
+    () => (effectiveMaxDate ? toWall(effectiveMaxDate) : undefined),
+    [effectiveMaxDate, toWall]
+  );
+
+  const [draft, setDraft] = React.useState<Date>(() => toWall(safeValue));
+  const [month, setMonth] = React.useState<Date>(() => toWall(safeValue));
+
+  const valueTimestamp = safeValue.getTime();
 
   React.useEffect(() => {
-    const normalized = normalizeToMinute(new Date(valueTimestamp));
+    const normalized = toWall(new Date(valueTimestamp));
     setDraft(normalized);
     setMonth(normalized);
-  }, [valueTimestamp]);
+  }, [valueTimestamp, toWall]);
 
-  const updateDraft = (next: Date) => {
-    const normalized = normalizeToMinute(next);
+  const updateDraft = (nextWall: Date) => {
+    const normalized = normalizeToGranularity(nextWall, resolvedGranularity);
     setDraft(normalized);
     setMonth(normalized);
-    onChange?.(normalized);
+    onChange?.(fromWall(normalized));
   };
 
   const handleSelectDay = (day: Date | undefined) => {
     if (!day) {
       return;
     }
-    updateDraft(clampDateTime(mergeDatePreserveTime(day, draft), minDate, maxDate));
+    const merged = mergeDatePreserveTime(day, draft, preserveSeconds);
+    updateDraft(
+      clampDateTime(merged, wallMinDate, wallMaxDate, resolvedGranularity)
+    );
   };
 
   const handleNow = () => {
-    const next = clampDateTime(nowProvider(), minDate, maxDate);
-    updateDraft(next);
+    const nextWall = clampDateTime(
+      toWall(nowProvider()),
+      wallMinDate,
+      wallMaxDate,
+      resolvedGranularity
+    );
+    updateDraft(nextWall);
   };
 
   const handleCancel = () => {
-    const original = normalizeToMinute(value);
+    const original = toWall(safeValue);
     setDraft(original);
     setMonth(original);
     onCancel?.();
   };
 
   const handleConfirm = () => {
-    const confirmed = clampDateTime(draft, minDate, maxDate);
-    onConfirm?.(confirmed);
+    const confirmedWall = clampDateTime(
+      draft,
+      wallMinDate,
+      wallMaxDate,
+      resolvedGranularity
+    );
+    onConfirm?.(fromWall(confirmedWall));
   };
 
-  const summaryText = formatDateTimeDisplay(draft, {
+  const summaryText = formatDateTimeDisplay(fromWall(draft), {
     locale,
     formatStr: displayFormat,
-    hourCycle
+    hourCycle,
+    granularity: resolvedGranularity,
+    timeZone,
+    showTimeZone
   });
 
-  const startMonth = minDate
-    ? new Date(minDate.getFullYear(), minDate.getMonth(), 1)
+  const startMonth = wallMinDate
+    ? new Date(wallMinDate.getFullYear(), wallMinDate.getMonth(), 1)
     : new Date(draft.getFullYear() - 50, 0, 1);
-  const endMonth = maxDate
-    ? new Date(maxDate.getFullYear(), maxDate.getMonth(), 1)
+  const endMonth = wallMaxDate
+    ? new Date(wallMaxDate.getFullYear(), wallMaxDate.getMonth(), 1)
     : new Date(draft.getFullYear() + 50, 11, 1);
 
   return (
@@ -193,6 +277,8 @@ export function DateTimePickerPanel({
           <Calendar
             mode="single"
             locale={locale}
+            weekStartsOn={weekStartsOn}
+            numberOfMonths={numberOfMonths}
             captionLayout="dropdown"
             startMonth={startMonth}
             endMonth={endMonth}
@@ -201,24 +287,29 @@ export function DateTimePickerPanel({
             selected={draft}
             onSelect={handleSelectDay}
             disabled={day =>
-              isDateDisabled(day, minDate, maxDate, disabledDate)
+              isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate)
             }
             components={components}
           />
         </div>
 
-        <TimePickerPanel
-          value={draft}
-          onChange={updateDraft}
-          hourCycle={hourCycle}
-          minuteStep={minuteStep}
-          locale={locale}
-          labels={labels}
-          minDate={minDate}
-          maxDate={maxDate}
-          disabledTime={disabledTime}
-          className={classNames?.timePanel}
-        />
+        {resolvedGranularity !== "day" && (
+          <TimePickerPanel
+            value={draft}
+            onChange={updateDraft}
+            hourCycle={hourCycle}
+            minuteStep={minuteStep}
+            showSeconds={preserveSeconds}
+            secondStep={secondStep}
+            hideMinutes={resolvedGranularity === "hour"}
+            locale={locale}
+            labels={labels}
+            minDate={wallMinDate}
+            maxDate={wallMaxDate}
+            disabledTime={disabledTime}
+            className={classNames?.timePanel}
+          />
+        )}
       </div>
 
       {presets && presets.length > 0 && (
@@ -231,10 +322,25 @@ export function DateTimePickerPanel({
               typeof preset.value === "function"
                 ? preset.value(nowProvider())
                 : preset.value;
-            const clamped = clampDateTime(resolved, minDate, maxDate);
+            const resolvedWall = toWall(resolved);
+            const clampedWall = clampDateTime(
+              resolvedWall,
+              wallMinDate,
+              wallMaxDate,
+              resolvedGranularity
+            );
             const isPresetDisabled =
-              isDateDisabled(resolved, minDate, maxDate, disabledDate) ||
-              isTimeDisabled(resolved, { minDate, maxDate, disabledTime });
+              isDateDisabled(
+                resolvedWall,
+                wallMinDate,
+                wallMaxDate,
+                disabledDate
+              ) ||
+              isTimeDisabled(resolvedWall, {
+                minDate: wallMinDate,
+                maxDate: wallMaxDate,
+                disabledTime
+              });
 
             return (
               <Button
@@ -243,7 +349,7 @@ export function DateTimePickerPanel({
                 variant="outline"
                 size="sm"
                 disabled={isPresetDisabled}
-                onClick={() => updateDraft(clamped)}
+                onClick={() => updateDraft(clampedWall)}
                 className={styles.presetButton}
               >
                 {preset.label}

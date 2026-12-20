@@ -2,6 +2,17 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.2.0 — 2026-12-20
+
+### 추가
+- `DateTimeRangePicker` / `DateTimeRangePickerPanel`: 2개월 달력, 시작/종료 시간 탭, 역순 범위 자동 정규화(`normalizeDateTimeRange`), 범위 프리셋, `needConfirm={false}` 즉시 반영 지원.
+- `DateTimeField`: 방향키 이동/증감 기반 인라인 세그먼트 날짜·시간 입력 컴포넌트 및 `DateTimePicker`의 `editableTrigger` 모드 추가.
+- 단위 및 초(second) 제어: `granularity` (`"day" | "hour" | "minute" | "second"`), `showSeconds`, `secondStep`, 3컬럼 `TimePickerPanel`(자동 포커스 이동·스크롤).
+- 반응형 오버레이 자동 전환: `mode="auto"` 및 `desktopModeMediaQuery`(데스크톱 `popover`, 모바일/터치 `dialog`).
+- 무의존 IANA 타임존 지원(`Intl.DateTimeFormat`): `timeZone`, `showTimeZone`, `toZonedWallDate`, `fromZonedWallDate`, `getTimeZoneShortName`.
+- 편의 제약 및 안전 가드: `disablePast`, `disableFuture`, `weekStartsOn`, `numberOfMonths`, `isValidDate`(`Invalid Date` 방어).
+- 데모 플레이그라운드 `Range` 모드, `Seconds`/`Editable Field` 토글, 한/영 API 문서, Storybook 신규 스토리 및 BDD 테스트 확장(88건).
+
 ## 1.1.0 — 2026-12-20
 
 ### 추가

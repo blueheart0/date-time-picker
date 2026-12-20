@@ -47,3 +47,8 @@ Feature: Date and time domain utilities
     Given boundary times and a custom disabledTime callback on 2026-05-15
     When I evaluate minute, hour, and meridiem availability with a 15-minute step
     Then times outside bounds or blocked by disabledTime are reported as disabled
+
+  Scenario: Granularity normalization, seconds stepping, validity guard, range swap, and timezone conversion
+    Given UTC timestamp 2026-05-15T05:30:45Z and invalid Date values
+    When I normalize by granularity, step seconds, normalize ranges, and convert to Asia/Seoul timezone
+    Then all outputs match expected wall-clock times, ranges, and formatted strings

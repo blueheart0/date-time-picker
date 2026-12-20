@@ -18,9 +18,12 @@ import {
 import {
   clampDateTime,
   formatDateTimeDisplay,
+  isValidDate,
+  type DateTimeGranularity,
   type HourCycle
 } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
+import { DateTimeField } from "./date-time-field";
 import {
   DateTimePickerPanel,
   type DateTimePickerComponents,
@@ -37,8 +40,53 @@ import {
   type DateTimePickerTheme
 } from "./date-time-picker.styles";
 
+export type DateTimePickerMode = "popover" | "dialog" | "auto";
+
+const DEFAULT_DESKTOP_MEDIA_QUERY = "(pointer: fine) and (min-width: 640px)";
+
+export function useResolvedOverlayMode(
+  mode: DateTimePickerMode,
+  desktopModeMediaQuery = DEFAULT_DESKTOP_MEDIA_QUERY
+): "popover" | "dialog" {
+  const getInitial = (): "popover" | "dialog" => {
+    if (mode !== "auto") return mode;
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      return "popover";
+    }
+    return window.matchMedia(desktopModeMediaQuery).matches
+      ? "popover"
+      : "dialog";
+  };
+
+  const [resolved, setResolved] = React.useState<"popover" | "dialog">(
+    getInitial
+  );
+
+  React.useEffect(() => {
+    if (mode !== "auto") {
+      setResolved(mode);
+      return;
+    }
+    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+      setResolved("popover");
+      return;
+    }
+    const mq = window.matchMedia(desktopModeMediaQuery);
+    const update = () => setResolved(mq.matches ? "popover" : "dialog");
+    update();
+    if (typeof mq.addEventListener === "function") {
+      mq.addEventListener("change", update);
+      return () => mq.removeEventListener("change", update);
+    }
+    return undefined;
+  }, [mode, desktopModeMediaQuery]);
+
+  return resolved;
+}
+
 export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
   clear?: string;
+  openPicker?: string;
   dialogTitle?: string;
   dialogDescription?: string;
 }
@@ -53,22 +101,33 @@ export interface DateTimePickerProps {
   value?: Date | null;
   defaultValue?: Date | null;
   onChange?: (date: Date | null) => void;
-  mode?: "popover" | "dialog";
+  mode?: DateTimePickerMode;
+  desktopModeMediaQuery?: string;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
   onClose?: () => void;
   hourCycle?: HourCycle;
   minuteStep?: number;
+  granularity?: DateTimeGranularity;
+  showSeconds?: boolean;
+  secondStep?: number;
   locale?: Locale;
   displayFormat?: string;
+  timeZone?: string;
+  showTimeZone?: boolean;
   placeholder?: string;
   disabled?: boolean;
   clearable?: boolean;
+  editableTrigger?: boolean;
   hideTrigger?: boolean;
   needConfirm?: boolean;
   minDate?: Date;
   maxDate?: Date;
+  disablePast?: boolean;
+  disableFuture?: boolean;
+  weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  numberOfMonths?: number;
   disabledDate?: (date: Date) => boolean;
   disabledTime?: (date: Date) => boolean;
   presets?: DateTimePickerPreset[];
@@ -93,21 +152,32 @@ export function DateTimePicker({
   defaultValue = null,
   onChange,
   mode = "popover",
+  desktopModeMediaQuery = DEFAULT_DESKTOP_MEDIA_QUERY,
   open,
   defaultOpen = false,
   onOpenChange,
   onClose,
   hourCycle = 12,
   minuteStep = 1,
+  granularity = "minute",
+  showSeconds = false,
+  secondStep = 1,
   locale = ko,
   displayFormat,
+  timeZone,
+  showTimeZone = false,
   placeholder,
   disabled = false,
   clearable = false,
+  editableTrigger = false,
   hideTrigger = false,
   needConfirm = true,
   minDate,
   maxDate,
+  disablePast = false,
+  disableFuture = false,
+  weekStartsOn,
+  numberOfMonths,
   disabledDate,
   disabledTime,
   presets,
@@ -122,13 +192,19 @@ export function DateTimePicker({
 }: DateTimePickerProps) {
   const defaults = resolveDefaultLabels(locale);
   const resolvedPlaceholder = placeholder ?? defaults.placeholder;
+  const resolvedGranularity: DateTimeGranularity = showSeconds
+    ? "second"
+    : granularity;
+  const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery);
   const themeClass = theme ? dtpThemeClassMap[theme] : undefined;
   const densityClass = density ? dtpDensityClassMap[density] : undefined;
 
   const isValueControlled = value !== undefined;
+  const safeDefaultValue = isValidDate(defaultValue) ? defaultValue : null;
   const [uncontrolledValue, setUncontrolledValue] =
-    React.useState<Date | null>(defaultValue);
-  const currentValue = isValueControlled ? value : uncontrolledValue;
+    React.useState<Date | null>(safeDefaultValue);
+  const rawCurrentValue = isValueControlled ? value : uncontrolledValue;
+  const currentValue = isValidDate(rawCurrentValue) ? rawCurrentValue : null;
 
   const isOpenControlled = open !== undefined;
   const [uncontrolledOpen, setUncontrolledOpen] =
@@ -149,10 +225,11 @@ export function DateTimePicker({
   };
 
   const commitValue = (nextValue: Date | null) => {
+    const safeNext = isValidDate(nextValue) ? nextValue : null;
     if (!isValueControlled) {
-      setUncontrolledValue(nextValue);
+      setUncontrolledValue(safeNext);
     }
-    onChange?.(nextValue);
+    onChange?.(safeNext);
   };
 
   const handleConfirm = (confirmed: Date) => {
@@ -170,15 +247,20 @@ export function DateTimePicker({
   };
 
   const panelValue = React.useMemo(
-    () => currentValue ?? clampDateTime(nowProvider(), minDate, maxDate),
-    [currentValue, nowProvider, minDate, maxDate]
+    () =>
+      currentValue ??
+      clampDateTime(nowProvider(), minDate, maxDate, resolvedGranularity),
+    [currentValue, nowProvider, minDate, maxDate, resolvedGranularity]
   );
 
   const formattedTriggerText = currentValue
     ? formatDateTimeDisplay(currentValue, {
         locale,
         formatStr: displayFormat,
-        hourCycle
+        hourCycle,
+        granularity: resolvedGranularity,
+        timeZone,
+        showTimeZone
       })
     : resolvedPlaceholder;
 
@@ -220,6 +302,20 @@ export function DateTimePicker({
     </Button>
   );
 
+  const openIconButton = (
+    <Button
+      type="button"
+      variant="ghost"
+      size="icon"
+      disabled={disabled}
+      aria-label={labels?.openPicker ?? defaults.openPicker}
+      data-slot="date-time-picker-trigger"
+      className="size-7 shrink-0"
+    >
+      <CalendarClockIcon className="size-4 text-[var(--dtp-muted-fg,var(--muted-foreground))]" />
+    </Button>
+  );
+
   const hiddenInput = name ? (
     <input
       type="hidden"
@@ -237,10 +333,19 @@ export function DateTimePicker({
       onCancel={handleCancel}
       hourCycle={hourCycle}
       minuteStep={minuteStep}
+      granularity={resolvedGranularity}
+      showSeconds={showSeconds}
+      secondStep={secondStep}
       locale={locale}
       displayFormat={displayFormat}
+      timeZone={timeZone}
+      showTimeZone={showTimeZone}
       minDate={minDate}
       maxDate={maxDate}
+      disablePast={disablePast}
+      disableFuture={disableFuture}
+      weekStartsOn={weekStartsOn}
+      numberOfMonths={numberOfMonths}
       disabledDate={disabledDate}
       disabledTime={disabledTime}
       presets={presets}
@@ -255,39 +360,98 @@ export function DateTimePicker({
   const showClearButton =
     clearable && Boolean(currentValue) && !disabled && !readOnly;
 
-  if (mode === "dialog") {
+  const renderTriggerArea = (Trigger: typeof PopoverTrigger) => {
+    if (hideTrigger) {
+      return hiddenInput;
+    }
+
+    if (editableTrigger) {
+      return (
+        <div
+          data-slot="date-time-picker"
+          data-theme={theme}
+          data-density={density}
+          style={style}
+          className={cn(
+            styles.editableTriggerWrapper,
+            "w-fit",
+            themeClass,
+            densityClass,
+            classNames?.root,
+            className
+          )}
+        >
+          <DateTimeField
+            id={id}
+            value={currentValue}
+            onChange={commitValue}
+            hourCycle={hourCycle}
+            minuteStep={minuteStep}
+            secondStep={secondStep}
+            granularity={resolvedGranularity}
+            showSeconds={showSeconds}
+            locale={locale}
+            timeZone={timeZone}
+            showTimeZone={showTimeZone}
+            disabled={disabled}
+            readOnly={readOnly}
+            aria-invalid={ariaInvalid}
+            aria-describedby={ariaDescribedBy}
+            nowProvider={nowProvider}
+            className="border-0 bg-transparent px-1 py-0 shadow-none focus-within:ring-0"
+          />
+          {hiddenInput}
+          {showClearButton && (
+            <button
+              type="button"
+              data-slot="date-time-picker-clear"
+              aria-label={labels?.clear ?? defaults.clear}
+              onClick={handleClear}
+              className="inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] hover:bg-[var(--dtp-hover-bg,var(--accent))]"
+            >
+              <XIcon className="size-3.5" />
+            </button>
+          )}
+          <Trigger asChild>{openIconButton}</Trigger>
+        </div>
+      );
+    }
+
+    return (
+      <div
+        data-slot="date-time-picker"
+        data-theme={theme}
+        data-density={density}
+        style={style}
+        className={cn(
+          styles.triggerWrapper,
+          themeClass,
+          densityClass,
+          classNames?.root,
+          className
+        )}
+      >
+        <Trigger asChild>{triggerButton}</Trigger>
+        {hiddenInput}
+        {showClearButton && (
+          <button
+            type="button"
+            data-slot="date-time-picker-clear"
+            aria-label={labels?.clear ?? defaults.clear}
+            onClick={handleClear}
+            className={cn(styles.clearButton, classNames?.clearButton)}
+          >
+            <XIcon className="size-3.5" />
+          </button>
+        )}
+      </div>
+    );
+  };
+
+  if (resolvedMode === "dialog") {
     return (
       <Dialog open={isOpen} onOpenChange={setOpenState}>
-        {hideTrigger && hiddenInput}
-        {!hideTrigger && (
-          <div
-            data-slot="date-time-picker"
-            data-theme={theme}
-            data-density={density}
-            style={style}
-            className={cn(
-              styles.triggerWrapper,
-              themeClass,
-              densityClass,
-              classNames?.root,
-              className
-            )}
-          >
-            <DialogTrigger asChild>{triggerButton}</DialogTrigger>
-            {hiddenInput}
-            {showClearButton && (
-              <button
-                type="button"
-                data-slot="date-time-picker-clear"
-                aria-label={labels?.clear ?? defaults.clear}
-                onClick={handleClear}
-                className={cn(styles.clearButton, classNames?.clearButton)}
-              >
-                <XIcon className="size-3.5" />
-              </button>
-            )}
-          </div>
-        )}
+        {renderTriggerArea(DialogTrigger)}
         <DialogContent
           showCloseButton={false}
           data-theme={theme}
@@ -316,36 +480,7 @@ export function DateTimePicker({
 
   return (
     <Popover open={isOpen} onOpenChange={setOpenState}>
-      {hideTrigger && hiddenInput}
-      {!hideTrigger && (
-        <div
-          data-slot="date-time-picker"
-          data-theme={theme}
-          data-density={density}
-          style={style}
-          className={cn(
-            styles.triggerWrapper,
-            themeClass,
-            densityClass,
-            classNames?.root,
-            className
-          )}
-        >
-          <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
-          {hiddenInput}
-          {showClearButton && (
-            <button
-              type="button"
-              data-slot="date-time-picker-clear"
-              aria-label={labels?.clear ?? defaults.clear}
-              onClick={handleClear}
-              className={cn(styles.clearButton, classNames?.clearButton)}
-            >
-              <XIcon className="size-3.5" />
-            </button>
-          )}
-        </div>
-      )}
+      {renderTriggerArea(PopoverTrigger)}
       <PopoverContent
         data-theme={theme}
         data-density={density}

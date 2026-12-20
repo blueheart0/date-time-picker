@@ -38,30 +38,40 @@ export const dtpDensityClassMap: Record<DateTimePickerDensity, string> = {
 
 export interface ResolvedDefaultLabels {
   placeholder: string;
+  rangePlaceholder: string;
+  rangeStart: string;
+  rangeEnd: string;
   selected: string;
   hour: string;
   minute: string;
+  second: string;
   meridiem: string;
   listSuffix: string;
   now: string;
   cancel: string;
   confirm: string;
   clear: string;
+  openPicker: string;
   dialogTitle: string;
   dialogDescription: string;
 }
 
 export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
   placeholder: "날짜와 시간을 선택하세요",
+  rangePlaceholder: "시작과 종료 일시를 선택하세요",
+  rangeStart: "시작",
+  rangeEnd: "종료",
   selected: "선택 일시",
   hour: "시",
   minute: "분",
+  second: "초",
   meridiem: "오전/오후",
   listSuffix: "목록",
   now: "현재",
   cancel: "취소",
   confirm: "확인",
   clear: "선택 초기화",
+  openPicker: "달력 열기",
   dialogTitle: "날짜 및 시간 선택",
   dialogDescription:
     "달력에서 날짜를 고르고 시간과 분을 선택한 뒤 확인 버튼을 누르세요."
@@ -69,15 +79,20 @@ export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
 
 export const EN_DEFAULT_LABELS: ResolvedDefaultLabels = {
   placeholder: "Select date and time",
+  rangePlaceholder: "Select date and time range",
+  rangeStart: "Start",
+  rangeEnd: "End",
   selected: "Selected",
   hour: "Hour",
   minute: "Min",
+  second: "Sec",
   meridiem: "AM/PM",
   listSuffix: "list",
   now: "Now",
   cancel: "Cancel",
   confirm: "Confirm",
   clear: "Clear selection",
+  openPicker: "Open calendar",
   dialogTitle: "Select date and time",
   dialogDescription:
     "Choose a date from the calendar, set hours and minutes, and confirm."
@@ -90,11 +105,15 @@ export function resolveDefaultLabels(locale?: Locale): ResolvedDefaultLabels {
 export const dateTimePickerStyles = {
   triggerWrapper:
     "relative inline-flex w-full max-w-[var(--dtp-trigger-width,280px)] items-center",
+  rangeTriggerWrapper:
+    "relative inline-flex w-full max-w-[var(--dtp-range-trigger-width,420px)] items-center",
   triggerButton:
     "w-full justify-start gap-2 pr-9 text-left font-normal tabular-nums",
   triggerPlaceholder: "text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   clearButton:
     "absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] transition-colors hover:bg-[var(--dtp-hover-bg,var(--accent))] hover:text-[var(--dtp-hover-fg,var(--accent-foreground))] focus-visible:ring-2 focus-visible:ring-[var(--dtp-ring,var(--ring))] focus-visible:outline-none",
+  editableTriggerWrapper:
+    "inline-flex w-full items-center justify-between gap-1 rounded-md border border-[var(--dtp-border,var(--input))] bg-[var(--dtp-surface,var(--background))] px-2 py-1 text-sm shadow-xs focus-within:border-[var(--dtp-ring,var(--ring))] focus-within:ring-[3px] focus-within:ring-[var(--dtp-ring,var(--ring))]/40",
   popoverContent: "dtp-overlay w-auto p-0 overflow-hidden",
   dialogContent:
     "dtp-overlay w-fit max-w-[calc(100vw-2rem)] gap-0 p-0 sm:max-w-fit",
@@ -114,6 +133,8 @@ export const dateTimePickerStyles = {
   footerActions: "flex items-center gap-2",
   timePanelRoot:
     "flex w-full flex-col justify-between gap-3 p-3 sm:w-[228px]",
+  timePanelRootWide:
+    "flex w-full flex-col justify-between gap-3 p-3 sm:w-[276px]",
   timeInputsSection: "flex flex-col gap-2",
   timeInputsRow: "flex items-center justify-center gap-1.5",
   timeSegmentGroup: "flex flex-col items-center gap-1",
@@ -121,12 +142,15 @@ export const dateTimePickerStyles = {
     "text-[11px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   timeInput:
     "h-10 w-14 text-center text-lg font-semibold tabular-nums px-1 border-[var(--dtp-border,var(--border))]",
+  timeInputCompact:
+    "h-10 w-12 text-center text-base font-semibold tabular-nums px-1 border-[var(--dtp-border,var(--border))]",
   timeColon:
     "mt-4 select-none text-lg font-bold text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   meridiemGroup:
     "grid w-full grid-cols-2 gap-1 rounded-md bg-[var(--dtp-muted,var(--muted))] p-1",
   meridiemItem: "h-8 w-full text-xs font-semibold",
   timeColumnsWrapper: "grid grid-cols-2 gap-2",
+  timeColumnsWrapper3: "grid grid-cols-3 gap-1.5",
   timeColumn: "flex flex-col gap-1",
   timeColumnHeader:
     "text-center text-[11px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]",
@@ -134,5 +158,14 @@ export const dateTimePickerStyles = {
     "h-[var(--dtp-time-height,13.5rem)] overflow-x-hidden rounded-md border border-[var(--dtp-border,var(--border))] bg-[var(--dtp-bg,var(--background))]",
   timeList: "flex flex-col gap-0.5 p-1",
   timeOptionButton:
-    "h-8 w-full justify-center px-2 text-xs font-medium tabular-nums"
+    "h-8 w-full justify-center px-2 text-xs font-medium tabular-nums",
+  rangeTabs:
+    "grid grid-cols-2 gap-1 border-b bg-[var(--dtp-muted,var(--muted))]/30 p-1.5",
+  rangeTabButton: "h-8 w-full justify-between px-2.5 text-xs font-medium tabular-nums",
+  fieldRoot:
+    "inline-flex flex-wrap items-center gap-0.5 rounded-md border border-[var(--dtp-border,var(--input))] bg-[var(--dtp-surface,var(--background))] px-2 py-1 text-sm tabular-nums text-[var(--dtp-fg,var(--foreground))] focus-within:border-[var(--dtp-ring,var(--ring))] focus-within:ring-[3px] focus-within:ring-[var(--dtp-ring,var(--ring))]/40",
+  fieldSegmentInput:
+    "h-6 rounded-sm bg-transparent px-0.5 text-center text-sm font-medium tabular-nums outline-none focus:bg-[var(--dtp-accent,var(--primary))]/15",
+  fieldSeparator:
+    "select-none text-[var(--dtp-muted-fg,var(--muted-foreground))]"
 } as const;

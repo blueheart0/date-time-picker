@@ -56,19 +56,19 @@ export function AppointmentField() {
 
 ## Key features
 
-- **Popover & Dialog modes**: Default floating `Popover` trigger, centered `Dialog` modal, or trigger-less externally controlled modal (`hideTrigger` + `open` / `onOpenChange`).
+- **Popover · Dialog · Auto · Range · Field**: Floating `Popover`, modal `Dialog`, responsive `mode="auto"`, externally controlled `hideTrigger`, inline `DateTimeField` / `editableTrigger`, and dual-calendar `DateTimeRangePicker`.
 - **Embeddable panels**: Compose `DateTimePickerPanel` and `TimePickerPanel` directly without an overlay.
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.
 - **Flexible constraints & form integration**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable` (plus `Backspace`/`Delete` clear), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, and injectable `nowProvider`.
 - **Customizable & accessible**: 5 built-in theme presets (`theme`), `--dtp-*` CSS variables, `density="compact"`, `classNames`, public `[data-slot]` selectors, `components={{ DayButton }}` slot, portal-safe `.dark` mode, automatic EN/KO `locale` defaults, `labels` (including `am` / `pm`), and full `aria-*` semantics.
-- **Pure domain logic**: Minute normalization, noon/midnight 12-hour conversion, time constraints, and leap-year-safe date merging verified with Gherkin BDD (70 tests) and StrykerJS mutation testing (96.24%).
+- **Pure domain logic**: Minute/granularity normalization, noon/midnight 12-hour conversion, time constraints, IANA timezone conversion, and leap-year-safe date merging verified with Gherkin BDD (88 tests).
 
 ## Documentation
 
 - [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
 - [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 5 built-in presets (`theme`), `density`, and portal-safe dark mode
 - [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
-- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD scenarios (70 tests), StrykerJS mutation testing (96.24%), and release pipeline
+- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD scenarios (88 tests), StrykerJS mutation testing, and release pipeline
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [Changelog](./CHANGELOG.md)
 

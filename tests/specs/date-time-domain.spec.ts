@@ -4,24 +4,32 @@ import { expect } from "vitest";
 import {
   clampDateTime,
   formatDateTimeDisplay,
+  fromZonedWallDate,
   generateHourOptions,
   generateMinuteOptions,
+  generateSecondOptions,
   getDisplayHour,
   getMeridiem,
+  getTimeZoneShortName,
   isDateDisabled,
   isHourDisabled,
   isMeridiemDisabled,
   isMinuteDisabled,
   isTimeDisabled,
+  isValidDate,
   mergeDatePreserveTime,
+  normalizeDateTimeRange,
   normalizeMinuteStep,
+  normalizeToGranularity,
   normalizeToMinute,
   padTwoDigits,
   parseTimeSegmentInput,
   setHourInCycle,
   setMinutesValue,
+  setSecondsValue,
   stepTimeSegment,
-  toggleMeridiem
+  toggleMeridiem,
+  toZonedWallDate
 } from "@/lib/date-time";
 
 const feature = await loadFeature("tests/features/date-time-domain.feature");
@@ -388,6 +396,78 @@ describeFeature(feature, ({ Scenario }) => {
           maxDate: new Date(2026, 4, 15, 11, 59)
         })
       ).toBe(false);
+    });
+  });
+
+  Scenario("Granularity normalization, seconds stepping, validity guard, range swap, and timezone conversion", ({ Given, When, Then }) => {
+    const utcDate = new Date("2026-05-15T05:30:45Z");
+    const invalidDate = new Date("invalid");
+
+    Given("UTC timestamp 2026-05-15T05:30:45Z and invalid Date values", () => {
+      expect(isValidDate(utcDate)).toBe(true);
+      expect(isValidDate(invalidDate)).toBe(false);
+      expect(isValidDate(null)).toBe(false);
+    });
+
+    When("I normalize by granularity, step seconds, normalize ranges, and convert to Asia/Seoul timezone", () => {
+      expect(generateSecondOptions(15)).toEqual([0, 15, 30, 45]);
+    });
+
+    Then("all outputs match expected wall-clock times, ranges, and formatted strings", () => {
+      const sample = new Date(2026, 4, 15, 14, 30, 45, 500);
+      expect(normalizeToGranularity(sample, "day").getHours()).toBe(0);
+      expect(normalizeToGranularity(sample, "hour").getMinutes()).toBe(0);
+      expect(normalizeToGranularity(sample, "minute").getSeconds()).toBe(0);
+      expect(normalizeToGranularity(sample, "second").getSeconds()).toBe(45);
+
+      expect(setSecondsValue(sample, 75).getSeconds()).toBe(59);
+      expect(setSecondsValue(sample, -5).getSeconds()).toBe(0);
+      expect(parseTimeSegmentInput("45", "second", 24)).toBe(45);
+      expect(parseTimeSegmentInput("60", "second", 24)).toBeNull();
+      expect(stepTimeSegment(sample, "second", 1, 20).getSeconds()).toBe(5);
+      expect(stepTimeSegment(sample, "second", -1, 20).getSeconds()).toBe(25);
+      expect(stepTimeSegment(sample, "second", -1, 50).getSeconds()).toBe(44);
+      expect(mergeDatePreserveTime(new Date(2026, 4, 20), sample, true).getSeconds()).toBe(45);
+      expect(setHourInCycle(sample, 10, 24, undefined, true).getSeconds()).toBe(45);
+      expect(setMinutesValue(sample, 12, true).getSeconds()).toBe(45);
+      expect(toggleMeridiem(sample, "AM", true).getSeconds()).toBe(45);
+
+      const start = new Date(2026, 4, 18, 10, 0);
+      const end = new Date(2026, 4, 15, 9, 0);
+      const swapped = normalizeDateTimeRange({ from: start, to: end });
+      expect(swapped.from?.getTime()).toBe(end.getTime());
+      expect(swapped.to?.getTime()).toBe(start.getTime());
+      expect(normalizeDateTimeRange({ from: invalidDate, to: end })).toEqual({
+        from: null,
+        to: end
+      });
+
+      const seoulWall = toZonedWallDate(utcDate, "Asia/Seoul");
+      expect(seoulWall.getFullYear()).toBe(2026);
+      expect(seoulWall.getMonth()).toBe(4);
+      expect(seoulWall.getDate()).toBe(15);
+      expect(seoulWall.getHours()).toBe(14);
+      expect(seoulWall.getMinutes()).toBe(30);
+      expect(seoulWall.getSeconds()).toBe(45);
+      expect(fromZonedWallDate(seoulWall, "Asia/Seoul").getTime()).toBe(utcDate.getTime());
+      expect(getTimeZoneShortName(utcDate, "Asia/Seoul", enUS).length).toBeGreaterThan(0);
+      expect(getTimeZoneShortName(utcDate, "Invalid/Zone", enUS)).toBe("");
+      expect(toZonedWallDate(utcDate, "Invalid/Zone").getTime()).toBe(utcDate.getTime());
+      expect(fromZonedWallDate(seoulWall, "Invalid/Zone").getTime()).toBe(seoulWall.getTime());
+
+      expect(formatDateTimeDisplay(invalidDate)).toBe("");
+      expect(formatDateTimeDisplay(sample, { locale: enUS, granularity: "day" })).toBe("May 15, 2026 (Fri)");
+      expect(formatDateTimeDisplay(sample, { locale: enUS, granularity: "hour", hourCycle: 24 })).toBe("May 15, 2026 (Fri) 14h");
+      expect(formatDateTimeDisplay(sample, { locale: enUS, granularity: "second", hourCycle: 24 })).toBe("May 15, 2026 (Fri) 14:30:45");
+      expect(
+        formatDateTimeDisplay(utcDate, {
+          locale: enUS,
+          hourCycle: 24,
+          granularity: "minute",
+          timeZone: "Asia/Seoul",
+          showTimeZone: true
+        })
+      ).toContain("14:30 (");
     });
   });
 });

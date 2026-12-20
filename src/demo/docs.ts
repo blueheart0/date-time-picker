@@ -42,26 +42,34 @@ const enDocs: Record<DocSlug, DocContent> = {
             rows: [
               ["value / defaultValue", "Date | null", "null", "Controlled or uncontrolled selected timestamp."],
               ["onChange", "(date: Date | null) => void", "-", "Called on Confirm or when the clear button resets to `null`."],
-              ["mode", '"popover" | "dialog"', '"popover"', "Overlay surface used to render the panel."],
+              ["mode", '"popover" | "dialog" | "auto"', '"popover"', "Overlay surface; `auto` switches between Popover (desktop) and Dialog (mobile/touch) via `desktopModeMediaQuery`."],
               ["open / defaultOpen", "boolean", "false", "Controlled or uncontrolled overlay open state."],
               ["onOpenChange / onClose", "callbacks", "-", "Invoked when open state changes or the overlay closes."],
               ["hourCycle", "12 | 24", "12", "12-hour cycle with AM/PM toggle or 24-hour cycle."],
-              ["minuteStep", "number", "1", "Minute interval (clamped integer between 1 and 30)."],
+              ["minuteStep / secondStep", "number", "1", "Minute/second interval (clamped integer between 1 and 30)."],
+              ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "Smallest selectable unit; `showSeconds` enables 3-column HH:mm:ss selection."],
               ["locale", "Locale", "ko", "`date-fns` locale; automatically selects matching date format, dropdowns, placeholder, and labels."],
               ["displayFormat", "string", "auto", "Custom `date-fns` format string for trigger and panel summary."],
+              ["timeZone / showTimeZone", "string / boolean", "- / false", "Zero-dependency IANA timezone conversion (`Intl.DateTimeFormat`) and badge display."],
               ["placeholder", "string", "auto by locale", "Trigger text shown when value is `null`."],
-              ["clearable", "boolean", "false", "Displays a clear (`X`) button when a value is selected."],
+              ["clearable", "boolean", "false", "Displays a clear (`X`) button and enables `Backspace`/`Delete` clear."],
+              ["editableTrigger", "boolean", "false", "Renders an inline segmented `DateTimeField` trigger with a calendar button."],
+              ["needConfirm", "boolean", "true", "When `false`, emits `onChange` immediately and hides Cancel/Confirm buttons."],
+              ["presets", "DateTimePickerPreset[]", "-", "Quick selection buttons rendered above the footer."],
+              ["id / name / required / readOnly", "form props", "-", "Native label association, hidden `<input name>` value, required flag, and read-only guard."],
+              ["aria-invalid / aria-describedby", "ARIA props", "-", "Validation state and description wiring on the trigger/field."],
               ["disabled", "boolean", "false", "Disables trigger and clear button interactions."],
               ["hideTrigger", "boolean", "false", "Hides the built-in trigger button for external modal control."],
-              ["minDate / maxDate", "Date", "-", "Inclusive date/time bounds; also clamps Now and Confirm."],
-              ["disabledDate", "(date: Date) => boolean", "-", "Custom predicate to disable specific calendar dates."],
+              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "Inclusive date/time bounds; also disables invalid time slots and clamps Now/day changes."],
+              ["weekStartsOn / numberOfMonths", "0..6 / number", "locale / 1", "Passed through to `react-day-picker` v10."],
+              ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "Custom predicates to disable calendar days or specific hours/minutes."],
               ["components", "{ DayButton }", "-", "Custom slot component overriding calendar day cells."],
-              ["labels", "DateTimePickerLabels", "auto by locale", "Override button, field, clear, and accessible dialog labels."],
+              ["labels", "DateTimePickerLabels", "auto by locale", "Override button, field, `am`/`pm`, `second`, clear, and accessible dialog labels."],
               ["nowProvider", "() => Date", "() => new Date()", "Injectable clock for deterministic Now behavior and tests."],
               ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose"', '"neutral"', "Built-in OKLCH preset forwarded to Radix portals."],
               ["density", '"default" | "compact"', '"default"', "Compact sizing preset forwarded to Radix portals."],
               ["style", "CSSProperties", "-", "Inline styles including `--dtp-*` variables, forwarded to portals."],
-              ["classNames", "DateTimePickerClassNames", "-", "Per-slot class overrides (`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`)."]
+              ["classNames", "DateTimePickerClassNames", "-", "Per-slot class overrides (`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `presets`, `footer`)."]
             ]
           }
         ]
@@ -116,7 +124,7 @@ import { enUS } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "Exported from the package root: `isKoreanLocale`, `normalizeToMinute`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `formatDateTimeDisplay`, and `padTwoDigits`."
+            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, and `padTwoDigits`."
           }
         ]
       }
@@ -382,26 +390,34 @@ const koDocs: Record<DocSlug, DocContent> = {
             rows: [
               ["value / defaultValue", "Date | null", "null", "제어 / 비제어 선택 일시 값."],
               ["onChange", "(date: Date | null) => void", "-", "`확인` 클릭 또는 초기화(`X`) 시 호출."],
-              ["mode", '"popover" | "dialog"', '"popover"', "패널을 렌더링할 오버레이 방식."],
+              ["mode", '"popover" | "dialog" | "auto"', '"popover"', "오버레이 방식. `auto`는 `desktopModeMediaQuery` 기준으로 데스크톱(Popover)/모바일(Dialog) 자동 전환."],
               ["open / defaultOpen", "boolean", "false", "제어 / 비제어 열림 상태."],
               ["onOpenChange / onClose", "callbacks", "-", "열림 상태 변경 및 닫힘 이벤트 콜백."],
               ["hourCycle", "12 | 24", "12", "12시간제(AM/PM 토글) 또는 24시간제."],
-              ["minuteStep", "number", "1", "분 선택 간격(1~30 정수 범위로 보정)."],
+              ["minuteStep / secondStep", "number", "1", "분/초 선택 간격(1~30 정수 범위로 보정)."],
+              ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "최소 선택 단위 제어. `showSeconds`로 HH:mm:ss 3컬럼 선택 활성화."],
               ["locale", "Locale", "ko", "`date-fns` 로케일. 날짜 포맷·월 드롭다운·placeholder·라벨 기본 언어가 자동으로 맞춰집니다."],
               ["displayFormat", "string", "자동", "트리거 및 패널 요약 영역의 커스텀 포맷 문자열."],
+              ["timeZone / showTimeZone", "string / boolean", "- / false", "외부 패키지 없는 IANA 타임존 변환(`Intl.DateTimeFormat`) 및 배지 표시."],
               ["placeholder", "string", "로케일 자동", "값이 `null`일 때 트리거 버튼에 표시할 문구."],
-              ["clearable", "boolean", "false", "값이 선택된 상태에서 초기화(`X`) 버튼 표시."],
+              ["clearable", "boolean", "false", "초기화(`X`) 버튼 표시 및 `Backspace`/`Delete` 키 초기화 지원."],
+              ["editableTrigger", "boolean", "false", "트리거 영역을 인라인 세그먼트 `DateTimeField` 입력 + 달력 버튼으로 렌더링."],
+              ["needConfirm", "boolean", "true", "`false`이면 확인/취소 버튼을 숨기고 변경 즉시 `onChange` 호출."],
+              ["presets", "DateTimePickerPreset[]", "-", "푸터 상단에 표시되는 빠른 선택 프리셋 버튼 목록."],
+              ["id / name / required / readOnly", "form props", "-", "라벨 연결, hidden `<input name>` 제출값, 필수 및 읽기 전용 제어."],
+              ["aria-invalid / aria-describedby", "ARIA props", "-", "유효성 오류 상태 및 설명 요소 연결."],
               ["disabled", "boolean", "false", "트리거 및 초기화 버튼 상호작용 비활성화."],
               ["hideTrigger", "boolean", "false", "외부 제어 모달용 내장 트리거 버튼 숨김."],
-              ["minDate / maxDate", "Date", "-", "선택 가능한 최소/최대 일시(`현재`·`확인` 시 클램핑)."],
-              ["disabledDate", "(date: Date) => boolean", "-", "특정 날짜를 비활성화하는 커스텀 판별 함수."],
+              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "최소/최대 일시 제한(선택 불가 시간 버튼 비활성화 및 즉시 클램핑)."],
+              ["weekStartsOn / numberOfMonths", "0..6 / number", "로케일 / 1", "`react-day-picker` v10으로 그대로 전달."],
+              ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "특정 날짜 또는 시간대를 비활성화하는 커스텀 판별 함수."],
               ["components", "{ DayButton }", "-", "달력 날짜 셀을 교체·래핑하는 커스텀 슬롯."],
-              ["labels", "DateTimePickerLabels", "로케일 자동", "버튼, 입력 라벨, 초기화 및 다이얼로그 접근성 문구 재정의."],
+              ["labels", "DateTimePickerLabels", "로케일 자동", "버튼, 입력 라벨, `am`/`pm`, `second`, 초기화 및 다이얼로그 접근성 문구 재정의."],
               ["nowProvider", "() => Date", "() => new Date()", "`현재` 버튼과 테스트 결정론적 실행을 위한 시계 주입 함수."],
               ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose"', '"neutral"', "Radix 포털까지 전달되는 내장 OKLCH 프리셋."],
               ["density", '"default" | "compact"', '"default"', "Radix 포털까지 전달되는 컴팩트 크기 프리셋."],
               ["style", "CSSProperties", "-", "`--dtp-*` 인라인 변수 포함(포털까지 자동 전달)."],
-              ["classNames", "DateTimePickerClassNames", "-", "파트별 클래스(`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`)."]
+              ["classNames", "DateTimePickerClassNames", "-", "파트별 클래스(`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `presets`, `footer`)."]
             ]
           }
         ]
@@ -456,7 +472,7 @@ import { ko } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 함께 제공하는 순수 함수: `isKoreanLocale`, `normalizeToMinute`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `formatDateTimeDisplay`, `padTwoDigits`."
+            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`."
           }
         ]
       }

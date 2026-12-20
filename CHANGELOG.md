@@ -2,6 +2,17 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.2.0 — 2026-12-20
+
+### Added
+- `DateTimeRangePicker` and `DateTimeRangePickerPanel`: dual-calendar range selection with Start/End time tabs, automatic inverted-range normalization (`normalizeDateTimeRange`), range presets, and `needConfirm={false}` instant apply.
+- `DateTimeField`: inline keyboard-first segmented date/time input (`YYYY-MM-DD HH:mm(:ss)`) and `editableTrigger` mode on `DateTimePicker`.
+- Granularity and seconds control: `granularity` (`"day" | "hour" | "minute" | "second"`), `showSeconds`, `secondStep`, and 3-column `TimePickerPanel` with auto-advance and auto-scroll.
+- Responsive overlay switching: `mode="auto"` with configurable `desktopModeMediaQuery` (switches between Popover on desktop and Dialog on mobile/touch).
+- Zero-dependency IANA timezone support via `Intl.DateTimeFormat`: `timeZone`, `showTimeZone`, `toZonedWallDate`, `fromZonedWallDate`, and `getTimeZoneShortName`.
+- Convenience constraints & safety: `disablePast`, `disableFuture`, `weekStartsOn`, `numberOfMonths`, and `isValidDate` guarding for `Invalid Date` inputs.
+- Demo playground `Range` mode, `Seconds` and `Editable Field` toggles, updated EN/KO API docs, new Storybook stories, and expanded BDD test suite (88 tests).
+
 ## 1.1.0 — 2026-12-20
 
 ### Added

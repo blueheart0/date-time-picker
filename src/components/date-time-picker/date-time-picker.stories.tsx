@@ -370,6 +370,63 @@ export const PresetsAndInstantApply: Story = {
   }
 };
 
+export const ResponsiveAutoAndSeconds: Story = {
+  args: {
+    mode: "auto",
+    hourCycle: 24,
+    showSeconds: true,
+    secondStep: 5,
+    clearable: true
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: bi(
+          "Switches automatically between Popover (desktop) and Dialog (mobile/touch) using mode=\"auto\", with 3-column hour/minute/second selection.",
+          "mode=\"auto\"로 데스크톱(Popover)/모바일(Dialog)을 자동 전환하며 시/분/초 3컬럼 선택을 제공합니다."
+        )
+      }
+    }
+  },
+  render: args => (
+    <ControlledDateTimePicker
+      {...args}
+      noteEn="Uses @media (pointer: fine) and (min-width: 640px) by default to pick Popover vs Dialog."
+      noteKo="기본적으로 (pointer: fine) and (min-width: 640px) 기준으로 Popover/Dialog를 자동 선택합니다."
+      initialValue={new Date(2026, 4, 15, 14, 30, 25)}
+    />
+  )
+};
+
+export const TimeZoneAndEditableTrigger: Story = {
+  args: {
+    mode: "popover",
+    hourCycle: 24,
+    editableTrigger: true,
+    timeZone: "Asia/Seoul",
+    showTimeZone: true,
+    clearable: true
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: bi(
+          "Combines an inline segmented DateTimeField trigger with IANA timezone formatting and badge display.",
+          "인라인 세그먼트 DateTimeField 트리거와 IANA 타임존 변환·배지 표시를 결합한 예시입니다."
+        )
+      }
+    }
+  },
+  render: args => (
+    <ControlledDateTimePicker
+      {...args}
+      noteEn="Type directly into any segment or click the calendar icon to open the popover."
+      noteKo="각 세그먼트를 직접 타이핑하거나 우측 달력 아이콘을 눌러 팝오버를 열 수 있습니다."
+      initialValue={new Date("2026-05-15T05:30:00Z")}
+    />
+  )
+};
+
 export const Disabled: Story = {
   args: {
     mode: "popover",

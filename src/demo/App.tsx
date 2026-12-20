@@ -6,7 +6,9 @@ import {
   CalendarDayButton,
   DateTimePicker,
   DateTimePickerPanel,
+  DateTimeRangePicker,
   type DateTimePickerTheme,
+  type DateTimeRange,
   type HourCycle
 } from "@/index";
 import { Button } from "@/components/ui/button";
@@ -26,7 +28,7 @@ import {
 } from "./router";
 
 type Scheme = "light" | "system" | "dark";
-type DemoMode = "popover" | "dialog" | "external" | "inline";
+type DemoMode = "popover" | "dialog" | "external" | "inline" | "range";
 type SnippetTab = "popover" | "dialog" | "inline";
 
 const THEME_OPTIONS: readonly {
@@ -284,11 +286,17 @@ function HomePage({
   const [clearable, setClearable] = React.useState(true);
   const [useConstraints, setUseConstraints] = React.useState(false);
   const [useCustomDay, setUseCustomDay] = React.useState(false);
+  const [showSeconds, setShowSeconds] = React.useState(false);
+  const [editableTrigger, setEditableTrigger] = React.useState(false);
   const [snippetTab, setSnippetTab] = React.useState<SnippetTab>("popover");
 
   const [pickerValue, setPickerValue] = React.useState<Date | null>(
     () => new Date(2026, 4, 15, 14, 30, 0, 0)
   );
+  const [rangeValue, setRangeValue] = React.useState<DateTimeRange>(() => ({
+    from: new Date(2026, 4, 15, 9, 0, 0, 0),
+    to: new Date(2026, 4, 18, 18, 30, 0, 0)
+  }));
   const [inlineValue, setInlineValue] = React.useState<Date>(
     () => new Date(2026, 4, 15, 14, 30, 0, 0)
   );
@@ -398,7 +406,8 @@ function HomePage({
                 ["popover", t.demo.modePopover],
                 ["dialog", t.demo.modeDialog],
                 ["external", t.demo.modeExternal],
-                ["inline", t.demo.modeInline]
+                ["inline", t.demo.modeInline],
+                ["range", "Range"]
               ] as const
             ).map(([value, label]) => (
               <button
@@ -514,6 +523,24 @@ function HomePage({
               />
               {t.demo.customDay}
             </label>
+            <label className="toggle-label">
+              <input
+                type="checkbox"
+                checked={showSeconds}
+                onChange={event => setShowSeconds(event.target.checked)}
+              />
+              {lang === "ko" ? "초(s)" : "Seconds"}
+            </label>
+            {demoMode === "popover" && (
+              <label className="toggle-label">
+                <input
+                  type="checkbox"
+                  checked={editableTrigger}
+                  onChange={event => setEditableTrigger(event.target.checked)}
+                />
+                {lang === "ko" ? "인라인 입력" : "Editable Field"}
+              </label>
+            )}
           </div>
 
           <div className="hero-demo-preview">
@@ -526,6 +553,8 @@ function HomePage({
                 density={density}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}
+                showSeconds={showSeconds}
+                editableTrigger={editableTrigger}
                 clearable={clearable}
                 locale={activeLocale}
                 minDate={minDate}
@@ -544,6 +573,7 @@ function HomePage({
                 density={density}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}
+                showSeconds={showSeconds}
                 clearable={clearable}
                 locale={activeLocale}
                 minDate={minDate}
@@ -592,6 +622,7 @@ function HomePage({
                   density={density}
                   hourCycle={hourCycle}
                   minuteStep={minuteStep}
+                  showSeconds={showSeconds}
                   locale={activeLocale}
                   minDate={minDate}
                   maxDate={maxDate}
@@ -600,17 +631,52 @@ function HomePage({
                 />
               </div>
             )}
+
+            {demoMode === "range" && (
+              <DateTimeRangePicker
+                value={rangeValue}
+                onChange={setRangeValue}
+                theme={theme}
+                density={density}
+                hourCycle={hourCycle}
+                minuteStep={minuteStep}
+                showSeconds={showSeconds}
+                clearable={clearable}
+                locale={activeLocale}
+                minDate={minDate}
+                maxDate={maxDate}
+                disabledDate={disabledDate}
+                components={customComponents}
+                presets={[
+                  {
+                    label: lang === "ko" ? "오늘" : "Today",
+                    value: {
+                      from: new Date(2026, 4, 15, 0, 0),
+                      to: new Date(2026, 4, 15, 23, 59)
+                    }
+                  },
+                  {
+                    label: lang === "ko" ? "다음 7일" : "Next 7d",
+                    value: now => ({ from: now, to: addDays(now, 7) })
+                  }
+                ]}
+              />
+            )}
           </div>
 
           <div className="hero-demo-meta">
             <span>
               {t.demo.selectedLabel}:{" "}
               <strong>
-                {displayValue
-                  ? format(displayValue, "yyyy-MM-dd HH:mm", {
-                      locale: activeLocale
-                    })
-                  : "null"}
+                {demoMode === "range"
+                  ? `${rangeValue.from ? format(rangeValue.from, showSeconds ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd HH:mm", { locale: activeLocale }) : "..."} → ${rangeValue.to ? format(rangeValue.to, showSeconds ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd HH:mm", { locale: activeLocale }) : "..."}`
+                  : displayValue
+                    ? format(
+                        displayValue,
+                        showSeconds ? "yyyy-MM-dd HH:mm:ss" : "yyyy-MM-dd HH:mm",
+                        { locale: activeLocale }
+                      )
+                    : "null"}
               </strong>
             </span>
             <span>{modeHint}</span>
