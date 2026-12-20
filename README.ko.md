@@ -61,14 +61,14 @@ export function AppointmentField() {
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.
 - **유연한 제약 조건 및 폼 통합**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable`(`Backspace`/`Delete` 초기화 포함), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, 주입 가능한 `nowProvider`.
 - **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 한/영 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
-- **검증된 도메인 로직**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD(97건)로 검증.
+- **검증된 도메인 로직**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD + `axe-core`(102건) 및 StrykerJS 뮤테이션 테스트(84.74% total / 90.31% covered)로 검증.
 
 ## 문서
 
 - [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
 - [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
 - [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
-- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD 시나리오(97건), StrykerJS 뮤테이션 테스트, 릴리스 파이프라인
+- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core`(102건), StrykerJS 뮤테이션 테스트(84.74%), `publint`/`attw`, 릴리스 파이프라인
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [변경 이력](./CHANGELOG.ko.md)
 
