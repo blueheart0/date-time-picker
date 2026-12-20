@@ -9,9 +9,10 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - `DateTimePicker` with default `mode="popover"` and modal `mode="dialog"` (including externally controlled `hideTrigger` + `open` / `onOpenChange`).
 - Standalone `DateTimePickerPanel` and `TimePickerPanel` with scrollable hour/minute columns, direct numeric input (`HH` / `mm`), and `ArrowUp` / `ArrowDown` wrap-around stepping.
 - `hourCycle` (`12 | 24`), `minuteStep` (`1–30`), `clearable`, `minDate` / `maxDate` / `disabledDate`, `locale`, `labels`, `nowProvider`, and custom `components={{ DayButton }}` slot.
+- 3-tier theming & customization system: 5 built-in light/dark presets (`theme`: `neutral`, `ocean`, `emerald`, `amber`, `rose`), `density="compact"`, `--dtp-*` CSS custom properties, `classNames`, stable `[data-slot="..."]` selectors, and automatic English/Korean default formats & labels by `locale`.
 - Dual ESM/CJS library build (`dist/index.js`, `dist/index.cjs`, `dist/index.d.ts`, `dist/styles.css`).
 - Bilingual GitHub Pages documentation site (`/`, `/ko/`, `/docs/*`) and Storybook 11 with MDX guides, light/auto/dark theming, and `en`/`ko` toolbar switching.
-- Gherkin BDD tests via `@amiceli/vitest-cucumber` (52 tests) and StrykerJS mutation testing (97.94% score).
+- Gherkin BDD tests via `@amiceli/vitest-cucumber` (55 tests) and StrykerJS mutation testing (95.81% score).
 
 ### Fixed
 - Invisible cancel button text from legacy styling.

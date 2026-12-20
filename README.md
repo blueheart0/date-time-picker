@@ -60,15 +60,15 @@ export function AppointmentField() {
 - **Embeddable panels**: Compose `DateTimePickerPanel` and `TimePickerPanel` directly without an overlay.
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`), direct numeric input (`HH` / `mm`), and `ArrowUp` / `ArrowDown` wrap-around stepping.
 - **Flexible constraints**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `clearable`, and injectable `nowProvider`.
-- **Customizable & accessible**: `components={{ DayButton }}` slot, OKLCH CSS variables with `.dark` mode support across Radix portals, `locale`, `labels`, and full `aria-*` semantics.
-- **Pure domain logic**: Minute normalization, noon/midnight 12-hour conversion, and leap-year-safe date merging tested with Gherkin BDD and StrykerJS mutation testing.
+- **Customizable & accessible**: 5 built-in theme presets (`theme`), `--dtp-*` CSS variables, `density="compact"`, `classNames`, public `[data-slot]` selectors, `components={{ DayButton }}` slot, portal-safe `.dark` mode, automatic EN/KO `locale` defaults, `labels`, and full `aria-*` semantics.
+- **Pure domain logic**: Minute normalization, noon/midnight 12-hour conversion, and leap-year-safe date merging verified with Gherkin BDD (55 tests) and StrykerJS mutation testing (95.81%).
 
 ## Documentation
 
 - [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
 - [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 5 built-in presets (`theme`), `density`, and portal-safe dark mode
 - [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
-- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD scenarios, StrykerJS mutation testing (97.94%), and release pipeline
+- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD scenarios (55 tests), StrykerJS mutation testing (95.81%), and release pipeline
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [Changelog](./CHANGELOG.md)
 

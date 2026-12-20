@@ -68,7 +68,7 @@ jobs:
       - name: Check npm tarball
         run: pnpm run pack:check
 
-      - name: Publish to npm${{ inputs.publish && '' || ' (dry run)' }}
+      - name: ${{ inputs.publish && 'Publish to npm' || 'Publish to npm (dry run)' }}
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           PUBLISH: ${{ inputs.publish }}

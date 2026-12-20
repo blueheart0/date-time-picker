@@ -60,15 +60,15 @@ export function AppointmentField() {
 - **단독 임베딩 패널**: 오버레이 없이 `DateTimePickerPanel`, `TimePickerPanel`을 직접 조합해 사용 가능.
 - **빠른 시간 입력 UX**: `ScrollArea` 스크롤 컬럼 선택, `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑.
 - **유연한 제약 조건**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `clearable`, 주입 가능한 `nowProvider`.
-- **커스터마이징 & 접근성**: `components={{ DayButton }}` 커스텀 셀 슬롯, OKLCH CSS 변수 및 `.dark` 다크 모드(Radix 포털 포함), `locale`, `labels`, `aria-*` 속성 기본 지원.
-- **검증된 도메인 로직**: 분 단위 정규화, 정오/자정 12시간제 변환, 윤년 안전 날짜 병합 로직을 BDD(52건) 및 StrykerJS 뮤테이션 테스트(97.94%)로 검증.
+- **커스터마이징 & 접근성**: 5종 테마 프리셋(`theme`), `--dtp-*` CSS 변수, `density="compact"`, `classNames`, 공개 `[data-slot]` 선택자, `components={{ DayButton }}` 커스텀 셀 슬롯, 포털 안전 `.dark` 다크 모드, `locale` 기반 한/영 자동 기본값, `labels`, `aria-*` 속성 기본 지원.
+- **검증된 도메인 로직**: 분 단위 정규화, 정오/자정 12시간제 변환, 윤년 안전 날짜 병합 로직을 BDD(55건) 및 StrykerJS 뮤테이션 테스트(95.81%)로 검증.
 
 ## 문서
 
 - [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
 - [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 5종 내장 프리셋(`theme`), `density`, 포털 안전 다크 모드
 - [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
-- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD 시나리오, StrykerJS 뮤테이션 테스트(97.94%), 릴리스 파이프라인
+- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD 시나리오(55건), StrykerJS 뮤테이션 테스트(95.81%), 릴리스 파이프라인
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [변경 이력](./CHANGELOG.ko.md)
 
