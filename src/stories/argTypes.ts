@@ -128,8 +128,8 @@ const sharedPickerArgTypes = {
   },
   components: {
     description: bi(
-      "Custom slot overrides (`{ DayButton }`).",
-      "커스텀 셀 슬롯(`{ DayButton }`) 재정의 객체입니다."
+      "Custom slot overrides (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`).",
+      "커스텀 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`) 재정의 객체입니다."
     ),
     control: false as const,
     table: {
@@ -139,15 +139,185 @@ const sharedPickerArgTypes = {
   },
   theme: {
     description: bi(
-      "Built-in color preset applied via `.dtp-theme-*` class.",
-      "`.dtp-theme-*` 클래스를 적용하는 내장 색상 프리셋입니다."
+      "Built-in color preset applied via `.dtp-theme-*` class (10 presets).",
+      "`.dtp-theme-*` 클래스를 적용하는 내장 색상 프리셋(10종)입니다."
     ),
-    control: "inline-radio" as const,
-    options: ["neutral", "ocean", "emerald", "amber", "rose"],
+    control: "select" as const,
+    options: [
+      "neutral",
+      "ocean",
+      "emerald",
+      "amber",
+      "rose",
+      "violet",
+      "teal",
+      "slate",
+      "sunset",
+      "midnight"
+    ],
     table: {
       category: "Theming & Slots",
-      type: { summary: '"neutral" | "ocean" | "emerald" | "amber" | "rose"' },
+      type: { summary: "DateTimePickerTheme" },
       defaultValue: { summary: '"neutral"' }
+    }
+  },
+  variant: {
+    description: bi(
+      "Appearance variant (`default`, `minimal`, `soft`, `outline`, `glass`).",
+      "외형 스타일 variant(`default`, `minimal`, `soft`, `outline`, `glass`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["default", "minimal", "soft", "outline", "glass"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerVariant" },
+      defaultValue: { summary: '"default"' }
+    }
+  },
+  headerVariant: {
+    description: bi(
+      "Header banner style (`solid`, `subtle`, `none`).",
+      "상단 헤더 스타일(`solid`, `subtle`, `none`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["solid", "subtle", "none"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerHeaderVariant" },
+      defaultValue: { summary: '"solid"' }
+    }
+  },
+  dayShape: {
+    description: bi(
+      "Calendar day cell shape (`rounded`, `circle`, `square`).",
+      "달력 날짜 셀 형태(`rounded`, `circle`, `square`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["rounded", "circle", "square"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerDayShape" },
+      defaultValue: { summary: '"rounded"' }
+    }
+  },
+  size: {
+    description: bi(
+      "Component sizing scale (`sm`, `md`, `lg`).",
+      "컴포넌트 크기 스케일(`sm`, `md`, `lg`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["sm", "md", "lg"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerSize" },
+      defaultValue: { summary: '"md"' }
+    }
+  },
+  radius: {
+    description: bi(
+      "Border radius preset (`none`, `sm`, `md`, `lg`, `xl`).",
+      "모서리 반경 프리셋(`none`, `sm`, `md`, `lg`, `xl`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["none", "sm", "md", "lg", "xl"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerRadius" },
+      defaultValue: { summary: '"md"' }
+    }
+  },
+  orientation: {
+    description: bi(
+      "Layout direction of calendar and time panel (`horizontal`, `vertical`).",
+      "달력과 시간 패널 배치 방향(`horizontal`, `vertical`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["horizontal", "vertical"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerOrientation" },
+      defaultValue: { summary: '"horizontal"' }
+    }
+  },
+  granularity: {
+    description: bi(
+      "Smallest selectable unit (`day`, `hour`, `minute`, `second`).",
+      "최소 선택 단위(`day`, `hour`, `minute`, `second`)."
+    ),
+    control: "inline-radio" as const,
+    options: ["day", "hour", "minute", "second"],
+    table: {
+      category: "Time",
+      type: { summary: "DateTimeGranularity" },
+      defaultValue: { summary: '"minute"' }
+    }
+  },
+  showSeconds: {
+    description: bi(
+      "Shows a 3rd seconds column and input segment.",
+      "초(second) 입력란과 3번째 스크롤 컬럼을 표시합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Time",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  secondStep: {
+    description: bi(
+      "Second interval (clamped integer between 1 and 30).",
+      "초 선택 간격입니다(1~30 정수로 보정)."
+    ),
+    control: { type: "number" as const, min: 1, max: 30, step: 1 },
+    table: {
+      category: "Time",
+      type: { summary: "number" },
+      defaultValue: { summary: "1" }
+    }
+  },
+  timeZone: {
+    description: bi(
+      "IANA timezone string (zero-dependency `Intl.DateTimeFormat`).",
+      "IANA 타임존 문자열(외부 패키지 없는 `Intl.DateTimeFormat` 기반)."
+    ),
+    control: "text" as const,
+    table: { category: "Localization", type: { summary: "string" } }
+  },
+  showTimeZone: {
+    description: bi(
+      "Displays short timezone label beside formatted time.",
+      "포맷된 시간 옆에 타임존 약어를 표시합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Localization",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  disablePast: {
+    description: bi(
+      "Disables dates/times earlier than `nowProvider()`.",
+      "`nowProvider()` 이전 날짜/시간을 비활성화합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Constraints",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  disableFuture: {
+    description: bi(
+      "Disables dates/times later than `nowProvider()`.",
+      "`nowProvider()` 이후 날짜/시간을 비활성화합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Constraints",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
     }
   },
   density: {
@@ -251,15 +421,51 @@ export const dateTimePickerArgTypes = {
   },
   mode: {
     description: bi(
-      "`popover`: floating trigger overlay. `dialog`: centered Radix modal.",
-      "`popover`: 플로팅 트리거 오버레이. `dialog`: 중앙 Radix 모달."
+      "`popover`: floating overlay. `dialog`: centered modal. `auto`: switches via `desktopModeMediaQuery`.",
+      "`popover`: 플로팅 오버레이. `dialog`: 중앙 모달. `auto`: `desktopModeMediaQuery` 기준 자동 전환."
     ),
     control: "inline-radio" as const,
-    options: ["popover", "dialog"],
+    options: ["popover", "dialog", "auto"],
     table: {
       category: "Overlay & Layout",
-      type: { summary: '"popover" | "dialog"' },
+      type: { summary: '"popover" | "dialog" | "auto"' },
       defaultValue: { summary: '"popover"' }
+    }
+  },
+  needConfirm: {
+    description: bi(
+      "When `false`, emits `onChange` immediately and hides Cancel/Confirm.",
+      "`false`이면 확인/취소 버튼을 숨기고 변경 즉시 `onChange`를 호출합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "true" }
+    }
+  },
+  editableTrigger: {
+    description: bi(
+      "Uses inline segmented `DateTimeField` inside the trigger area.",
+      "트리거 영역을 인라인 세그먼트 `DateTimeField`로 렌더링합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  readOnly: {
+    description: bi(
+      "Prevents opening overlay or clearing while keeping focusability.",
+      "포커스는 허용하되 오버레이 열기와 초기화를 막습니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
     }
   },
   open: {
@@ -355,8 +561,8 @@ export const dateTimePickerArgTypes = {
   },
   classNames: {
     description: bi(
-      "Per-slot classes forwarded to both trigger and Radix portal (`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`).",
-      "트리거와 Radix 포털 모두에 전달되는 파트별 클래스(`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `footer`)."
+      "Per-slot classes forwarded to trigger and Radix portal (`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`).",
+      "트리거와 Radix 포털에 전달되는 세부 슬롯 클래스(`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."
     ),
     control: false as const,
     table: {

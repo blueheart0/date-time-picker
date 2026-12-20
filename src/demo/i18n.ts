@@ -136,7 +136,7 @@ const en: SiteStrings = {
   },
   themeSection: {
     title: "Theming & customizing",
-    lead: "Restyle every picker with 5 built-in OKLCH theme presets, compact density, public --dtp-* custom properties, slot classNames, or [data-slot] CSS selectors—all automatically forwarded into Radix portals.",
+    lead: "Restyle every picker with 10 built-in OKLCH theme presets, 5 appearance variants, layout axes, public --dtp-* custom properties, slot classNames, or [data-slot] CSS selectors—all automatically forwarded into Radix portals.",
     themingLink: "Variables & presets →",
     customizingLink: "Selectors & recipes →",
     storybookLink: "Try live Variable controls →"
@@ -201,7 +201,7 @@ const en: SiteStrings = {
     },
     desc: {
       api: "Props for DateTimePicker and panels, keyboard UX, and pure date helpers.",
-      theming: "All --dtp-* CSS variables, 5 built-in presets, density, and dark mode.",
+      theming: "All --dtp-* CSS variables, 10 built-in presets, 5 variants, and dark mode.",
       customizing: "classNames prop, public [data-slot] selectors, and DayButton recipes.",
       testing: "Gherkin BDD specs, StrykerJS mutation results, and release pipeline."
     }
@@ -263,7 +263,7 @@ const ko: SiteStrings = {
   },
   themeSection: {
     title: "테마와 커스터마이징",
-    lead: "5종 내장 OKLCH 테마 프리셋, 컴팩트 밀도, 공개 --dtp-* CSS 변수, 파트별 classNames, [data-slot] 선택자를 지원하며 모든 테마 속성이 Radix 포털까지 자동으로 전달됩니다.",
+    lead: "10종 내장 OKLCH 테마 프리셋, 5종 외형 variant, 레이아웃 축, 공개 --dtp-* CSS 변수, 세부 classNames, [data-slot] 선택자를 지원하며 모든 테마 속성이 Radix 포털까지 자동으로 전달됩니다.",
     themingLink: "변수·프리셋 가이드 →",
     customizingLink: "선택자·레시피 →",
     storybookLink: "실시간 Variable controls →"
@@ -328,7 +328,7 @@ const ko: SiteStrings = {
     },
     desc: {
       api: "DateTimePicker 및 패널 Props, 키보드 동작, 순수 도메인 함수 명세.",
-      theming: "전체 --dtp-* CSS 변수, 5종 내장 프리셋, 밀도, 다크 모드.",
+      theming: "전체 --dtp-* CSS 변수, 10종 내장 프리셋, 5종 variant, 다크 모드.",
       customizing: "classNames prop, 공개 [data-slot] 선택자, DayButton 레시피.",
       testing: "Gherkin BDD 명세, StrykerJS 뮤테이션 결과, 릴리스 파이프라인."
     }

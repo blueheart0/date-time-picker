@@ -24,16 +24,24 @@ All public `--dtp-*` variables read their fallback from standard `shadcn/ui` tok
 | `--dtp-hover-bg` | `var(--accent)` | Hover surface for days, trigger, and clear button |
 | `--dtp-hover-fg` | `var(--accent-foreground)` | Hover text color |
 | `--dtp-ring` | `var(--ring)` | Focus-visible ring color |
+| `--dtp-header-bg` / `--dtp-header-fg` | `var(--dtp-accent)` / `var(--dtp-accent-fg)` | Panel summary header background and text |
+| `--dtp-range-bg` / `--dtp-range-fg` | tinted accent / `var(--dtp-fg)` | Middle band fill and text for `DateTimeRangePicker` |
+| `--dtp-weekend-fg` | `inherit` | Weekend calendar cell text color (`[data-weekend="true"]`) |
+| `--dtp-invalid-border` / `--dtp-invalid-ring` | `var(--destructive)` | Border and ring colors when `aria-invalid="true"` |
 
 ## Size & shape tokens
 
 | Variable | Default | Role |
 | --- | --- | --- |
 | `--dtp-radius` | `var(--radius)` (`0.625rem`) | Corner radius shared across trigger, panel, and overlays |
+| `--dtp-trigger-radius` | `var(--dtp-radius)` | Corner radius specific to triggers and `DateTimeField` |
+| `--dtp-day-radius` | `var(--dtp-radius)` | Calendar day cell radius (`9999px` for `circle`, `0px` for `square`) |
 | `--dtp-trigger-width` | `280px` | Max width of the trigger wrapper |
+| `--dtp-range-trigger-width` | `420px` | Max width of the `DateTimeRangePicker` trigger |
 | `--dtp-trigger-height` | `2.25rem` | Height of the trigger button |
 | `--dtp-cell-size` | `2rem` | Width and height of each calendar day cell |
-| `--dtp-time-height` | `13.5rem` | Scrollable height of hour and minute columns |
+| `--dtp-time-height` | `13.5rem` | Scrollable height of hour, minute, and second columns |
+| `--dtp-font-size` | `inherit` | Font size scoped to picker slots |
 | `--dtp-shadow` | Elevation shadow | Shadow applied to Popover and Dialog overlays |
 | `--dtp-font-family` | `inherit` | Font family override scoped to picker slots |
 
@@ -59,16 +67,24 @@ All public `--dtp-*` variables read their fallback from standard `shadcn/ui` tok
 | `--dtp-hover-bg` | `var(--accent)` | 날짜 셀·트리거·초기화 버튼 호버 배경색 |
 | `--dtp-hover-fg` | `var(--accent-foreground)` | 호버 텍스트 색상 |
 | `--dtp-ring` | `var(--ring)` | 키보드 포커스 링 색상 |
+| `--dtp-header-bg` / `--dtp-header-fg` | `var(--dtp-accent)` / `var(--dtp-accent-fg)` | 상단 요약 헤더 배경·텍스트 색상 |
+| `--dtp-range-bg` / `--dtp-range-fg` | 강조색 틴트 / `var(--dtp-fg)` | `DateTimeRangePicker` 중간 구간 띠 배경·텍스트 색상 |
+| `--dtp-weekend-fg` | `inherit` | 주말 날짜 셀 텍스트 색상 (`[data-weekend="true"]`) |
+| `--dtp-invalid-border` / `--dtp-invalid-ring` | `var(--destructive)` | `aria-invalid="true"` 시 테두리·링 색상 |
 
 ## 크기 및 형태 토큰
 
 | 변수 | 기본값 | 역할 |
 | --- | --- | --- |
 | `--dtp-radius` | `var(--radius)` (`0.625rem`) | 트리거·패널·오버레이 공통 모서리 반경 |
+| `--dtp-trigger-radius` | `var(--dtp-radius)` | 트리거 및 `DateTimeField` 전용 모서리 반경 |
+| `--dtp-day-radius` | `var(--dtp-radius)` | 달력 날짜 셀 반경 (`circle`: `9999px`, `square`: `0px`) |
 | `--dtp-trigger-width` | `280px` | 트리거 래퍼 최대 너비 |
+| `--dtp-range-trigger-width` | `420px` | `DateTimeRangePicker` 트리거 최대 너비 |
 | `--dtp-trigger-height` | `2.25rem` | 트리거 버튼 높이 |
 | `--dtp-cell-size` | `2rem` | 달력 날짜 셀의 가로·세로 크기 |
-| `--dtp-time-height` | `13.5rem` | 시·분 스크롤 컬럼 높이 |
+| `--dtp-time-height` | `13.5rem` | 시·분·초 스크롤 컬럼 높이 |
+| `--dtp-font-size` | `inherit` | 피커 슬롯 전용 글꼴 크기 |
 | `--dtp-shadow` | 기본 그림자 | Popover·Dialog 오버레이 그림자 |
 | `--dtp-font-family` | `inherit` | 피커 슬롯 전용 글꼴 재정의 |
 

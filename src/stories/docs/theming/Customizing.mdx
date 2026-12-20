@@ -14,12 +14,18 @@ Use the `classNames` prop or stable `[data-slot="..."]` CSS selectors to target 
 
 | Prop | Scope | Forwarded to portal? |
 | --- | --- | --- |
-| `theme` | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose"` | Yes |
+| `theme` | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose" \| "violet" \| "teal" \| "slate" \| "sunset" \| "midnight"` | Yes |
+| `variant` | `"default" \| "minimal" \| "soft" \| "outline" \| "glass"` | Yes |
+| `headerVariant` | `"solid" \| "subtle" \| "none"` | Yes |
+| `dayShape` | `"rounded" \| "circle" \| "square"` | Yes |
+| `size` | `"sm" \| "md" \| "lg"` | Yes |
+| `radius` | `"none" \| "sm" \| "md" \| "lg" \| "xl"` | Yes |
+| `orientation` | `"horizontal" \| "vertical"` | Yes |
 | `density` | `"default" \| "compact"` | Yes |
 | `style` | Inline CSSProperties (e.g. `--dtp-radius`, `--dtp-accent`) | Yes |
 | `className` | Extra class on root wrapper (or panel root) | No (use `classNames.content` for overlay) |
-| `classNames` | `{ root, trigger, clearButton, content, panel, header, calendar, timePanel, footer }` | Yes |
-| `components` | `{ DayButton }` custom calendar day cell component | Yes |
+| `classNames` | `{ root, trigger, triggerIcon, clearButton, content, panel, header, headerLabel, headerValue, calendar, timePanel, timeInput, meridiemGroup, meridiemButton, timeOption, presets, presetButton, footer, nowButton, cancelButton, confirmButton }` | Yes |
+| `components` | `{ DayButton, Header, Footer, TriggerIcon, ClearIcon }` | Yes |
 
 ## Public `[data-slot]` selectors
 
@@ -50,12 +56,18 @@ Use the `classNames` prop or stable `[data-slot="..."]` CSS selectors to target 
 
 | Prop | 적용 범위 | 포털 전달 여부 |
 | --- | --- | --- |
-| `theme` | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose"` | 전달됨 |
+| `theme` | `"neutral" \| "ocean" \| "emerald" \| "amber" \| "rose" \| "violet" \| "teal" \| "slate" \| "sunset" \| "midnight"` | 전달됨 |
+| `variant` | `"default" \| "minimal" \| "soft" \| "outline" \| "glass"` | 전달됨 |
+| `headerVariant` | `"solid" \| "subtle" \| "none"` | 전달됨 |
+| `dayShape` | `"rounded" \| "circle" \| "square"` | 전달됨 |
+| `size` | `"sm" \| "md" \| "lg"` | 전달됨 |
+| `radius` | `"none" \| "sm" \| "md" \| "lg" \| "xl"` | 전달됨 |
+| `orientation` | `"horizontal" \| "vertical"` | 전달됨 |
 | `density` | `"default" \| "compact"` | 전달됨 |
 | `style` | 인라인 CSSProperties (예: `--dtp-radius`, `--dtp-accent`) | 전달됨 |
 | `className` | 루트 래퍼(또는 인라인 패널 루트)에 추가할 클래스 | 미전달 (`classNames.content` 사용) |
-| `classNames` | `{ root, trigger, clearButton, content, panel, header, calendar, timePanel, footer }` | 전달됨 |
-| `components` | `{ DayButton }` 커스텀 달력 날짜 셀 컴포넌트 | 전달됨 |
+| `classNames` | `{ root, trigger, triggerIcon, clearButton, content, panel, header, headerLabel, headerValue, calendar, timePanel, timeInput, meridiemGroup, meridiemButton, timeOption, presets, presetButton, footer, nowButton, cancelButton, confirmButton }` | 전달됨 |
+| `components` | `{ DayButton, Header, Footer, TriggerIcon, ClearIcon }` | 전달됨 |
 
 ## 공개 `[data-slot]` 선택자
 

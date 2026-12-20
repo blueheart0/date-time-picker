@@ -63,13 +63,15 @@ const enDocs: Record<DocSlug, DocContent> = {
               ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "Inclusive date/time bounds; also disables invalid time slots and clamps Now/day changes."],
               ["weekStartsOn / numberOfMonths", "0..6 / number", "locale / 1", "Passed through to `react-day-picker` v10."],
               ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "Custom predicates to disable calendar days or specific hours/minutes."],
-              ["components", "{ DayButton }", "-", "Custom slot component overriding calendar day cells."],
+              ["components", "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }", "-", "Custom slot components replacing day cells, header, footer, trigger icon, or clear icon."],
               ["labels", "DateTimePickerLabels", "auto by locale", "Override button, field, `am`/`pm`, `second`, clear, and accessible dialog labels."],
               ["nowProvider", "() => Date", "() => new Date()", "Injectable clock for deterministic Now behavior and tests."],
-              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose"', '"neutral"', "Built-in OKLCH preset forwarded to Radix portals."],
-              ["density", '"default" | "compact"', '"default"', "Compact sizing preset forwarded to Radix portals."],
+              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose" | "violet" | "teal" | "slate" | "sunset" | "midnight"', '"neutral"', "10 built-in OKLCH presets forwarded to Radix portals."],
+              ["variant", '"default" | "minimal" | "soft" | "outline" | "glass"', '"default"', "Appearance variant forwarded to Radix portals."],
+              ["headerVariant / dayShape / orientation", "design axes", "solid / rounded / horizontal", "Controls header style (`solid | subtle | none`), cell shape (`rounded | circle | square`), and layout direction."],
+              ["size / radius / density", "design axes", "md / md / default", "Sizing scale (`sm | md | lg`), radius preset (`none..xl`), and compact density."],
               ["style", "CSSProperties", "-", "Inline styles including `--dtp-*` variables, forwarded to portals."],
-              ["classNames", "DateTimePickerClassNames", "-", "Per-slot class overrides (`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `presets`, `footer`)."]
+              ["classNames", "DateTimePickerClassNames", "-", "Fine-grained slot class overrides (`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
             ]
           }
         ]
@@ -133,7 +135,7 @@ import { enUS } from "date-fns/locale";
   theming: {
     title: "Theming & dark mode",
     summary:
-      "Public --dtp-* CSS custom properties, 5 built-in OKLCH presets, compact density, and portal-safe dark mode.",
+      "Public --dtp-* CSS custom properties, 10 built-in OKLCH presets, 5 variants, layout axes, and portal-safe dark mode.",
     sections: [
       {
         id: "stylesheet",
@@ -411,13 +413,15 @@ const koDocs: Record<DocSlug, DocContent> = {
               ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "최소/최대 일시 제한(선택 불가 시간 버튼 비활성화 및 즉시 클램핑)."],
               ["weekStartsOn / numberOfMonths", "0..6 / number", "로케일 / 1", "`react-day-picker` v10으로 그대로 전달."],
               ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "특정 날짜 또는 시간대를 비활성화하는 커스텀 판별 함수."],
-              ["components", "{ DayButton }", "-", "달력 날짜 셀을 교체·래핑하는 커스텀 슬롯."],
+              ["components", "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }", "-", "달력 날짜 셀, 헤더, 푸터, 트리거 아이콘, 초기화 아이콘 교체용 커스텀 슬롯."],
               ["labels", "DateTimePickerLabels", "로케일 자동", "버튼, 입력 라벨, `am`/`pm`, `second`, 초기화 및 다이얼로그 접근성 문구 재정의."],
               ["nowProvider", "() => Date", "() => new Date()", "`현재` 버튼과 테스트 결정론적 실행을 위한 시계 주입 함수."],
-              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose"', '"neutral"', "Radix 포털까지 전달되는 내장 OKLCH 프리셋."],
-              ["density", '"default" | "compact"', '"default"', "Radix 포털까지 전달되는 컴팩트 크기 프리셋."],
+              ["theme", '"neutral" | "ocean" | "emerald" | "amber" | "rose" | "violet" | "teal" | "slate" | "sunset" | "midnight"', '"neutral"', "Radix 포털까지 전달되는 10종 내장 OKLCH 프리셋."],
+              ["variant", '"default" | "minimal" | "soft" | "outline" | "glass"', '"default"', "Radix 포털까지 전달되는 5종 외형 variant."],
+              ["headerVariant / dayShape / orientation", "design axes", "solid / rounded / horizontal", "헤더 스타일(`solid | subtle | none`), 날짜 셀 모양(`rounded | circle | square`), 배치 방향."],
+              ["size / radius / density", "design axes", "md / md / default", "크기(`sm | md | lg`), 모서리 반경(`none..xl`), 컴팩트 밀도."],
               ["style", "CSSProperties", "-", "`--dtp-*` 인라인 변수 포함(포털까지 자동 전달)."],
-              ["classNames", "DateTimePickerClassNames", "-", "파트별 클래스(`root`, `trigger`, `clearButton`, `content`, `panel`, `header`, `calendar`, `timePanel`, `presets`, `footer`)."]
+              ["classNames", "DateTimePickerClassNames", "-", "세부 슬롯 클래스(`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
             ]
           }
         ]
@@ -481,7 +485,7 @@ import { ko } from "date-fns/locale";
   theming: {
     title: "테마와 다크 모드",
     summary:
-      "공개 --dtp-* CSS 변수, 5종 내장 OKLCH 프리셋, 컴팩트 밀도, Radix 포털 다크 모드 적용 가이드입니다.",
+      "공개 --dtp-* CSS 변수, 10종 내장 OKLCH 프리셋, 5종 외형 variant, 레이아웃 축, Radix 포털 다크 모드 적용 가이드입니다.",
     sections: [
       {
         id: "stylesheet",
@@ -504,7 +508,7 @@ import { ko } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "라이트·다크 대비가 조정된 5종 OKLCH 프리셋이 `styles.css`에 기본 포함됩니다. `theme` / `density` prop으로 전달하면 Radix 포털까지 자동으로 적용됩니다."
+            text: "라이트·다크 대비가 조정된 10종 OKLCH 프리셋이 `styles.css`에 기본 포함됩니다. `theme` / `variant` / `density` prop으로 전달하면 Radix 포털까지 자동으로 적용됩니다."
           },
           {
             kind: "table",

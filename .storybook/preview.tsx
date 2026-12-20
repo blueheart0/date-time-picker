@@ -9,7 +9,12 @@ const THEME_CLASSES = [
   "dtp-theme-ocean",
   "dtp-theme-emerald",
   "dtp-theme-amber",
-  "dtp-theme-rose"
+  "dtp-theme-rose",
+  "dtp-theme-violet",
+  "dtp-theme-teal",
+  "dtp-theme-slate",
+  "dtp-theme-sunset",
+  "dtp-theme-midnight"
 ];
 
 function readInitialLocaleFromUrl(): "en" | "ko" {
@@ -129,7 +134,12 @@ const preview: Preview = {
           { value: "dtp-theme-ocean", title: "Ocean" },
           { value: "dtp-theme-emerald", title: "Emerald" },
           { value: "dtp-theme-amber", title: "Amber" },
-          { value: "dtp-theme-rose", title: "Rose" }
+          { value: "dtp-theme-rose", title: "Rose" },
+          { value: "dtp-theme-violet", title: "Violet" },
+          { value: "dtp-theme-teal", title: "Teal" },
+          { value: "dtp-theme-slate", title: "Slate" },
+          { value: "dtp-theme-sunset", title: "Sunset" },
+          { value: "dtp-theme-midnight", title: "Midnight" }
         ],
         dynamicTitle: true
       }
@@ -148,6 +158,8 @@ const preview: Preview = {
           "Introduction",
           "Getting started",
           "DateTimePicker",
+          "DateTimeRangePicker",
+          "DateTimeField",
           "DateTimePickerPanel",
           "TimePickerPanel",
           "Theming",
