@@ -1,0 +1,9 @@
+allowBuilds:
+  esbuild: true
+minimumReleaseAgeExclude:
+  - '@stryker-mutator/api@10.2.0'
+  - '@stryker-mutator/core@10.2.0'
+  - '@stryker-mutator/instrumenter@10.2.0'
+  - '@stryker-mutator/typescript-checker@10.2.0'
+  - '@stryker-mutator/util@10.2.0'
+  - '@stryker-mutator/vitest-runner@10.2.0'

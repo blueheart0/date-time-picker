@@ -1,68 +1,129 @@
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+# @blueheart0/date-time-picker
 
-## Available Scripts
+`shadcn/ui` (`new-york` 스타일) · React 19 · Tailwind CSS v4 · Radix UI · `react-day-picker` v10 · `date-fns` v4 기반으로 현대화한 날짜/시간 선택 컴포넌트 라이브러리입니다.
 
-In the project directory, you can run:
+## 주요 특징
 
-### `yarn start`
+- **B안 오버레이 지원**: 기본 `mode="popover"`와 모달 `mode="dialog"`(트리거 버튼 방식 및 `hideTrigger` + 외부 `open` 제어 방식) 지원
+- **단독 임베딩 패널**: `DateTimePickerPanel` 및 `TimePickerPanel`을 직접 조합하여 사용 가능
+- **직관적인 시간 입력 UX**: `ScrollArea` 스크롤 컬럼 선택 + 키보드 숫자 직접 입력(`HH` / `mm`) + `ArrowUp` / `ArrowDown` 증감 래핑
+- **12시간제 / 24시간제 & 분 간격**: `hourCycle={12 | 24}`, `minuteStep` 지원
+- **확장성 & 접근성**: `components={{ DayButton }}` 커스텀 날짜 셀 슬롯, `minDate` / `maxDate` / `disabledDate`, 키보드 포커스 및 `aria-*` 속성 기본 지원
+- **기존 버그 수정**: 취소 버튼 텍스트 투명 오류, 정오(12:00 PM)/자정(12:00 AM) 매핑 및 AM/PM 초기 반전 오류, 윤년 날짜 계산 오차 해결
 
-Runs the app in the development mode.<br />
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## 설치
 
-The page will reload if you make edits.<br />
-You will also see any lint errors in the console.
+```bash
+pnpm add @blueheart0/date-time-picker
+```
 
-### `yarn test`
+`react` 및 `react-dom` (`^18.0.0 || ^19.0.0`)이 `peerDependencies`로 필요합니다.
 
-Launches the test runner in the interactive watch mode.<br />
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+## 기본 사용법
 
-### `yarn build`
+```tsx
+import { useState } from "react";
+import { DateTimePicker } from "@blueheart0/date-time-picker";
+import "@blueheart0/date-time-picker/styles.css";
 
-Builds the app for production to the `build` folder.<br />
-It correctly bundles React in production mode and optimizes the build for the best performance.
+export function Example() {
+  const [value, setValue] = useState<Date | null>(new Date());
 
-The build is minified and the filenames include the hashes.<br />
-Your app is ready to be deployed!
+  return (
+    <DateTimePicker
+      value={value}
+      onChange={setValue}
+      mode="popover" // 또는 "dialog"
+      hourCycle={12} // 또는 24
+      minuteStep={5}
+      clearable
+    />
+  );
+}
+```
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 외부 상태 제어 모달 (`hideTrigger`)
 
-### `yarn eject`
+```tsx
+<DateTimePicker
+  mode="dialog"
+  hideTrigger
+  open={open}
+  onOpenChange={setOpen}
+  value={value}
+  onChange={setValue}
+/>
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+## 주요 Props (`DateTimePicker`)
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+| Prop | 타입 | 기본값 | 설명 |
+| :--- | :--- | :--- | :--- |
+| `value` / `defaultValue` | `Date \| null` | `null` | 제어 / 비제어 선택 값 |
+| `onChange` | `(date: Date \| null) => void` | - | `확인` 또는 초기화 시 호출 |
+| `mode` | `"popover" \| "dialog"` | `"popover"` | 오버레이 노출 방식 |
+| `open` / `defaultOpen` | `boolean` | `false` | 제어 / 비제어 열림 상태 |
+| `onOpenChange` / `onClose` | 콜백 | - | 열림 상태 변경 및 닫힘 이벤트 |
+| `hourCycle` | `12 \| 24` | `12` | 12시간제(AM/PM 토글) 또는 24시간제 |
+| `minuteStep` | `number` | `1` | 분 선택 간격 (1~30 정수) |
+| `locale` | `Locale` | `ko` | `date-fns` 로케일 |
+| `displayFormat` | `string` | 자동 | 커스텀 표시 포맷 |
+| `placeholder` | `string` | `"날짜와 시간을 선택하세요"` | 미선택 안내 텍스트 |
+| `clearable` | `boolean` | `false` | 선택 값 초기화 버튼 표시 |
+| `disabled` | `boolean` | `false` | 비활성화 여부 |
+| `hideTrigger` | `boolean` | `false` | 외부 제어 모달용 트리거 숨김 |
+| `minDate` / `maxDate` | `Date` | - | 선택 가능 최소/최대 일시 |
+| `disabledDate` | `(date: Date) => boolean` | - | 커스텀 비활성화 날짜 판별 |
+| `components` | `{ DayButton }` | - | 커스텀 날짜 셀 슬롯 |
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+## 라이브 데모 및 Storybook (GitHub Pages)
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+- **데모 앱**: <https://blueheart0.github.io/date-time-picker/>
+- **Storybook 문서**: <https://blueheart0.github.io/date-time-picker/storybook/>
 
-## Learn More
+GitHub Actions 워크플로우([`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml))는 `master` / `main` 브랜치 푸시 시 Vite 데모 앱(`/`)과 Storybook(`/storybook/`)을 함께 빌드하여 `build-pages/`로 조립한 뒤 배포합니다. 최초 배포 전 저장소의 **Settings → Pages → Build and deployment → Source**를 **GitHub Actions**로 설정해야 합니다.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+## 개발 및 검증 스크립트
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+```bash
+# 데모 개발 서버 실행
+pnpm run dev
 
-### Code Splitting
+# Storybook 개발 서버 실행 (http://localhost:6006)
+pnpm run storybook
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/code-splitting
+# 타입 체크
+pnpm run typecheck
 
-### Analyzing the Bundle Size
+# 라이브러리 + 데모 프로덕션 빌드
+pnpm run build
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size
+# Storybook 정적 빌드 (storybook-static/)
+pnpm run build:storybook
 
-### Making a Progressive Web App
+# 데모(/) + Storybook(/storybook/) 통합 GitHub Pages 빌드 (build-pages/)
+pnpm run build:pages
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app
+# 통합 Pages 빌드 로컬 미리보기
+pnpm run preview:pages
 
-### Advanced Configuration
+# BDD 테스트 실행 (vitest-cucumber)
+pnpm run test:run
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/advanced-configuration
+# 뮤테이션 테스트 전체 실행 (StrykerJS: 도메인 + UI 3개 파일 순차)
+pnpm run test:mutation
 
-### Deployment
+# 개별 뮤테이션 테스트 실행
+pnpm run test:mutation:domain
+pnpm run test:mutation:ui:time
+pnpm run test:mutation:ui:panel
+pnpm run test:mutation:ui:picker
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/deployment
+# 배포 패키지 파일 목록 확인
+pnpm run pack:check
+```
 
-### `yarn build` fails to minify
+## 테스트 구조
 
-This section has moved here: https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify
+- **BDD 시나리오 테스트**: `@amiceli/vitest-cucumber`로 `tests/features/*.feature` Gherkin 명세와 `tests/specs/*.spec.{ts,tsx}` 스텝 정의를 관리합니다. 각 시나리오의 `Then` 스텝을 자기완결형으로 작성하여 `vitest-runner`의 `perTest` 커버리지 분석과 호환되도록 구성했습니다.
+- **뮤테이션 테스트**: `StrykerJS` (`@stryker-mutator/vitest-runner`, `@stryker-mutator/typescript-checker`)를 사용해 도메인(Node 환경)과 UI 컴포넌트 3개 파일(jsdom 환경)을 분할 검증합니다 (`concurrency: 4`, `timeoutMS: 15000`, `break: 80`).

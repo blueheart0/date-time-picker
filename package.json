@@ -1,39 +1,101 @@
 {
-  "name": "date-time-picker-second",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@blueheart0/date-time-picker",
+  "version": "1.0.0",
+  "private": false,
+  "publishConfig": {
+    "access": "public"
+  },
+  "homepage": "https://blueheart0.github.io/date-time-picker/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/blueheart0/date-time-picker.git"
+  },
+  "bugs": {
+    "url": "https://github.com/blueheart0/date-time-picker/issues"
+  },
+  "description": "Modern shadcn/ui-based DateTimePicker component library built with React 19, Tailwind CSS v4, Radix UI, react-day-picker v10, and date-fns v4.",
+  "type": "module",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": [
+    "**/*.css"
+  ],
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs"
+    },
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "react-dom": "^18.0.0 || ^19.0.0"
+  },
   "dependencies": {
-    "@material-ui/core": "^4.9.5",
-    "@material-ui/styles": "^4.9.0",
-    "@testing-library/jest-dom": "^4.2.4",
-    "@testing-library/react": "^9.3.2",
-    "@testing-library/user-event": "^7.1.2",
-    "clsx": "^1.1.0",
-    "moment": "^2.24.0",
-    "moment-timezone": "^0.5.28",
-    "react": "^16.13.0",
-    "react-dom": "^16.13.0",
-    "react-scripts": "3.4.0"
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.94.0",
+    "radix-ui": "^1.9.1",
+    "react-day-picker": "^10.0.3",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@amiceli/vitest-cucumber": "^8.0.1",
+    "@microsoft/api-extractor": "^7.61.1",
+    "@storybook/addon-a11y": "^11.0.7",
+    "@storybook/addon-docs": "^11.0.7",
+    "@storybook/addon-themes": "^11.0.7",
+    "@storybook/react-vite": "^11.0.7",
+    "@stryker-mutator/core": "^10.2.0",
+    "@stryker-mutator/typescript-checker": "^10.2.0",
+    "@stryker-mutator/vitest-runner": "10.2.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@testing-library/dom": "^10.4.0",
+    "@testing-library/jest-dom": "^6.6.3",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^26.0.0",
+    "react": "^19.3.1",
+    "react-docgen": "^8.0.5",
+    "react-dom": "^19.3.1",
+    "storybook": "^11.0.7",
+    "tailwindcss": "^4.3.5",
+    "tw-animate-css": "^1.5.0",
+    "typescript": "~5.9.3",
+    "vite": "^8.4.4",
+    "vite-plugin-dts": "^5.1.2",
+    "vitest": "^5.1.2"
   },
   "scripts": {
-    "start": "react-scripts start",
-    "build": "react-scripts build",
-    "test": "react-scripts test",
-    "eject": "react-scripts eject"
-  },
-  "eslintConfig": {
-    "extends": "react-app"
-  },
-  "browserslist": {
-    "production": [
-      ">0.2%",
-      "not dead",
-      "not op_mini all"
-    ],
-    "development": [
-      "last 1 chrome version",
-      "last 1 firefox version",
-      "last 1 safari version"
-    ]
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build:lib": "vite build --config vite.lib.config.ts",
+    "build:demo": "vite build --outDir build-demo",
+    "build": "pnpm run build:lib && pnpm run build:demo",
+    "storybook": "storybook dev -p 6006 --no-open",
+    "build:storybook": "storybook build -o storybook-static",
+    "build:pages": "pnpm run build:demo && pnpm run build:storybook && node scripts/assemble-pages.mjs",
+    "preview:pages": "vite preview --outDir build-pages",
+    "test": "vitest",
+    "test:run": "vitest run",
+    "test:mutation:domain": "stryker run stryker.domain.config.json",
+    "test:mutation:ui:time": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/time-picker-panel.tsx",
+    "test:mutation:ui:panel": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-picker-panel.tsx",
+    "test:mutation:ui:picker": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-picker.tsx",
+    "test:mutation:ui": "pnpm run test:mutation:ui:time && pnpm run test:mutation:ui:panel && pnpm run test:mutation:ui:picker",
+    "test:mutation": "pnpm run test:mutation:domain && pnpm run test:mutation:ui",
+    "pack:check": "npm pack --dry-run"
   }
 }

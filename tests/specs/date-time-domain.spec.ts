@@ -1,0 +1,329 @@
+import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
+import { enUS } from "date-fns/locale";
+import { expect } from "vitest";
+import {
+  clampDateTime,
+  formatDateTimeDisplay,
+  generateHourOptions,
+  generateMinuteOptions,
+  getDisplayHour,
+  getMeridiem,
+  isDateDisabled,
+  mergeDatePreserveTime,
+  normalizeMinuteStep,
+  normalizeToMinute,
+  padTwoDigits,
+  parseTimeSegmentInput,
+  setHourInCycle,
+  setMinutesValue,
+  stepTimeSegment,
+  toggleMeridiem
+} from "@/lib/date-time";
+
+const feature = await loadFeature("tests/features/date-time-domain.feature");
+
+describeFeature(feature, ({ Scenario }) => {
+  Scenario("Meridiem and display hour boundary mapping", ({ Given, Then }) => {
+    const cases = [
+      { date: new Date(2026, 4, 15, 0, 0), meridiem: "AM" as const, hour12: 12, hour24: 0 },
+      { date: new Date(2026, 4, 15, 1, 10), meridiem: "AM" as const, hour12: 1, hour24: 1 },
+      { date: new Date(2026, 4, 15, 11, 59), meridiem: "AM" as const, hour12: 11, hour24: 11 },
+      { date: new Date(2026, 4, 15, 12, 0), meridiem: "PM" as const, hour12: 12, hour24: 12 },
+      { date: new Date(2026, 4, 15, 12, 1), meridiem: "PM" as const, hour12: 12, hour24: 12 },
+      { date: new Date(2026, 4, 15, 13, 30), meridiem: "PM" as const, hour12: 1, hour24: 13 },
+      { date: new Date(2026, 4, 15, 23, 59), meridiem: "PM" as const, hour12: 11, hour24: 23 }
+    ];
+
+    Given("boundary timestamps from midnight to late night", () => {
+      expect(cases.length).toBe(7);
+    });
+
+    Then("each timestamp reports the expected meridiem and 12h/24h display hour", () => {
+      for (const item of cases) {
+        expect(getMeridiem(item.date)).toBe(item.meridiem);
+        expect(getDisplayHour(item.date, 12)).toBe(item.hour12);
+        expect(getDisplayHour(item.date, 24)).toBe(item.hour24);
+      }
+      expect(padTwoDigits(0)).toBe("00");
+      expect(padTwoDigits(7)).toBe("07");
+      expect(padTwoDigits(12)).toBe("12");
+    });
+  });
+
+  Scenario("Setting hours in 12-hour and 24-hour cycles with clamping", ({ Given, When, Then }) => {
+    const base = new Date(2026, 4, 15, 10, 25, 47, 500);
+
+    Given("a base timestamp of 2026-05-15 10:25:47", () => {
+      expect(base.getHours()).toBe(10);
+    });
+
+    When("I set hour values across 12-hour and 24-hour cycles including out-of-range inputs", () => {
+      expect(base.getMinutes()).toBe(25);
+    });
+
+    Then("the resulting hours and normalized seconds match expectations", () => {
+      const results = {
+        am12: setHourInCycle(base, 12, 12, "AM"),
+        am5: setHourInCycle(base, 5, 12, "AM"),
+        pm12: setHourInCycle(base, 12, 12, "PM"),
+        pm3: setHourInCycle(base, 3, 12, "PM"),
+        defaultMeridiem: setHourInCycle(new Date(2026, 4, 15, 15, 25), 4, 12),
+        clampLow12: setHourInCycle(base, 0, 12, "AM"),
+        clampHigh12: setHourInCycle(base, 15, 12, "PM"),
+        h24Zero: setHourInCycle(base, 0, 24),
+        h24Max: setHourInCycle(base, 23, 24),
+        clampLow24: setHourInCycle(base, -5, 24),
+        clampHigh24: setHourInCycle(base, 30, 24),
+        minLow: setMinutesValue(base, -10),
+        minHigh: setMinutesValue(base, 75),
+        minTrunc: setMinutesValue(base, 42.9)
+      };
+
+      expect(results.am12.getHours()).toBe(0);
+      expect(results.am5.getHours()).toBe(5);
+      expect(results.pm12.getHours()).toBe(12);
+      expect(results.pm3.getHours()).toBe(15);
+      expect(results.pm3.getDate()).toBe(15);
+      expect(results.defaultMeridiem.getHours()).toBe(16);
+      expect(results.clampLow12.getHours()).toBe(1);
+      expect(results.clampHigh12.getHours()).toBe(12);
+      expect(results.h24Zero.getHours()).toBe(0);
+      expect(results.h24Max.getHours()).toBe(23);
+      expect(results.clampLow24.getHours()).toBe(0);
+      expect(results.clampHigh24.getHours()).toBe(23);
+      expect(results.minLow.getMinutes()).toBe(0);
+      expect(results.minHigh.getMinutes()).toBe(59);
+      expect(results.minTrunc.getMinutes()).toBe(42);
+      for (const value of Object.values(results)) {
+        expect(value.getSeconds()).toBe(0);
+        expect(value.getMilliseconds()).toBe(0);
+      }
+      const normalized = normalizeToMinute(base);
+      expect(normalized.getSeconds()).toBe(0);
+      expect(normalized.getMilliseconds()).toBe(0);
+    });
+  });
+
+  Scenario("Toggling meridiem preserves the date and flips 12-hour blocks", ({ Given, When, Then }) => {
+    const amDate = new Date(2026, 4, 15, 0, 15, 30);
+    const pmDate = new Date(2026, 4, 15, 12, 45, 20);
+
+    Given("AM and PM timestamps on 2026-05-15", () => {
+      expect(amDate.getDate()).toBe(15);
+    });
+
+    When("I toggle between AM and PM including idempotent toggles", () => {
+      expect(pmDate.getDate()).toBe(15);
+    });
+
+    Then("the hour shifts by 12 only when switching meridiem", () => {
+      const switchedToPm = toggleMeridiem(amDate, "PM");
+      const switchedToAm = toggleMeridiem(pmDate, "AM");
+      const keptAm = toggleMeridiem(amDate, "AM");
+      const keptPm = toggleMeridiem(pmDate, "PM");
+
+      expect(switchedToPm.getHours()).toBe(12);
+      expect(switchedToPm.getDate()).toBe(15);
+      expect(switchedToPm.getSeconds()).toBe(0);
+      expect(switchedToAm.getHours()).toBe(0);
+      expect(switchedToAm.getDate()).toBe(15);
+      expect(keptAm.getHours()).toBe(0);
+      expect(keptPm.getHours()).toBe(12);
+    });
+  });
+
+  Scenario("Merging selected calendar date preserves time across leap years", ({ Given, When, Then }) => {
+    const source = new Date(2024, 1, 29, 14, 35, 59, 999);
+    const targetDay = new Date(2025, 2, 15, 0, 0);
+
+    Given("a leap day time source 2024-02-29 14:35:59", () => {
+      expect(source.getDate()).toBe(29);
+    });
+
+    When("I merge it with target day 2025-03-15", () => {
+      expect(targetDay.getDate()).toBe(15);
+    });
+
+    Then("the result is 2025-03-15 14:35:00", () => {
+      const merged = mergeDatePreserveTime(targetDay, source);
+      expect(merged.getFullYear()).toBe(2025);
+      expect(merged.getMonth()).toBe(2);
+      expect(merged.getDate()).toBe(15);
+      expect(merged.getHours()).toBe(14);
+      expect(merged.getMinutes()).toBe(35);
+      expect(merged.getSeconds()).toBe(0);
+      expect(merged.getMilliseconds()).toBe(0);
+    });
+  });
+
+  Scenario("Parsing numeric keyboard input validates cycle ranges", ({ Given, When, Then }) => {
+    const inputs: Array<{
+      raw: string;
+      segment: "hour" | "minute";
+      cycle: 12 | 24;
+      expected: number | null;
+    }> = [
+      { raw: " 1 ", segment: "hour", cycle: 12, expected: 1 },
+      { raw: "12", segment: "hour", cycle: 12, expected: 12 },
+      { raw: "0", segment: "hour", cycle: 12, expected: null },
+      { raw: "13", segment: "hour", cycle: 12, expected: null },
+      { raw: "0", segment: "hour", cycle: 24, expected: 0 },
+      { raw: "23", segment: "hour", cycle: 24, expected: 23 },
+      { raw: "-1", segment: "hour", cycle: 24, expected: null },
+      { raw: "24", segment: "hour", cycle: 24, expected: null },
+      { raw: "0", segment: "minute", cycle: 12, expected: 0 },
+      { raw: "59", segment: "minute", cycle: 12, expected: 59 },
+      { raw: "60", segment: "minute", cycle: 12, expected: null },
+      { raw: "", segment: "minute", cycle: 12, expected: null },
+      { raw: "1a", segment: "hour", cycle: 24, expected: null },
+      { raw: "a1", segment: "hour", cycle: 24, expected: null },
+      { raw: "1a2", segment: "hour", cycle: 24, expected: null }
+    ];
+
+    Given("raw text inputs for hour and minute segments", () => {
+      expect(inputs.length).toBe(15);
+    });
+
+    When("I parse them with 12-hour and 24-hour rules", () => {
+      expect(inputs[0]?.raw.trim()).toBe("1");
+    });
+
+    Then("valid boundaries return numbers and invalid inputs return null", () => {
+      for (const item of inputs) {
+        expect(parseTimeSegmentInput(item.raw, item.segment, item.cycle)).toBe(
+          item.expected
+        );
+      }
+    });
+  });
+
+  Scenario("Stepping hour and minute segments wraps within valid bounds", ({ Given, When, Then }) => {
+    const lateHour = new Date(2026, 4, 15, 23, 10, 40);
+    const zeroHour = new Date(2026, 4, 15, 0, 10, 40);
+    const highMinute = new Date(2026, 4, 15, 10, 55, 40);
+    const zeroMinute = new Date(2026, 4, 15, 10, 0, 40);
+
+    Given("edge timestamps for hours and minutes", () => {
+      expect(lateHour.getHours()).toBe(23);
+    });
+
+    When("I step them up and down with a minute step of 5", () => {
+      expect(zeroHour.getHours()).toBe(0);
+    });
+
+    Then("hours wrap around 24 and minutes wrap around 60", () => {
+      const hourUpWrap = stepTimeSegment(lateHour, "hour", 1);
+      const hourDownWrap = stepTimeSegment(zeroHour, "hour", -1);
+      const minUpWrap = stepTimeSegment(highMinute, "minute", 1, 5);
+      const minDownWrap = stepTimeSegment(zeroMinute, "minute", -1, 5);
+      const minDefaultStep = stepTimeSegment(zeroMinute, "minute", 1);
+
+      expect(hourUpWrap.getHours()).toBe(0);
+      expect(hourUpWrap.getDate()).toBe(15);
+      expect(hourDownWrap.getHours()).toBe(23);
+      expect(hourDownWrap.getDate()).toBe(15);
+      expect(minUpWrap.getMinutes()).toBe(0);
+      expect(minUpWrap.getHours()).toBe(10);
+      expect(minDownWrap.getMinutes()).toBe(55);
+      expect(minDownWrap.getHours()).toBe(10);
+      expect(minDefaultStep.getMinutes()).toBe(1);
+    });
+  });
+
+  Scenario("Generating hour and minute options normalizes invalid steps", ({ When, Then }) => {
+    When("I generate hour options and minute options with various steps", () => {
+      expect(true).toBe(true);
+    });
+
+    Then("the option lists match expected ranges and step fallbacks", () => {
+      const hours12 = generateHourOptions(12);
+      const hours24 = generateHourOptions(24);
+      const minsDefault = generateMinuteOptions();
+      const mins5 = generateMinuteOptions(5);
+      const mins30 = generateMinuteOptions(30);
+      const minsInvalidZero = generateMinuteOptions(0);
+      const minsInvalidHigh = generateMinuteOptions(31);
+      const minsInvalidFloat = generateMinuteOptions(1.5);
+
+      expect(hours12).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+      expect(hours24).toHaveLength(24);
+      expect(hours24[0]).toBe(0);
+      expect(hours24[23]).toBe(23);
+      expect(minsDefault).toHaveLength(60);
+      expect(mins5).toEqual([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+      expect(mins30).toEqual([0, 30]);
+      expect(minsInvalidZero).toHaveLength(60);
+      expect(minsInvalidHigh).toHaveLength(60);
+      expect(minsInvalidFloat).toHaveLength(60);
+      expect(normalizeMinuteStep(1)).toBe(1);
+      expect(normalizeMinuteStep(30)).toBe(30);
+      expect(normalizeMinuteStep(0)).toBe(1);
+      expect(normalizeMinuteStep(31)).toBe(1);
+    });
+  });
+
+  Scenario("Clamping date-times and checking disabled dates respect boundaries", ({ Given, When, Then }) => {
+    const minDate = new Date(2026, 4, 10, 9, 0, 45);
+    const maxDate = new Date(2026, 4, 20, 18, 0, 30);
+    const disabledFn = (d: Date) => d.getDate() === 15;
+
+    Given("min and max boundaries and a custom disabledDate callback", () => {
+      expect(minDate.getDate()).toBe(10);
+    });
+
+    When("I clamp timestamps and evaluate disabled days", () => {
+      expect(maxDate.getDate()).toBe(20);
+    });
+
+    Then("dates outside the range are clamped or disabled accurately", () => {
+      const below = clampDateTime(new Date(2026, 4, 10, 8, 59), minDate, maxDate);
+      const exactMin = clampDateTime(new Date(2026, 4, 10, 9, 0, 50), minDate, maxDate);
+      const middle = clampDateTime(new Date(2026, 4, 15, 12, 30, 20), minDate, maxDate);
+      const exactMax = clampDateTime(new Date(2026, 4, 20, 18, 0, 10), minDate, maxDate);
+      const above = clampDateTime(new Date(2026, 4, 20, 18, 1), minDate, maxDate);
+      const unbounded = clampDateTime(new Date(2026, 0, 1, 0, 0, 15));
+
+      expect(below.getTime()).toBe(new Date(2026, 4, 10, 9, 0, 0, 0).getTime());
+      expect(exactMin.getTime()).toBe(new Date(2026, 4, 10, 9, 0, 0, 0).getTime());
+      expect(middle.getTime()).toBe(new Date(2026, 4, 15, 12, 30, 0, 0).getTime());
+      expect(exactMax.getTime()).toBe(new Date(2026, 4, 20, 18, 0, 0, 0).getTime());
+      expect(above.getTime()).toBe(new Date(2026, 4, 20, 18, 0, 0, 0).getTime());
+      expect(unbounded.getSeconds()).toBe(0);
+
+      expect(isDateDisabled(new Date(2026, 4, 9, 23, 59), minDate, maxDate, disabledFn)).toBe(true);
+      expect(isDateDisabled(new Date(2026, 4, 10, 0, 0), minDate, maxDate, disabledFn)).toBe(false);
+      expect(isDateDisabled(new Date(2026, 4, 15, 10, 0), minDate, maxDate, disabledFn)).toBe(true);
+      expect(isDateDisabled(new Date(2026, 4, 16, 10, 0), minDate, maxDate, disabledFn)).toBe(false);
+      expect(isDateDisabled(new Date(2026, 4, 20, 23, 59), minDate, maxDate, disabledFn)).toBe(false);
+      expect(isDateDisabled(new Date(2026, 4, 21, 0, 0), minDate, maxDate, disabledFn)).toBe(true);
+      expect(isDateDisabled(new Date(2026, 4, 15, 10, 0), minDate, maxDate)).toBe(false);
+    });
+  });
+
+  Scenario("Formatting display text supports 12h, 24h, and custom formats", ({ Given, When, Then }) => {
+    const target = new Date(2026, 4, 15, 14, 5, 30);
+
+    Given("a timestamp 2026-05-15 14:05:30", () => {
+      expect(target.getHours()).toBe(14);
+    });
+
+    When("I format it with default 12h, 24h, and custom format strings", () => {
+      expect(target.getMinutes()).toBe(5);
+    });
+
+    Then("the formatted outputs match the expected locale strings", () => {
+      const formatted12 = formatDateTimeDisplay(target);
+      const formatted24 = formatDateTimeDisplay(target, { hourCycle: 24 });
+      const formattedCustom = formatDateTimeDisplay(target, {
+        locale: enUS,
+        formatStr: "yyyy-MM-dd HH:mm"
+      });
+
+      expect(formatted12).toContain("2026년 5월 15일");
+      expect(formatted12).toContain("오후 02:05");
+      expect(formatted24).toContain("2026년 5월 15일");
+      expect(formatted24).toContain("14:05");
+      expect(formattedCustom).toBe("2026-05-15 14:05");
+    });
+  });
+});
