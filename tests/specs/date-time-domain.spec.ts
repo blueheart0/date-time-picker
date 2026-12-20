@@ -9,6 +9,10 @@ import {
   getDisplayHour,
   getMeridiem,
   isDateDisabled,
+  isHourDisabled,
+  isMeridiemDisabled,
+  isMinuteDisabled,
+  isTimeDisabled,
   mergeDatePreserveTime,
   normalizeMinuteStep,
   normalizeToMinute,
@@ -331,6 +335,59 @@ describeFeature(feature, ({ Scenario }) => {
       expect(formattedEn12).toBe("May 15, 2026 (Fri) 02:05 PM");
       expect(formattedEn24).toBe("May 15, 2026 (Fri) 14:05");
       expect(formattedCustom).toBe("2026-05-15 14:05");
+    });
+  });
+
+  Scenario("Time constraint helpers disable invalid minutes, hours, and meridiem", ({ Given, When, Then }) => {
+    const baseDate = new Date(2026, 4, 15, 14, 0, 0, 0);
+    const minDate = new Date(2026, 4, 15, 12, 30, 45);
+    const maxDate = new Date(2026, 4, 15, 14, 45, 20);
+    const disabledLunch = (d: Date) => d.getHours() === 13;
+
+    Given("boundary times and a custom disabledTime callback on 2026-05-15", () => {
+      expect(baseDate.getHours()).toBe(14);
+    });
+
+    When("I evaluate minute, hour, and meridiem availability with a 15-minute step", () => {
+      expect(minDate.getMinutes()).toBe(30);
+    });
+
+    Then("times outside bounds or blocked by disabledTime are reported as disabled", () => {
+      const opts = { minDate, maxDate, disabledTime: disabledLunch };
+
+      expect(isTimeDisabled(new Date(2026, 4, 15, 12, 29, 59), opts)).toBe(true);
+      expect(isTimeDisabled(new Date(2026, 4, 15, 12, 30, 0), opts)).toBe(false);
+      expect(isTimeDisabled(new Date(2026, 4, 15, 13, 0, 0), opts)).toBe(true);
+      expect(isTimeDisabled(new Date(2026, 4, 15, 14, 45, 59), opts)).toBe(false);
+      expect(isTimeDisabled(new Date(2026, 4, 15, 14, 46, 0), opts)).toBe(true);
+      expect(isTimeDisabled(new Date(2026, 4, 15, 9, 0, 0))).toBe(false);
+
+      expect(isMinuteDisabled(new Date(2026, 4, 15, 12, 0), 29, opts)).toBe(true);
+      expect(isMinuteDisabled(new Date(2026, 4, 15, 12, 0), 30, opts)).toBe(false);
+      expect(isMinuteDisabled(new Date(2026, 4, 15, 14, 0), 45, opts)).toBe(false);
+      expect(isMinuteDisabled(new Date(2026, 4, 15, 14, 0), 46, opts)).toBe(true);
+
+      const stepOpts = { ...opts, minuteStep: 15 };
+      expect(isHourDisabled(baseDate, 11, 12, "AM", stepOpts)).toBe(true);
+      expect(isHourDisabled(baseDate, 12, 12, "PM", stepOpts)).toBe(false);
+      expect(isHourDisabled(baseDate, 1, 12, "PM", stepOpts)).toBe(true);
+      expect(isHourDisabled(baseDate, 2, 12, "PM", stepOpts)).toBe(false);
+      expect(isHourDisabled(baseDate, 3, 12, "PM", stepOpts)).toBe(true);
+      expect(isHourDisabled(baseDate, 14, 24, "PM", stepOpts)).toBe(false);
+      expect(isHourDisabled(baseDate, 15, 24, "PM", stepOpts)).toBe(true);
+
+      expect(isMeridiemDisabled(baseDate, "AM", stepOpts)).toBe(true);
+      expect(isMeridiemDisabled(baseDate, "PM", stepOpts)).toBe(false);
+      expect(
+        isMeridiemDisabled(baseDate, "PM", {
+          maxDate: new Date(2026, 4, 15, 11, 59)
+        })
+      ).toBe(true);
+      expect(
+        isMeridiemDisabled(baseDate, "AM", {
+          maxDate: new Date(2026, 4, 15, 11, 59)
+        })
+      ).toBe(false);
     });
   });
 });

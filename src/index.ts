@@ -12,6 +12,7 @@ export {
   type DateTimePickerLabels,
   type DateTimePickerPanelLabels,
   type DateTimePickerPanelProps,
+  type DateTimePickerPreset,
   type DateTimePickerProps,
   type DateTimePickerTheme,
   type TimePickerPanelLabels,
@@ -28,7 +29,11 @@ export {
   getDisplayHour,
   getMeridiem,
   isDateDisabled,
+  isHourDisabled,
   isKoreanLocale,
+  isMeridiemDisabled,
+  isMinuteDisabled,
+  isTimeDisabled,
   mergeDatePreserveTime,
   normalizeMinuteStep,
   normalizeToMinute,
@@ -39,5 +44,6 @@ export {
   stepTimeSegment,
   toggleMeridiem,
   type HourCycle,
-  type Meridiem
+  type Meridiem,
+  type TimeConstraintOptions
 } from "./lib/date-time";

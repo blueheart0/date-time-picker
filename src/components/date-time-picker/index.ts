@@ -7,7 +7,8 @@ export {
   DateTimePickerPanel,
   type DateTimePickerComponents,
   type DateTimePickerPanelLabels,
-  type DateTimePickerPanelProps
+  type DateTimePickerPanelProps,
+  type DateTimePickerPreset
 } from "./date-time-picker-panel";
 export {
   TimePickerPanel,

@@ -7,6 +7,7 @@ import {
   clampDateTime,
   formatDateTimeDisplay,
   isDateDisabled,
+  isTimeDisabled,
   mergeDatePreserveTime,
   normalizeToMinute,
   type HourCycle
@@ -37,6 +38,11 @@ export interface DateTimePickerComponents {
   DayButton?: typeof CalendarDayButton;
 }
 
+export interface DateTimePickerPreset {
+  label: string;
+  value: Date | ((now: Date) => Date);
+}
+
 export interface DateTimePickerPanelProps {
   value: Date;
   onChange?: (next: Date) => void;
@@ -49,9 +55,12 @@ export interface DateTimePickerPanelProps {
   minDate?: Date;
   maxDate?: Date;
   disabledDate?: (date: Date) => boolean;
+  disabledTime?: (date: Date) => boolean;
+  presets?: DateTimePickerPreset[];
   components?: DateTimePickerComponents;
   labels?: DateTimePickerPanelLabels;
   showFooter?: boolean;
+  showActions?: boolean;
   nowProvider?: () => Date;
   theme?: DateTimePickerTheme;
   density?: DateTimePickerDensity;
@@ -59,7 +68,7 @@ export interface DateTimePickerPanelProps {
   className?: string;
   classNames?: Pick<
     DateTimePickerClassNames,
-    "panel" | "header" | "calendar" | "timePanel" | "footer"
+    "panel" | "header" | "calendar" | "timePanel" | "presets" | "footer"
   >;
 }
 
@@ -75,9 +84,12 @@ export function DateTimePickerPanel({
   minDate,
   maxDate,
   disabledDate,
+  disabledTime,
+  presets,
   components,
   labels,
   showFooter = true,
+  showActions = true,
   nowProvider = () => new Date(),
   theme,
   density,
@@ -111,7 +123,7 @@ export function DateTimePickerPanel({
     if (!day) {
       return;
     }
-    updateDraft(mergeDatePreserveTime(day, draft));
+    updateDraft(clampDateTime(mergeDatePreserveTime(day, draft), minDate, maxDate));
   };
 
   const handleNow = () => {
@@ -202,9 +214,44 @@ export function DateTimePickerPanel({
           minuteStep={minuteStep}
           locale={locale}
           labels={labels}
+          minDate={minDate}
+          maxDate={maxDate}
+          disabledTime={disabledTime}
           className={classNames?.timePanel}
         />
       </div>
+
+      {presets && presets.length > 0 && (
+        <div
+          data-slot="date-time-picker-presets"
+          className={cn(styles.presetsBar, classNames?.presets)}
+        >
+          {presets.map(preset => {
+            const resolved =
+              typeof preset.value === "function"
+                ? preset.value(nowProvider())
+                : preset.value;
+            const clamped = clampDateTime(resolved, minDate, maxDate);
+            const isPresetDisabled =
+              isDateDisabled(resolved, minDate, maxDate, disabledDate) ||
+              isTimeDisabled(resolved, { minDate, maxDate, disabledTime });
+
+            return (
+              <Button
+                key={preset.label}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isPresetDisabled}
+                onClick={() => updateDraft(clamped)}
+                className={styles.presetButton}
+              >
+                {preset.label}
+              </Button>
+            );
+          })}
+        </div>
+      )}
 
       {showFooter && (
         <div
@@ -214,19 +261,21 @@ export function DateTimePickerPanel({
           <Button type="button" variant="ghost" size="sm" onClick={handleNow}>
             {labels?.now ?? defaults.now}
           </Button>
-          <div className={styles.footerActions}>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={handleCancel}
-            >
-              {labels?.cancel ?? defaults.cancel}
-            </Button>
-            <Button type="button" size="sm" onClick={handleConfirm}>
-              {labels?.confirm ?? defaults.confirm}
-            </Button>
-          </div>
+          {showActions && (
+            <div className={styles.footerActions}>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={handleCancel}
+              >
+                {labels?.cancel ?? defaults.cancel}
+              </Button>
+              <Button type="button" size="sm" onClick={handleConfirm}>
+                {labels?.confirm ?? defaults.confirm}
+              </Button>
+            </div>
+          )}
         </div>
       )}
     </div>

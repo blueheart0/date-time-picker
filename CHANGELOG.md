@@ -2,6 +2,20 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.1.0 — 2026-12-20
+
+### Added
+- Domain time constraint helpers (`TimeConstraintOptions`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`) and `disabledTime` prop across `TimePickerPanel`, `DateTimePickerPanel`, and `DateTimePicker`.
+- Time constraint enforcement for AM/PM, hour, and minute buttons with immediate `clampDateTime` adjustment on boundary day changes.
+- Quick `presets` bar (`DateTimePickerPreset`, `data-slot="date-time-picker-presets"`, `classNames.presets`) and instant apply mode (`needConfirm={false}`).
+- Form and accessibility props on `DateTimePicker`: `id`, `name` (hidden input), `required`, `readOnly`, `aria-invalid`, `aria-describedby`, and `Backspace`/`Delete` keyboard clear.
+- Custom `labels.am` / `labels.pm` support (defaults remain `"AM"` / `"PM"`).
+- `AGENTS.md` handoff guide and weekly `github-actions` `.github/dependabot.yml`.
+- Expanded Gherkin BDD suite (70 tests, domain mutation score 96.24%) and `PresetsAndInstantApply` Storybook story.
+
+### Fixed
+- Protected focused hour/minute input drafts from premature `useEffect` overwrites during continuous 24-hour typing (e.g. typing `"14"`), added auto-advance to minutes on 2-digit hour entry, `ArrowLeft`/`ArrowRight` segment navigation, `a`/`p` meridiem shortcuts in 12-hour mode, and `scrollIntoView({ block: "nearest" })` for selected time options.
+
 ## 1.0.0 — 2026-12-20
 
 ### Added

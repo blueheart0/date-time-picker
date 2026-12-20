@@ -175,6 +175,67 @@ export function clampDateTime(
   return normalized;
 }
 
+export interface TimeConstraintOptions {
+  minDate?: Date;
+  maxDate?: Date;
+  disabledTime?: (date: Date) => boolean;
+}
+
+export function isTimeDisabled(
+  candidate: Date,
+  options?: TimeConstraintOptions
+): boolean {
+  const normalized = normalizeToMinute(candidate);
+
+  if (options?.minDate) {
+    const minNormalized = normalizeToMinute(options.minDate);
+    if (normalized.getTime() < minNormalized.getTime()) {
+      return true;
+    }
+  }
+
+  if (options?.maxDate) {
+    const maxNormalized = normalizeToMinute(options.maxDate);
+    if (normalized.getTime() > maxNormalized.getTime()) {
+      return true;
+    }
+  }
+
+  return options?.disabledTime ? options.disabledTime(normalized) : false;
+}
+
+export function isMinuteDisabled(
+  date: Date,
+  minute: number,
+  options?: TimeConstraintOptions
+): boolean {
+  return isTimeDisabled(setMinutesValue(date, minute), options);
+}
+
+export function isHourDisabled(
+  date: Date,
+  displayHour: number,
+  hourCycle: HourCycle,
+  meridiem: Meridiem,
+  options?: TimeConstraintOptions & { minuteStep?: number }
+): boolean {
+  const minuteOptions = generateMinuteOptions(options?.minuteStep);
+  const hourCandidate = setHourInCycle(date, displayHour, hourCycle, meridiem);
+  return minuteOptions.every(minute =>
+    isTimeDisabled(setMinutesValue(hourCandidate, minute), options)
+  );
+}
+
+export function isMeridiemDisabled(
+  date: Date,
+  targetMeridiem: Meridiem,
+  options?: TimeConstraintOptions & { minuteStep?: number }
+): boolean {
+  return generateHourOptions(12).every(hour =>
+    isHourDisabled(date, hour, 12, targetMeridiem, options)
+  );
+}
+
 export function isDateDisabled(
   day: Date,
   minDate?: Date,

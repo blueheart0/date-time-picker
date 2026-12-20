@@ -42,3 +42,8 @@ Feature: Date and time domain utilities
     Given a timestamp 2026-05-15 14:05:30
     When I format it with default 12h, 24h, and custom format strings
     Then the formatted outputs match the expected locale strings
+
+  Scenario: Time constraint helpers disable invalid minutes, hours, and meridiem
+    Given boundary times and a custom disabledTime callback on 2026-05-15
+    When I evaluate minute, hour, and meridiem availability with a 15-minute step
+    Then times outside bounds or blocked by disabledTime are reported as disabled

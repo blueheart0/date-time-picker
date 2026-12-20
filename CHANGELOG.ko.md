@@ -2,6 +2,20 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.1.0 — 2026-12-20
+
+### 추가
+- 도메인 시간 제약 유틸(`TimeConstraintOptions`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`) 및 `TimePickerPanel` / `DateTimePickerPanel` / `DateTimePicker`의 `disabledTime` prop 추가.
+- `minDate`/`maxDate`/`disabledTime` 연동으로 선택 불가 AM/PM·시·분 버튼 비활성화 및 경계일 선택 시 `clampDateTime` 즉시 보정.
+- 빠른 프리셋 바(`presets`, `DateTimePickerPreset`, `data-slot="date-time-picker-presets"`, `classNames.presets`) 및 즉시 반영 모드(`needConfirm={false}`) 추가.
+- HTML 폼·접근성 속성(`id`, `name` hidden input, `required`, `readOnly`, `aria-invalid`, `aria-describedby`) 및 트리거 `Backspace`/`Delete` 초기화 지원.
+- `labels.am` / `labels.pm` 커스터마이징 지원 (기본값 `"AM"` / `"PM"` 유지).
+- `AGENTS.md` 핸드오프 가이드 및 주간 `github-actions` `.github/dependabot.yml` 추가.
+- Gherkin BDD 테스트 확장(70건, 도메인 뮤테이션 96.24%) 및 Storybook `PresetsAndInstantApply` 스토리 추가.
+
+### 수정
+- 24시간제 연속 타이핑(`"14"` 등) 시 포커스 중 draft가 덮어씌워지는 문제를 수정하고, 2자리 시 입력 후 분 자동 포커스 이동, `ArrowLeft`/`ArrowRight` 세그먼트 이동, 12시간제 `a`/`p` 단축키 전환, 선택 시/분 항목 자동 스크롤(`scrollIntoView({ block: "nearest" })`)을 추가했습니다.
+
 ## 1.0.0 — 2026-12-20
 
 ### 추가

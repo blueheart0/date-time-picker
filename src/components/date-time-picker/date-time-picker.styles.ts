@@ -19,6 +19,7 @@ export interface DateTimePickerClassNames {
   header?: string;
   calendar?: string;
   timePanel?: string;
+  presets?: string;
   footer?: string;
 }
 
@@ -105,6 +106,9 @@ export const dateTimePickerStyles = {
   panelHeaderValue: "text-sm font-semibold tabular-nums",
   panelBody: "flex flex-col divide-y sm:flex-row sm:divide-x sm:divide-y-0",
   calendarWrapper: "flex items-center justify-center p-1",
+  presetsBar:
+    "flex flex-wrap items-center gap-1.5 border-t bg-[var(--dtp-muted,var(--muted))]/20 px-3 py-2",
+  presetButton: "h-7 px-2.5 text-xs",
   panelFooter:
     "flex items-center justify-between gap-2 border-t bg-[var(--dtp-muted,var(--muted))]/30 px-3 py-2.5",
   footerActions: "flex items-center gap-2",

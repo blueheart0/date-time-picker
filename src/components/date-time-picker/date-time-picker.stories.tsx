@@ -331,6 +331,45 @@ export const EnglishLocaleAndCustomLabels: Story = {
   )
 };
 
+export const PresetsAndInstantApply: Story = {
+  args: {
+    mode: "popover",
+    hourCycle: 12,
+    minuteStep: 15,
+    needConfirm: false,
+    clearable: true
+  },
+  parameters: {
+    docs: {
+      description: {
+        story: bi(
+          "Combines quick presets, instant updates (needConfirm={false}), and time constraints.",
+          "빠른 프리셋(presets), 즉시 반영(needConfirm={false}), 시간 제약(minDate/maxDate)을 함께 적용한 예시입니다."
+        )
+      }
+    }
+  },
+  render: args => {
+    const base = new Date(2026, 4, 15, 14, 0, 0, 0);
+    return (
+      <ControlledDateTimePicker
+        {...args}
+        noteEn="Click a preset or any time slot to apply immediately without Confirm/Cancel buttons."
+        noteKo="프리셋 또는 시간 항목을 클릭하면 확인/취소 버튼 없이 즉시 값이 반영됩니다."
+        minDate={new Date(2026, 4, 15, 9, 0, 0, 0)}
+        maxDate={new Date(2026, 4, 22, 18, 0, 0, 0)}
+        presets={[
+          { label: "Today 09:00", value: new Date(2026, 4, 15, 9, 0, 0, 0) },
+          { label: "+1h", value: now => new Date(now.getTime() + 60 * 60 * 1000) },
+          { label: "Tomorrow 10:00", value: new Date(2026, 4, 16, 10, 0, 0, 0) }
+        ]}
+        nowProvider={() => base}
+        initialValue={base}
+      />
+    );
+  }
+};
+
 export const Disabled: Story = {
   args: {
     mode: "popover",

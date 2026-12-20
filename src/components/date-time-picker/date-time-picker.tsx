@@ -24,7 +24,8 @@ import { cn } from "@/lib/utils";
 import {
   DateTimePickerPanel,
   type DateTimePickerComponents,
-  type DateTimePickerPanelLabels
+  type DateTimePickerPanelLabels,
+  type DateTimePickerPreset
 } from "./date-time-picker-panel";
 import {
   dateTimePickerStyles as styles,
@@ -43,6 +44,12 @@ export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
 }
 
 export interface DateTimePickerProps {
+  id?: string;
+  name?: string;
+  required?: boolean;
+  readOnly?: boolean;
+  "aria-invalid"?: boolean | "true" | "false";
+  "aria-describedby"?: string;
   value?: Date | null;
   defaultValue?: Date | null;
   onChange?: (date: Date | null) => void;
@@ -59,9 +66,12 @@ export interface DateTimePickerProps {
   disabled?: boolean;
   clearable?: boolean;
   hideTrigger?: boolean;
+  needConfirm?: boolean;
   minDate?: Date;
   maxDate?: Date;
   disabledDate?: (date: Date) => boolean;
+  disabledTime?: (date: Date) => boolean;
+  presets?: DateTimePickerPreset[];
   components?: DateTimePickerComponents;
   labels?: DateTimePickerLabels;
   nowProvider?: () => Date;
@@ -73,6 +83,12 @@ export interface DateTimePickerProps {
 }
 
 export function DateTimePicker({
+  id,
+  name,
+  required,
+  readOnly = false,
+  "aria-invalid": ariaInvalid,
+  "aria-describedby": ariaDescribedBy,
   value,
   defaultValue = null,
   onChange,
@@ -89,9 +105,12 @@ export function DateTimePicker({
   disabled = false,
   clearable = false,
   hideTrigger = false,
+  needConfirm = true,
   minDate,
   maxDate,
   disabledDate,
+  disabledTime,
+  presets,
   components,
   labels,
   nowProvider = () => new Date(),
@@ -117,6 +136,9 @@ export function DateTimePicker({
   const isOpen = isOpenControlled ? open : uncontrolledOpen;
 
   const setOpenState = (nextOpen: boolean) => {
+    if (readOnly && nextOpen) {
+      return;
+    }
     if (!isOpenControlled) {
       setUncontrolledOpen(nextOpen);
     }
@@ -160,11 +182,31 @@ export function DateTimePicker({
       })
     : resolvedPlaceholder;
 
+  const handleTriggerKeyDown = (
+    event: React.KeyboardEvent<HTMLButtonElement>
+  ) => {
+    if (
+      clearable &&
+      Boolean(currentValue) &&
+      !disabled &&
+      !readOnly &&
+      (event.key === "Backspace" || event.key === "Delete")
+    ) {
+      event.preventDefault();
+      commitValue(null);
+    }
+  };
+
   const triggerButton = (
     <Button
+      id={id}
       type="button"
       variant="outline"
       disabled={disabled}
+      aria-invalid={ariaInvalid}
+      aria-describedby={ariaDescribedBy}
+      aria-readonly={readOnly || undefined}
+      onKeyDown={handleTriggerKeyDown}
       data-slot="date-time-picker-trigger"
       data-placeholder={!currentValue ? "true" : undefined}
       className={cn(
@@ -178,9 +220,19 @@ export function DateTimePicker({
     </Button>
   );
 
+  const hiddenInput = name ? (
+    <input
+      type="hidden"
+      name={name}
+      value={currentValue ? currentValue.toISOString() : ""}
+      required={required}
+    />
+  ) : null;
+
   const panelElement = (
     <DateTimePickerPanel
       value={panelValue}
+      onChange={!needConfirm ? commitValue : undefined}
       onConfirm={handleConfirm}
       onCancel={handleCancel}
       hourCycle={hourCycle}
@@ -190,6 +242,9 @@ export function DateTimePicker({
       minDate={minDate}
       maxDate={maxDate}
       disabledDate={disabledDate}
+      disabledTime={disabledTime}
+      presets={presets}
+      showActions={needConfirm}
       components={components}
       labels={labels}
       nowProvider={nowProvider}
@@ -197,11 +252,13 @@ export function DateTimePicker({
     />
   );
 
-  const showClearButton = clearable && Boolean(currentValue) && !disabled;
+  const showClearButton =
+    clearable && Boolean(currentValue) && !disabled && !readOnly;
 
   if (mode === "dialog") {
     return (
       <Dialog open={isOpen} onOpenChange={setOpenState}>
+        {hideTrigger && hiddenInput}
         {!hideTrigger && (
           <div
             data-slot="date-time-picker"
@@ -217,6 +274,7 @@ export function DateTimePicker({
             )}
           >
             <DialogTrigger asChild>{triggerButton}</DialogTrigger>
+            {hiddenInput}
             {showClearButton && (
               <button
                 type="button"
@@ -258,6 +316,7 @@ export function DateTimePicker({
 
   return (
     <Popover open={isOpen} onOpenChange={setOpenState}>
+      {hideTrigger && hiddenInput}
       {!hideTrigger && (
         <div
           data-slot="date-time-picker"
@@ -273,6 +332,7 @@ export function DateTimePicker({
           )}
         >
           <PopoverTrigger asChild>{triggerButton}</PopoverTrigger>
+          {hiddenInput}
           {showClearButton && (
             <button
               type="button"
