@@ -25,11 +25,11 @@ Accessible date and time picker components for **React 18 / 19**, rebuilt on **s
 
 Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook toolbar to switch between English / Korean, Light / System / Dark (including Radix portals), and the 10 built-in `--dtp-*` presets.
 
-## New in v1.4.0
+## New in v1.4.0 – v1.4.1
 
-- **Global i18n**: built-in label dictionaries for 18 languages.
-- **12 calendar systems**: Gregorian, Buddhist, Japanese, ROC, Persian, two Islamic variants, Hebrew, Chinese, Dangi, Indian, and Ethiopic, with `numerals` and week numbers.
-- **LTR / RTL**: direction is detected from `locale` or forced with `dir`.
+- **Global i18n**: built-in label dictionaries for 18 languages (including localized dialog close labels).
+- **15 calendar systems**: Gregorian, Buddhist, Japanese, ROC, Persian, four Islamic variants (`islamic-umalqura`, `islamic-civil`, `islamic-tbla`, `islamic-rgsa`), Hebrew, Chinese, Dangi, Indian, Ethiopic, and Coptic — plus `numerals`, `getLocaleDefaultNumerals`, and ISO week numbers.
+- **LTR / RTL & Arabic/MENA support**: automatic direction detection, CLDR weekend detection (UAE Sat/Sun, Algeria Fri/Sat), compact Arabic Gregorian weekday headers, and localized keyboard digit input (`normalizeLocalizedDigits`).
 
 See <Go to="docs/internationalization--docs">Internationalization</Go> for live examples.
 
@@ -65,11 +65,11 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 
 상단 Storybook 툴바의 **Language**, **Color scheme**, **Theme** 버튼으로 영문/국문, 라이트/시스템/다크 모드(Radix 포털 포함), 10종 내장 `--dtp-*` 프리셋을 즉시 전환할 수 있습니다.
 
-## v1.4.0 새 기능
+## v1.4.0 – v1.4.1 새 기능
 
-- **글로벌 i18n**: 18개 언어의 기본 라벨 사전을 내장합니다.
-- **12종 달력 체계**: 그레고리, 불기, 일본 연호, 민국, 페르시아, 이슬람 2종, 히브리, 중국, 단기, 인도, 에티오피아력과 `numerals`, 주차 번호를 지원합니다.
-- **LTR / RTL**: `locale`에서 방향을 자동 감지하며 `dir`로 강제할 수 있습니다.
+- **글로벌 i18n**: 18개 언어의 기본 라벨 사전(다이얼로그 닫기 라벨 포함)을 내장합니다.
+- **15종 달력 체계**: 그레고리, 불기, 일본 연호, 민국, 페르시아, 이슬람 4종(`islamic-umalqura`, `islamic-civil`, `islamic-tbla`, `islamic-rgsa`), 히브리, 중국, 단기, 인도, 에티오피아, 콥트력과 `numerals`, `getLocaleDefaultNumerals`, ISO 주차 번호를 지원합니다.
+- **LTR / RTL 및 아랍권 지원**: `locale` 기반 방향 자동 감지, CLDR 주말 판정(UAE 토·일, 알제리 금·토), 그레고리력 아랍어 요일 축약, 현지화 숫자 키보드 입력(`normalizeLocalizedDigits`)을 제공합니다.
 
 실제 예제는 <Go to="docs/internationalization--docs">Internationalization</Go>에서 확인하세요.
 

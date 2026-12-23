@@ -2,7 +2,7 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
-## 1.4.1 — Unreleased
+## 1.4.1 — 2026-12-24
 
 ### Added
 - `islamic-tbla`, `islamic-rgsa`, and `coptic` calendar systems (15 in total).
@@ -18,7 +18,7 @@ All notable changes to `@blueheart0/date-time-picker` are documented in this fil
 - UAE weekends are Saturday/Sunday and Algerian weekends are Friday/Saturday.
 - `DialogHeader` aligns to the start edge in right-to-left layouts.
 
-## 1.4.0 — Unreleased
+## 1.4.0 — 2026-12-24
 
 ### Added
 - `calendar` prop (Buddhist, Japanese, ROC, Persian, Islamic, Hebrew, Chinese, Dangi, Indian, Ethiopic) and `numerals` prop, built on `Intl.DateTimeFormat` with no new runtime dependencies.

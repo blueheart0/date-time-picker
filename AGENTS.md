@@ -4,9 +4,9 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.4.0` (미배포 — 글로벌 i18n, 12종 달력 체계, LTR/RTL)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.4.1` (npm 배포 완료 — 글로벌 i18n, 15종 달력 체계, LTR/RTL, 아랍권·현지화 숫자 입력 지원)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
-- **릴리스 태그**: `v1.0.0` (`eecadce`) ~ `v1.3.0` (npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
+- **릴리스 태그**: `v1.0.0` (`eecadce`) ~ `v1.4.1` (`024b014`, npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
 - **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
 
@@ -26,7 +26,7 @@
 | --- | --- |
 | `src/index.ts` | 라이브러리 공개 export 진입점 |
 | `src/lib/date-time.ts` | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터 |
-| `src/lib/calendar-systems.ts` | 12종 달력 체계, 숫자 표기, 텍스트 방향·주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음) |
+| `src/lib/calendar-systems.ts` | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음) |
 | `src/styles/globals.css`, `date-time-picker.css` | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]` |
 | `src/components/ui/calendar.tsx` | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`) |
 | `src/components/date-time-picker/` | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리 |
