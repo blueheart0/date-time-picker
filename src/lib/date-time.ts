@@ -522,7 +522,7 @@ export function formatDateTimeDisplay(
     options?.formatStr ?? getDefaultFormatString(locale, hourCycle, granularity);
   const formatted = format(displayDate, formatStr, { locale });
 
-  if (options?.timeZone && options?.showTimeZone) {
+  if (options?.timeZone && options.showTimeZone) {
     const tzName = getTimeZoneShortName(date, options.timeZone, locale);
     return tzName ? `${formatted} (${tzName})` : formatted;
   }

@@ -222,9 +222,10 @@ export const dateTimePickerStyles = {
     "absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] transition-colors hover:bg-[var(--dtp-hover-bg,var(--accent))] hover:text-[var(--dtp-hover-fg,var(--accent-foreground))] focus-visible:ring-2 focus-visible:ring-[var(--dtp-ring,var(--ring))] focus-visible:outline-none",
   editableTriggerWrapper:
     "inline-flex w-full items-center justify-between gap-1 rounded-md border border-[var(--dtp-border,var(--input))] bg-[var(--dtp-surface,var(--background))] px-2 py-1 text-sm shadow-xs focus-within:border-[var(--dtp-ring,var(--ring))] focus-within:ring-[3px] focus-within:ring-[var(--dtp-ring,var(--ring))]/40",
-  popoverContent: "dtp-overlay w-auto p-0 overflow-hidden",
+  popoverContent:
+    "dtp-overlay w-auto max-h-[var(--radix-popover-content-available-height)] max-w-[var(--radix-popover-content-available-width)] overflow-y-auto overflow-x-hidden p-0",
   dialogContent:
-    "dtp-overlay w-fit max-w-[calc(100vw-2rem)] gap-0 p-0 sm:max-w-fit",
+    "dtp-overlay w-fit max-h-[calc(100vh-2rem)] max-w-[calc(100vw-2rem)] overflow-y-auto gap-0 p-0 sm:max-w-fit",
   panelRoot:
     "flex flex-col overflow-hidden rounded-[var(--dtp-radius,var(--radius))] bg-[var(--dtp-surface,var(--popover))] text-[var(--dtp-fg,var(--popover-foreground))]",
   panelHeader:

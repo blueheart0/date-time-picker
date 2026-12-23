@@ -1,5 +1,5 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
-import { enUS } from "date-fns/locale";
+import { enUS, ko } from "date-fns/locale";
 import { expect } from "vitest";
 import {
   clampDateTime,
@@ -13,6 +13,7 @@ import {
   getTimeZoneShortName,
   isDateDisabled,
   isHourDisabled,
+  isKoreanLocale,
   isMeridiemDisabled,
   isMinuteDisabled,
   isTimeDisabled,
@@ -470,4 +471,133 @@ describeFeature(feature, ({ Scenario }) => {
       ).toContain("14:30 (");
     });
   });
+
+  Scenario(
+    "Locale detection, full granularity formatting matrix, DST conversion, and range preservation",
+    ({ Given, When, Then }) => {
+      const sample = new Date(2026, 4, 15, 14, 5, 45, 500);
+      const utcWinter = new Date("2026-01-15T15:30:00Z");
+      const utcSummer = new Date("2026-07-15T15:30:00Z");
+      const utcMidnight = new Date("2026-05-15T00:00:00Z");
+
+      Given("Korean and English locales with timestamps across standard and DST transitions", () => {
+        expect(isKoreanLocale()).toBe(true);
+        expect(isKoreanLocale(ko)).toBe(true);
+        expect(isKoreanLocale({ ...ko, code: "ko-KR" })).toBe(true);
+        expect(isKoreanLocale(enUS)).toBe(false);
+        expect(isKoreanLocale({ ...enUS, code: "en-ko" })).toBe(false);
+      });
+
+      When("I format every granularity in 12-hour and 24-hour cycles and test edge timezone and range cases", () => {
+        expect(sample.getSeconds()).toBe(45);
+      });
+
+      Then("all locale, formatting, stepping, timezone, and range edge cases behave accurately", () => {
+        // Korean formatting across all granularities & hour cycles
+        expect(formatDateTimeDisplay(sample, { locale: ko, granularity: "day" })).toBe(
+          "2026년 5월 15일 (금)"
+        );
+        expect(
+          formatDateTimeDisplay(sample, { locale: ko, granularity: "hour", hourCycle: 24 })
+        ).toBe("2026년 5월 15일 (금) 14시");
+        expect(
+          formatDateTimeDisplay(sample, { locale: ko, granularity: "hour", hourCycle: 12 })
+        ).toBe("2026년 5월 15일 (금) 오후 02시");
+        expect(
+          formatDateTimeDisplay(sample, { locale: ko, granularity: "second", hourCycle: 24 })
+        ).toBe("2026년 5월 15일 (금) 14:05:45");
+        expect(
+          formatDateTimeDisplay(sample, { locale: ko, granularity: "second", hourCycle: 12 })
+        ).toBe("2026년 5월 15일 (금) 오후 02:05:45");
+
+        // English formatting for 12h hour & second granularities
+        expect(
+          formatDateTimeDisplay(sample, { locale: enUS, granularity: "hour", hourCycle: 12 })
+        ).toBe("May 15, 2026 (Fri) 02 PM");
+        expect(
+          formatDateTimeDisplay(sample, { locale: enUS, granularity: "second", hourCycle: 12 })
+        ).toBe("May 15, 2026 (Fri) 02:05:45 PM");
+
+        // Timezone short name exact assertions (with & without locale)
+        expect(getTimeZoneShortName(utcWinter, "UTC")).toBe("UTC");
+        expect(getTimeZoneShortName(utcWinter, "UTC", enUS)).toBe("UTC");
+        expect(getTimeZoneShortName(utcWinter, "Asia/Seoul", ko)).toMatch(/GMT\+9|KST/);
+        expect(
+          formatDateTimeDisplay(utcWinter, {
+            locale: enUS,
+            hourCycle: 24,
+            timeZone: "UTC",
+            showTimeZone: true
+          })
+        ).toBe("Jan 15, 2026 (Thu) 15:30 (UTC)");
+        expect(
+          formatDateTimeDisplay(utcWinter, {
+            locale: enUS,
+            formatStr: "yyyy-MM-dd HH:mm",
+            timeZone: "Invalid/Zone",
+            showTimeZone: true
+          })
+        ).not.toContain("(");
+
+        // Midnight wall-clock in UTC and DST transitions in America/New_York
+        const utcWallMidnight = toZonedWallDate(utcMidnight, "UTC");
+        expect(utcWallMidnight.getHours()).toBe(0);
+        expect(fromZonedWallDate(utcWallMidnight, "UTC").getTime()).toBe(utcMidnight.getTime());
+
+        const nyWinterWall = toZonedWallDate(utcWinter, "America/New_York");
+        expect(nyWinterWall.getHours()).toBe(10);
+        expect(fromZonedWallDate(nyWinterWall, "America/New_York").getTime()).toBe(
+          utcWinter.getTime()
+        );
+
+        const nySummerWall = toZonedWallDate(utcSummer, "America/New_York");
+        expect(nySummerWall.getHours()).toBe(11);
+        expect(fromZonedWallDate(nySummerWall, "America/New_York").getTime()).toBe(
+          utcSummer.getTime()
+        );
+
+        // DST boundary wall date (2026-03-08 03:30 EDT = 2026-03-08T07:30:00Z, requires 2nd pass)
+        const nySpringDstWall = new Date(2026, 2, 8, 3, 30, 0, 0);
+        expect(fromZonedWallDate(nySpringDstWall, "America/New_York").toISOString()).toBe(
+          "2026-03-08T07:30:00.000Z"
+        );
+
+        // stepTimeSegment preserveSeconds default vs explicit & second wrap without altering minutes
+        const stepHourDefault = stepTimeSegment(sample, "hour", 1);
+        expect(stepHourDefault.getHours()).toBe(15);
+        expect(stepHourDefault.getSeconds()).toBe(0);
+
+        const stepHourKeepSec = stepTimeSegment(sample, "hour", 1, 1, true);
+        expect(stepHourKeepSec.getHours()).toBe(15);
+        expect(stepHourKeepSec.getSeconds()).toBe(45);
+
+        const stepMinuteDefault = stepTimeSegment(sample, "minute", 1, 5);
+        expect(stepMinuteDefault.getMinutes()).toBe(10);
+        expect(stepMinuteDefault.getSeconds()).toBe(0);
+
+        const stepMinuteKeepSec = stepTimeSegment(sample, "minute", 1, 5, true);
+        expect(stepMinuteKeepSec.getMinutes()).toBe(10);
+        expect(stepMinuteKeepSec.getSeconds()).toBe(45);
+
+        const lowSecond = new Date(2026, 4, 15, 14, 30, 5, 0);
+        const wrappedBackSecond = stepTimeSegment(lowSecond, "second", -1, 20);
+        expect(wrappedBackSecond.getHours()).toBe(14);
+        expect(wrappedBackSecond.getMinutes()).toBe(30);
+        expect(wrappedBackSecond.getSeconds()).toBe(45);
+
+        // normalizeDateTimeRange already-ordered & equal timestamp identity preservation
+        const earlier = new Date(2026, 4, 10, 9, 0);
+        const later = new Date(2026, 4, 12, 18, 0);
+        const ordered = normalizeDateTimeRange({ from: earlier, to: later });
+        expect(ordered.from).toBe(earlier);
+        expect(ordered.to).toBe(later);
+
+        const sameA = new Date(2026, 4, 10, 9, 0);
+        const sameB = new Date(2026, 4, 10, 9, 0);
+        const equalRange = normalizeDateTimeRange({ from: sameA, to: sameB });
+        expect(equalRange.from).toBe(sameA);
+        expect(equalRange.to).toBe(sameB);
+      });
+    }
+  );
 });

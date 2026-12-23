@@ -8,6 +8,9 @@ coverage
 reports
 .stryker-tmp
 stryker-incremental.json
+test-results
+playwright-report
+playwright/.cache
 
 # production builds
 dist

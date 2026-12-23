@@ -2,6 +2,22 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.3.1 — 2026-12-24
+
+### Added
+- Official `shadcn` CLI custom registry (`registry.json`, `scripts/build-registry.mjs`, compiled `public/r/*.json` served at `/r/*.json` on GitHub Pages) for `date-time-picker`, `date-time-field`, `date-time-range-picker`, and `time-picker-panel` with automated import-closure and synchronization checks (`check:registry`, `tests/specs/registry.spec.ts`).
+- Real-browser Playwright Chromium E2E test suite (`e2e/date-time-picker.e2e.ts`, `pnpm run test:e2e`) and CI `e2e` job covering Popover/Dialog interaction, keyboard input, `DateTimeField`, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, and `/r/*.json` registry endpoints.
+- `axe-core` automated accessibility test suite (`tests/specs/date-time-picker-a11y.spec.tsx`, 0 ARIA violations across all components).
+- Strict npm packaging verification gate (`publint --strict` and `@arethetypeswrong/cli` via `pnpm run check:packages`) wired into CI and Release workflows.
+- Expanded domain BDD coverage (Korean/English full granularity formatting matrix, `isKoreanLocale`, exact timezone short names, DST transitions, `stepTimeSegment` second wrap-around, and `normalizeDateTimeRange` identity preservation), raising StrykerJS domain mutation score from **84.74%** to **95.44% total / 96.07% covered**.
+
+### Fixed
+- Prevented `PopoverContent` and `DialogContent` from clipping off-screen on compact/short viewports by adding `collisionPadding={8}`, `max-h-[var(--radix-popover-content-available-height)]` / `max-h-[calc(100vh-2rem)]`, and `overflow-y-auto`.
+- Split ESM (`dist/index.d.ts`) and CJS (`dist/index.d.cts`) TypeScript declarations under `exports["."]` and added `"engines": { "node": ">=20" }` in `package.json`.
+- Extracted theme/slot CSS into `src/styles/date-time-picker.css` (imported by `src/styles/globals.css`) for clean `shadcn` registry distribution.
+- Resolved all dev dependency audit advisories (`pnpm audit --audit-level=moderate`: 0 vulnerabilities) via `pnpm-workspace.yaml` overrides and upgraded GitHub Actions workflows to Node 24-compatible major versions.
+- Synchronized GitHub Pages docs, Storybook toolbar/argTypes/MDX guides, and READMEs with all `v1.3.x` features.
+
 ## 1.3.0 — 2026-12-20
 
 ### Added

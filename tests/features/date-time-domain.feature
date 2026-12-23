@@ -52,3 +52,8 @@ Feature: Date and time domain utilities
     Given UTC timestamp 2026-05-15T05:30:45Z and invalid Date values
     When I normalize by granularity, step seconds, normalize ranges, and convert to Asia/Seoul timezone
     Then all outputs match expected wall-clock times, ranges, and formatted strings
+
+  Scenario: Locale detection, full granularity formatting matrix, DST conversion, and range preservation
+    Given Korean and English locales with timestamps across standard and DST transitions
+    When I format every granularity in 12-hour and 24-hour cycles and test edge timezone and range cases
+    Then all locale, formatting, stepping, timezone, and range edge cases behave accurately

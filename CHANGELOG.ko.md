@@ -2,6 +2,22 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.3.1 — 2026-12-24
+
+### 추가
+- 공식 `shadcn` CLI 커스텀 레지스트리(`registry.json`, `scripts/build-registry.mjs`, GitHub Pages `/r/*.json` 제공) 지원 — `date-time-picker`, `date-time-field`, `date-time-range-picker`, `time-picker-panel` 4개 항목 및 import closure·동기화 자동 검증(`check:registry`, `tests/specs/registry.spec.ts`).
+- Playwright Chromium 실브라우저 E2E 테스트 스위트(`e2e/date-time-picker.e2e.ts`, `pnpm run test:e2e`) 및 CI `e2e` 잡 추가(Popover/Dialog, 키보드 입력, `DateTimeField`, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트 검증).
+- `axe-core` 자동 접근성 테스트(`tests/specs/date-time-picker-a11y.spec.tsx`, 전 컴포넌트 ARIA 위반 0건) 추가.
+- 엄격한 npm 패키징 품질 게이트(`publint --strict`, `@arethetypeswrong/cli` — `pnpm run check:packages`) 추가 및 CI/Release 워크플로 연동.
+- 도메인 BDD 테스트 보강(한/영 전체 granularity 포맷 매트릭스, `isKoreanLocale`, 타임존 약어, DST 전환, 초 단위 역방향 래핑, 범위 동일 타임스탬프 보존)으로 StrykerJS 도메인 뮤테이션 점수를 **84.74% → 95.44% total / 96.07% covered**로 상향.
+
+### 수정
+- 높이가 제한된 뷰포트에서 `PopoverContent`/`DialogContent` 하단 버튼이 화면 밖으로 잘리던 문제를 `collisionPadding={8}`, `max-h-[var(--radix-popover-content-available-height)]` / `max-h-[calc(100vh-2rem)]`, `overflow-y-auto` 적용으로 해결했습니다.
+- `package.json` `exports["."]`에 ESM(`dist/index.d.ts`)·CJS(`dist/index.d.cts`) 타입 선언을 분리하고 `"engines": { "node": ">=20" }`를 명시했습니다.
+- `src/styles/date-time-picker.css`를 분리(`globals.css`에서 `@import`)해 `shadcn` 레지스트리 설치 시 테마 스타일만 깔끔하게 포함되도록 개선했습니다.
+- `pnpm-workspace.yaml` `overrides`로 취약점 알림을 해소(`pnpm audit --audit-level=moderate` 0건)하고 GitHub Actions 워크플로를 Node 24 대응 최신 메이저 버전으로 업그레이드했습니다.
+- GitHub Pages 문서, Storybook 툴바/argTypes/MDX 가이드, README를 `v1.3.x` 기준으로 완전 동기화했습니다.
+
 ## 1.3.0 — 2026-12-20
 
 ### 추가

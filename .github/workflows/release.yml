@@ -65,6 +65,9 @@ jobs:
       - name: Smoke test ESM import
         run: node --input-type=module -e "const m = await import('./dist/index.js'); if (typeof m.DateTimePicker !== 'function') throw new Error('Missing DateTimePicker export'); console.log('Exports:', Object.keys(m).length);"
 
+      - name: Check shadcn registry
+        run: pnpm run check:registry
+
       - name: Check npm tarball
         run: pnpm run pack:check
 

@@ -4,6 +4,7 @@ overrides:
   qs: '>=6.16.1'
   minimatch: '>=11.0.8'
   semver: '>=7.8.6'
+  'parse5@>=7.0.0 <8.1.1': '>=8.1.1'
 minimumReleaseAgeExclude:
   - '@stryker-mutator/api@10.2.0'
   - '@stryker-mutator/core@10.2.0'

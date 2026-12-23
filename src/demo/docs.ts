@@ -328,19 +328,30 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
     sections: [
       {
         id: "bdd-testing",
-        heading: "Gherkin BDD tests",
+        heading: "Gherkin BDD, accessibility & registry tests",
         blocks: [
           {
             kind: "p",
-            text: "Automated scenarios are written with `@amiceli/vitest-cucumber` across three feature files under `tests/features/` and step specs under `tests/specs/`."
+            text: "Automated scenarios run on Vitest across 6 Gherkin `.feature` suites (`@amiceli/vitest-cucumber`), `axe-core` accessibility audits, and `shadcn` registry synchronization checks under `tests/specs/`."
           },
           {
             kind: "ul",
             items: [
-              "`date-time-domain.feature`: runs in Node covering hour cycles, noon/midnight boundaries, leap years, clamping, and KO/EN `formatDateTimeDisplay`.",
-              "`date-time-picker-popover.feature`: covers preview-before-confirm, cancel rollback, `nowProvider` clamping, placeholder, and `clearable`.",
-              "`date-time-picker-dialog-and-keyboard.feature`: covers `Dialog`, `hideTrigger`, keyboard stepping, blur restore, custom `DayButton`, `theme`/`density`/`style`/`classNames` portal forwarding, and pure English defaults."
+              "`date-time-domain.feature`: runs in Node covering hour cycles, noon/midnight boundaries, leap years, clamping, time constraints, granularity, IANA DST timezone conversion, and KO/EN `formatDateTimeDisplay`.",
+              "`date-time-picker-popover.feature` · `date-time-picker-dialog-and-keyboard.feature`: cover preview-before-confirm, cancel rollback, `Dialog`, `hideTrigger`, keyboard stepping, blur restore, custom `DayButton`, and portal forwarding.",
+              "`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: cover presets, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, seconds/granularity, `mode=\"auto\"`, 10 themes, and 5 variants.",
+              "`date-time-picker-a11y.spec.tsx` & `registry.spec.ts`: verify 0 `axe-core` ARIA violations across all components and keep `public/r/*.json` synchronized with `registry.json`."
             ]
+          }
+        ]
+      },
+      {
+        id: "e2e-testing",
+        heading: "Playwright real-browser E2E tests",
+        blocks: [
+          {
+            kind: "p",
+            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, and `/r/*.json` registry endpoints."
           }
         ]
       },
@@ -350,7 +361,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Mutation runs execute via `@stryker-mutator/vitest-runner` and `@stryker-mutator/typescript-checker` (`break: 80`). Static Tailwind class maps live in `date-time-picker.styles.ts` and are excluded so scores reflect behavioral logic only."
+            text: "Mutation runs execute via `@stryker-mutator/vitest-runner` and `@stryker-mutator/typescript-checker` (`break: 80`, domain score **95.44% total / 96.07% covered**). Static Tailwind class maps live in `date-time-picker.styles.ts` and are excluded so scores reflect behavioral logic only."
           }
         ]
       },
@@ -361,8 +372,8 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
           {
             kind: "ul",
             items: [
-              "`ci.yml`: runs `typecheck`, `test:run`, `build`, and `pack:check` on pushes and pull requests.",
-              "`deploy-pages.yml`: builds the bilingual demo/docs site (`/`, `/ko/`, `/docs/*`) and Storybook 11 (`/storybook/`) into `build-pages/` and deploys to GitHub Pages.",
+              "`ci.yml`: runs `typecheck`, `test:run`, `build`, `check:registry`, `pack:check`, `check:packages` (`publint` + `attw`), and Playwright Chromium `test:e2e` on pushes and pull requests.",
+              "`deploy-pages.yml`: builds the bilingual demo/docs site (`/`, `/ko/`, `/docs/*`), compiled `shadcn` registry (`/r/*.json`), and Storybook 11 (`/storybook/`) into `build-pages/` and deploys to GitHub Pages.",
               "`release.yml`: manual `workflow_dispatch` with dry-run default (`publish: false`); when enabled, publishes `@blueheart0/date-time-picker` with `--provenance`, pushes tag `v<version>`, and creates a GitHub Release."
             ]
           }
@@ -678,19 +689,30 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
     sections: [
       {
         id: "bdd-testing",
-        heading: "Gherkin BDD 테스트",
+        heading: "Gherkin BDD · 접근성 · 레지스트리 테스트",
         blocks: [
           {
             kind: "p",
-            text: "`@amiceli/vitest-cucumber`로 작성된 시나리오 명세(`tests/features/`)와 스텝 정의(`tests/specs/`)로 모든 핵심 동작을 검증합니다."
+            text: "`@amiceli/vitest-cucumber` 기반 6개 Gherkin 명세(`tests/features/`)와 `axe-core` 접근성 감사, `shadcn` 레지스트리 동기화 검증(`tests/specs/`)으로 전체 동작을 검증합니다."
           },
           {
             kind: "ul",
             items: [
-              "`date-time-domain.feature`: Node 환경에서 12/24시간제, 정오/자정 경계값, 윤년, 클램핑, 한/영 `formatDateTimeDisplay` 검증.",
-              "`date-time-picker-popover.feature`: 확인 전 미리보기, 취소 복원, `nowProvider` 클램핑, placeholder·`clearable` 동작 검증.",
-              "`date-time-picker-dialog-and-keyboard.feature`: `Dialog`, `hideTrigger`, 키보드 증감·복원, 커스텀 `DayButton`, `theme`/`density`/`style`/`classNames` 포털 전달, 영문 기본값 자동 전환 검증."
+              "`date-time-domain.feature`: Node 환경에서 12/24시간제, 정오/자정 경계값, 윤년, 클램핑, 시간 제약, 단위 정규화, IANA 서머타임(DST) 타임존 변환, 한/영 `formatDateTimeDisplay` 검증.",
+              "`date-time-picker-popover.feature` · `date-time-picker-dialog-and-keyboard.feature`: 확인 전 미리보기, 취소 복원, `Dialog`, `hideTrigger`, 키보드 증감·복원, 커스텀 `DayButton`, 포털 전달 검증.",
+              "`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: 프리셋, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, 초(s)/단위 제어, `mode=\"auto\"`, 10종 테마 및 5종 외형 검증.",
+              "`date-time-picker-a11y.spec.tsx` · `registry.spec.ts`: 전 컴포넌트 `axe-core` ARIA 위반 0건 및 `registry.json` ↔ `public/r/*.json` 동기화 검증."
             ]
+          }
+        ]
+      },
+      {
+        id: "e2e-testing",
+        heading: "Playwright 실브라우저 E2E 테스트",
+        blocks: [
+          {
+            kind: "p",
+            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅 및 `/r/*.json` 엔드포인트를 검증합니다."
           }
         ]
       },
@@ -700,7 +722,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`@stryker-mutator/vitest-runner`와 `@stryker-mutator/typescript-checker`(`break: 80`)로 검증합니다. 정적 스타일 맵은 `date-time-picker.styles.ts`로 분리해 순수 동작 로직의 검증 강도를 측정합니다."
+            text: "`@stryker-mutator/vitest-runner`와 `@stryker-mutator/typescript-checker`(`break: 80`, 도메인 점수 **95.44% total / 96.07% covered**)로 검증합니다. 정적 스타일 맵은 `date-time-picker.styles.ts`로 분리해 순수 동작 로직의 검증 강도를 측정합니다."
           }
         ]
       },
@@ -711,8 +733,8 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
           {
             kind: "ul",
             items: [
-              "`ci.yml`: 푸시 및 PR마다 `typecheck`, `test:run`, `build`, `pack:check`를 실행합니다.",
-              "`deploy-pages.yml`: 한/영 데모·문서 사이트(`/`, `/ko/`, `/docs/*`)와 Storybook 11(`/storybook/`)을 `build-pages/`로 조립해 GitHub Pages에 배포합니다.",
+              "`ci.yml`: 푸시 및 PR마다 `typecheck`, `test:run`, `build`, `check:registry`, `pack:check`, `check:packages`(`publint` + `attw`), Playwright Chromium `test:e2e`를 실행합니다.",
+              "`deploy-pages.yml`: 한/영 데모·문서 사이트(`/`, `/ko/`, `/docs/*`), `shadcn` 레지스트리(`/r/*.json`), Storybook 11(`/storybook/`)을 `build-pages/`로 조립해 GitHub Pages에 배포합니다.",
               "`release.yml`: `workflow_dispatch` 수동 실행 전용이며 기본값은 dry-run(`publish: false`)입니다. `publish: true` 선택 시 `--provenance`로 npm에 배포하고 `v<version>` 태그·GitHub Release를 생성합니다."
             ]
           }

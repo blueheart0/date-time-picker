@@ -38,8 +38,37 @@ jobs:
       - name: Build library and demo
         run: pnpm run build
 
+      - name: Check shadcn registry
+        run: pnpm run check:registry
+
       - name: Check npm tarball
         run: pnpm run pack:check
 
       - name: Check package exports & types
         run: pnpm run check:packages
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          version: 12
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Install Chromium headless shell
+        run: pnpm exec playwright install --with-deps chromium --only-shell
+
+      - name: Run Playwright E2E tests
+        run: pnpm run test:e2e

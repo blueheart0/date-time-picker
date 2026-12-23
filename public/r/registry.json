@@ -1,0 +1,219 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry.json",
+  "name": "@blueheart0/date-time-picker",
+  "homepage": "https://blueheart0.github.io/date-time-picker/",
+  "items": [
+    {
+      "name": "date-time-picker",
+      "type": "registry:component",
+      "title": "DateTimePicker",
+      "description": "Complete accessible shadcn/ui DateTimePicker suite (DateTimePicker, DateTimePickerPanel, DateTimeRangePicker, DateTimeField, TimePickerPanel) with 10 themes, 5 variants, timezone conversion, and full keyboard support.",
+      "author": "blueheart0 <https://github.com/blueheart0>",
+      "dependencies": [
+        "date-fns",
+        "lucide-react",
+        "react-day-picker"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input",
+        "popover",
+        "scroll-area",
+        "toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/components/ui/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker.styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/time-picker-panel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker-panel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-range-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/styles/date-time-picker.css",
+          "type": "registry:file",
+          "target": "styles/date-time-picker.css"
+        }
+      ],
+      "categories": [
+        "date",
+        "calendar",
+        "forms",
+        "input"
+      ],
+      "docs": "Import styles/date-time-picker.css in your global CSS (e.g. `@import \"./styles/date-time-picker.css\";`) to enable all 10 built-in themes and design variants."
+    },
+    {
+      "name": "date-time-field",
+      "type": "registry:component",
+      "title": "DateTimeField",
+      "description": "Inline keyboard-navigable segmented date & time input (YYYY/MM/DD HH:mm:ss AM/PM) with Arrow keys, continuous numeric typing, and IANA timezone support.",
+      "author": "blueheart0 <https://github.com/blueheart0>",
+      "dependencies": [
+        "date-fns"
+      ],
+      "registryDependencies": [],
+      "files": [
+        {
+          "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker.styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/styles/date-time-picker.css",
+          "type": "registry:file",
+          "target": "styles/date-time-picker.css"
+        }
+      ],
+      "categories": [
+        "date",
+        "forms",
+        "input"
+      ],
+      "docs": "Import styles/date-time-picker.css in your global CSS to enable theme and focus-ring custom properties."
+    },
+    {
+      "name": "date-time-range-picker",
+      "type": "registry:component",
+      "title": "DateTimeRangePicker",
+      "description": "Start and end date-time range picker with dual-month calendar, range band highlighting, presets, and independent start/end time selection.",
+      "author": "blueheart0 <https://github.com/blueheart0>",
+      "dependencies": [
+        "date-fns",
+        "lucide-react",
+        "react-day-picker"
+      ],
+      "registryDependencies": [
+        "button",
+        "dialog",
+        "input",
+        "popover",
+        "scroll-area",
+        "toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/components/ui/calendar.tsx",
+          "type": "registry:ui"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker.styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/time-picker-panel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-field.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker-panel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-range-picker.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/styles/date-time-picker.css",
+          "type": "registry:file",
+          "target": "styles/date-time-picker.css"
+        }
+      ],
+      "categories": [
+        "date",
+        "calendar",
+        "forms"
+      ],
+      "docs": "Import styles/date-time-picker.css in your global CSS to enable range band tokens (--dtp-range-bg/fg) and all 10 built-in themes."
+    },
+    {
+      "name": "time-picker-panel",
+      "type": "registry:component",
+      "title": "TimePickerPanel",
+      "description": "Standalone accessible time picker panel with 12h/24h cycles, optional seconds, keyboard segment navigation, auto-advance typing, and disabled time constraints.",
+      "author": "blueheart0 <https://github.com/blueheart0>",
+      "dependencies": [
+        "date-fns"
+      ],
+      "registryDependencies": [
+        "button",
+        "input",
+        "scroll-area",
+        "toggle-group"
+      ],
+      "files": [
+        {
+          "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/components/date-time-picker/date-time-picker.styles.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/date-time-picker/time-picker-panel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/styles/date-time-picker.css",
+          "type": "registry:file",
+          "target": "styles/date-time-picker.css"
+        }
+      ],
+      "categories": [
+        "date",
+        "time",
+        "forms"
+      ],
+      "docs": "Import styles/date-time-picker.css in your global CSS to enable all 10 built-in themes and design tokens."
+    }
+  ]
+}
