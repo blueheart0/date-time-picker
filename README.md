@@ -97,7 +97,7 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 
 Other locales fall back to English labels. Any string can be overridden with `labels`.
 
-### Calendar systems (12, zero extra dependencies)
+### Calendar systems (15, zero extra dependencies)
 
 | `calendar` | Name | `calendar` | Name |
 | --- | --- | --- | --- |
@@ -107,6 +107,16 @@ Other locales fall back to English labels. Any string can be overridden with `la
 | `roc` | Minguo (Taiwan) | `dangi` | Korean lunisolar |
 | `persian` | Solar Hijri | `indian` | Indian National (Saka) |
 | `islamic-umalqura` | Umm al-Qura | `ethiopic` | Ethiopic |
+| `islamic-tbla` | Islamic tabular (astronomical) | `coptic` | Coptic |
+| `islamic-rgsa` | Islamic (Saudi sighting) | | |
+
+### Arabic-world and numeral support (v1.4.1)
+
+- **Weekends** follow CLDR via `Intl.Locale` (UAE: Saturday/Sunday, Algeria: Friday/Saturday), with a static fallback.
+- **`getLocaleDefaultNumerals(locale)`** returns the locale's usual digit system, ready to pass to `numerals`.
+- **Localized digit input**: Arabic-Indic, Persian, Thai, fullwidth and other decimal digits work in time inputs and `DateTimeField`; `normalizeLocalizedDigits` is exported.
+- **Compact weekday headers** for Gregorian calendars whose short names are long, such as Arabic.
+- **`labels.close`** is localized for dialog close buttons (the built-in pickers hide that button).
 
 ### Related props
 
@@ -118,7 +128,7 @@ Other locales fall back to English labels. Any string can be overridden with `la
 | `dir` | from locale | `"ltr"` or `"rtl"` |
 | `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` order; `"auto"` follows the locale |
 
-Calendars are rendered with the runtime's `Intl` (ICU) data and values stay native `Date`s. `displayFormat`, time inputs, and `DateTimeField` segments remain Gregorian with Latin digits.
+Calendars are rendered with the runtime's `Intl` (ICU) data and values stay native `Date`s. `displayFormat`, time inputs, and `DateTimeField` segments remain Gregorian and display Latin digits.
 
 ### LTR / RTL
 

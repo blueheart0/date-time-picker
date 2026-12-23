@@ -96,6 +96,7 @@ export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
   openPicker?: string;
   dialogTitle?: string;
   dialogDescription?: string;
+  close?: string;
   year?: string;
   month?: string;
   day?: string;
@@ -520,6 +521,7 @@ export function DateTimePicker({
           <DialogContent
             dir={resolvedDir}
             showCloseButton={false}
+            closeLabel={labels?.close ?? defaults.close}
             {...designAttrs}
             style={style}
             className={cn(

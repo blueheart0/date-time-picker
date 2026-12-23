@@ -2,6 +2,22 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.4.1 — Unreleased
+
+### Added
+- `islamic-tbla`, `islamic-rgsa`, and `coptic` calendar systems (15 in total).
+- `getLocaleDefaultNumerals` and `normalizeLocalizedDigits` helpers.
+- `close` label (18 languages) and a `closeLabel` prop on the internal `DialogContent`. The built-in pickers still hide the dialog close button.
+
+### Changed
+- `getLocaleWeekendDays` reads CLDR data through `Intl.Locale` when the runtime provides it, so some regions differ from before (for example India: Sunday only).
+- Gregorian calendar weekday headers longer than three characters (such as Arabic) use the narrow form.
+
+### Fixed
+- Time inputs and `DateTimeField` segments accept Arabic-Indic, Persian, Thai, fullwidth, and other localized digits.
+- UAE weekends are Saturday/Sunday and Algerian weekends are Friday/Saturday.
+- `DialogHeader` aligns to the start edge in right-to-left layouts.
+
 ## 1.4.0 — Unreleased
 
 ### Added

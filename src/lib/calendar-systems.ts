@@ -10,11 +10,14 @@ export type CalendarSystem =
   | "persian"
   | "islamic-umalqura"
   | "islamic-civil"
+  | "islamic-tbla"
+  | "islamic-rgsa"
   | "hebrew"
   | "chinese"
   | "dangi"
   | "indian"
-  | "ethiopic";
+  | "ethiopic"
+  | "coptic";
 
 export type CalendarNumerals =
   | "latn"
@@ -98,9 +101,41 @@ export function getLocaleDirection(locale?: LocaleInput): TextDirection {
   return RTL_LANGUAGES.has(language) ? "rtl" : "ltr";
 }
 
-const SAT_SUN_ARABIC_REGIONS = new Set(["ma", "tn", "dz", "lb"]);
+const SAT_SUN_ARABIC_REGIONS = new Set(["ma", "tn", "lb", "ae"]);
+
+/** `Intl.Locale` info members that are not available in every runtime. */
+type LocaleInfo = Intl.Locale & {
+  getWeekInfo?: () => { weekend?: number[] };
+  weekInfo?: { weekend?: number[] };
+  getNumberingSystems?: () => string[];
+  numberingSystems?: string[];
+};
+
+function toLocaleInfo(code: string): LocaleInfo {
+  return new Intl.Locale(code.replace(/_/g, "-")) as LocaleInfo;
+}
+
+/** CLDR weekend as `Date.getDay()` numbers, when the runtime exposes it. */
+function getCldrWeekendDays(code: string): number[] | undefined {
+  try {
+    const info = toLocaleInfo(code);
+    const weekend = info.getWeekInfo?.()?.weekend ?? info.weekInfo?.weekend;
+    if (!weekend?.length) return undefined;
+    // ISO weekdays run 1 (Monday) to 7 (Sunday).
+    return Array.from(new Set(weekend.map(day => day % 7))).sort(
+      (a, b) => a - b
+    );
+  } catch {
+    return undefined;
+  }
+}
 
 export function getLocaleWeekendDays(locale?: LocaleInput): readonly number[] {
+  const code = getLocaleCode(locale);
+  const cldr = code ? getCldrWeekendDays(code) : undefined;
+  if (cldr) {
+    return cldr;
+  }
   const { language, region } = splitLocale(locale);
   if (language === "fa" || language === "ps") {
     return [5];
@@ -112,6 +147,100 @@ export function getLocaleWeekendDays(locale?: LocaleInput): readonly number[] {
     return [5, 6];
   }
   return [0, 6];
+}
+
+const SUPPORTED_NUMERALS: ReadonlySet<string> = new Set<CalendarNumerals>([
+  "latn",
+  "arab",
+  "arabext",
+  "deva",
+  "beng",
+  "guru",
+  "gujr",
+  "orya",
+  "tamldec",
+  "telu",
+  "knda",
+  "mlym",
+  "thai",
+  "mymr",
+  "khmr",
+  "geez",
+  "laoo",
+  "tibt",
+  "hanidec"
+]);
+
+const ARABIC_DIGIT_REGIONS = new Set([
+  "sa",
+  "eg",
+  "kw",
+  "qa",
+  "bh",
+  "om",
+  "jo",
+  "lb",
+  "iq",
+  "sy",
+  "sd",
+  "ye"
+]);
+
+export function getLocaleDefaultNumerals(
+  locale?: LocaleInput
+): CalendarNumerals {
+  const code = getLocaleCode(locale);
+  if (code) {
+    try {
+      const info = toLocaleInfo(code);
+      const system =
+        info.getNumberingSystems?.()?.[0] ?? info.numberingSystems?.[0];
+      if (system && SUPPORTED_NUMERALS.has(system)) {
+        return system as CalendarNumerals;
+      }
+    } catch {
+      // Fall through to the static table.
+    }
+  }
+  const { language, region } = splitLocale(locale);
+  if (language === "ar" && ARABIC_DIGIT_REGIONS.has(region ?? "")) {
+    return "arab";
+  }
+  if (language === "fa" || language === "ps") return "arabext";
+  return "latn";
+}
+
+/** Code points of "0" for every decimal digit block accepted as input. */
+const DIGIT_ZEROS = [
+  0x0660, // Arabic-Indic
+  0x06f0, // Extended Arabic-Indic (Persian, Urdu)
+  0x0966, // Devanagari
+  0x09e6, // Bengali
+  0x0a66, // Gurmukhi
+  0x0ae6, // Gujarati
+  0x0b66, // Oriya
+  0x0be6, // Tamil
+  0x0c66, // Telugu
+  0x0ce6, // Kannada
+  0x0d66, // Malayalam
+  0x0e50, // Thai
+  0x0ed0, // Lao
+  0x0f20, // Tibetan
+  0x1040, // Myanmar
+  0x17e0, // Khmer
+  0xff10 // Fullwidth
+] as const;
+
+const LOCALIZED_DIGIT =
+  /[\u0660-\u0669\u06F0-\u06F9\u0966-\u096F\u09E6-\u09EF\u0A66-\u0A6F\u0AE6-\u0AEF\u0B66-\u0B6F\u0BE6-\u0BEF\u0C66-\u0C6F\u0CE6-\u0CEF\u0D66-\u0D6F\u0E50-\u0E59\u0ED0-\u0ED9\u0F20-\u0F29\u1040-\u1049\u17E0-\u17E9\uFF10-\uFF19]/g;
+
+/** Converts localized decimal digits to ASCII; other characters are kept. */
+export function normalizeLocalizedDigits(input: string): string {
+  return input.replace(LOCALIZED_DIGIT, digit => {
+    const code = digit.charCodeAt(0);
+    const zero = DIGIT_ZEROS.find(start => code >= start && code <= start + 9);
+    return zero === undefined ? digit : String(code - zero);
+  });
 }
 
 export function getLocaleDefaultCalendar(locale?: LocaleInput): CalendarSystem {
@@ -423,7 +552,7 @@ function buildOverrides(
       const b = parts(right);
       return (a.year - b.year) * 12 + a.monthNumber - b.monthNumber;
     }
-    if (calendar === "ethiopic") {
+    if (calendar === "ethiopic" || calendar === "coptic") {
       const a = parts(left);
       const b = parts(right);
       return (a.year - b.year) * 13 + a.monthNumber - b.monthNumber;
@@ -566,7 +695,7 @@ export function createCalendarFormatters(
     },
     formatWeekdayName: (date: Date) => {
       const short = formatWith(date, { weekday: "short" });
-      return short.length > 3
+      return short.replace(/\.$/, "").length > 3
         ? formatWith(date, { weekday: "narrow" })
         : short;
     }

@@ -108,8 +108,8 @@ const meta = {
     docs: {
       description: {
         component: bi(
-          "18 built-in label languages, 12 calendar systems, numerals, week numbers, and LTR/RTL layout. Each story pins its own `locale`.",
-          "18개 기본 라벨 언어, 12종 달력 체계, 숫자 표기, 주차 번호, LTR/RTL 배치를 보여 줍니다. 각 스토리는 자체 `locale`을 고정합니다."
+          "18 built-in label languages, 15 calendar systems, numerals, week numbers, and LTR/RTL layout. Each story pins its own `locale`.",
+          "18개 기본 라벨 언어, 15종 달력 체계, 숫자 표기, 주차 번호, LTR/RTL 배치를 보여 줍니다. 각 스토리는 자체 `locale`을 고정합니다."
         )
       }
     }

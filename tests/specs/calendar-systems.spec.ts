@@ -1,7 +1,10 @@
 import { addDays } from "date-fns";
 import { arSA, de, enUS, faIR, ja, ko, th } from "date-fns/locale";
 import { describe, expect, it } from "vitest";
-import { formatDateTimeDisplay } from "../../src/lib/date-time";
+import {
+  formatDateTimeDisplay,
+  parseTimeSegmentInput
+} from "../../src/lib/date-time";
 import {
   buildCalendarLocaleTag,
   createCalendarDateLibOverrides,
@@ -9,8 +12,10 @@ import {
   getCalendarDateParts,
   getLocaleDateSegmentOrder,
   getLocaleDefaultCalendar,
+  getLocaleDefaultNumerals,
   getLocaleDirection,
   getLocaleWeekendDays,
+  normalizeLocalizedDigits,
   type CalendarSystem
 } from "../../src/lib/calendar-systems";
 
@@ -65,9 +70,57 @@ describe("getLocaleWeekendDays", () => {
     ["ar-MA", [0, 6]],
     ["he", [5, 6]],
     ["fa", [5]],
-    ["ko", [0, 6]]
+    ["ko", [0, 6]],
+    ["ar-AE", [0, 6]],
+    ["ar-DZ", [5, 6]],
+    ["ar-LB", [0, 6]],
+    ["fa-IR", [5]],
+    ["he-IL", [5, 6]]
   ])("%s", (tag, days) => {
     expect(getLocaleWeekendDays(tag)).toEqual(days);
+  });
+
+  it("falls back for missing and malformed codes", () => {
+    expect(getLocaleWeekendDays(undefined)).toEqual([0, 6]);
+    expect(getLocaleWeekendDays("!!!")).toEqual([0, 6]);
+  });
+});
+
+describe("getLocaleDefaultNumerals", () => {
+  it.each([
+    ["ar-SA", "arab"],
+    ["ar-EG", "arab"],
+    ["ar-MA", "latn"],
+    ["ar-AE", "latn"],
+    ["ar-DZ", "latn"],
+    ["fa-IR", "arabext"],
+    ["ko", "latn"]
+  ])("%s uses %s", (tag, numerals) => {
+    expect(getLocaleDefaultNumerals(tag)).toBe(numerals);
+  });
+
+  it("falls back to Latin digits without a usable code", () => {
+    expect(getLocaleDefaultNumerals(undefined)).toBe("latn");
+    expect(getLocaleDefaultNumerals("!!!")).toBe("latn");
+  });
+});
+
+describe("localized digit input", () => {
+  it.each([
+    ["١٢٣٤٥٦٧٨٩٠", "1234567890"],
+    ["۱۴۰۵", "1405"],
+    ["๒๕๖๙", "2569"],
+    ["२०२६", "2026"],
+    ["２０２６", "2026"],
+    ["a١-۲ 3:๔", "a1-2 3:4"]
+  ])("normalizes %s", (input, output) => {
+    expect(normalizeLocalizedDigits(input)).toBe(output);
+  });
+
+  it("parses Arabic-Indic and Persian time segments", () => {
+    expect(parseTimeSegmentInput("١٤", "hour", 24)).toBe(14);
+    expect(parseTimeSegmentInput("٣٠", "minute", 24)).toBe(30);
+    expect(parseTimeSegmentInput("۰۹", "hour", 12)).toBe(9);
   });
 });
 
@@ -247,7 +300,10 @@ describe("formatDateTimeDisplay", () => {
     ["chinese", "29"],
     ["dangi", "29"],
     ["indian", "1948"],
-    ["ethiopic", "2018"]
+    ["ethiopic", "2018"],
+    ["islamic-tbla", "1447"],
+    ["islamic-rgsa", "1447"],
+    ["coptic", "1742"]
   ] as const)("formats the %s calendar", (calendar, token) => {
     const text = formatDateTimeDisplay(sample, { locale: enUS, calendar });
     expect(text).toContain(token);
@@ -294,7 +350,10 @@ const NON_GREGORIAN: CalendarSystem[] = [
   "chinese",
   "dangi",
   "indian",
-  "ethiopic"
+  "ethiopic",
+  "islamic-tbla",
+  "islamic-rgsa",
+  "coptic"
 ];
 
 describe.each(NON_GREGORIAN)("%s DateLib overrides", calendar => {

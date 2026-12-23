@@ -1,6 +1,6 @@
 {
   "name": "@blueheart0/date-time-picker",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "private": false,
   "publishConfig": {
     "access": "public"

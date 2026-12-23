@@ -167,6 +167,7 @@ export interface ResolvedDefaultLabels {
   am: string;
   pm: string;
   rangeSeparator: string;
+  close: string;
 }
 
 export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
@@ -193,7 +194,8 @@ export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
   day: "일",
   am: "AM",
   pm: "PM",
-  rangeSeparator: " → "
+  rangeSeparator: " → ",
+  close: "닫기"
 };
 
 export const EN_DEFAULT_LABELS: ResolvedDefaultLabels = {
@@ -220,7 +222,8 @@ export const EN_DEFAULT_LABELS: ResolvedDefaultLabels = {
   day: "Day",
   am: "AM",
   pm: "PM",
-  rangeSeparator: " → "
+  rangeSeparator: " → ",
+  close: "Close"
 };
 
 type LabelTuple = [
@@ -243,7 +246,8 @@ type LabelTuple = [
   dialogDescription: string,
   year: string,
   month: string,
-  day: string
+  day: string,
+  close: string
 ];
 
 function defineLabels(
@@ -271,7 +275,8 @@ function defineLabels(
     dialogDescription,
     year,
     month,
-    day
+    day,
+    close
   ] = values;
   return {
     placeholder,
@@ -296,7 +301,8 @@ function defineLabels(
     day,
     am,
     pm,
-    rangeSeparator: " → "
+    rangeSeparator: " → ",
+    close
   };
 }
 
@@ -320,7 +326,8 @@ const ZH_CN_LABELS = defineLabels([
   "在日历中选择日期，设置小时和分钟后点击确定。",
   "年",
   "月",
-  "日"
+  "日",
+  "关闭"
 ]);
 
 const ZH_TW_LABELS = defineLabels([
@@ -343,7 +350,8 @@ const ZH_TW_LABELS = defineLabels([
   "在日曆中選擇日期，設定小時和分鐘後按確定。",
   "年",
   "月",
-  "日"
+  "日",
+  "關閉"
 ]);
 
 export const DEFAULT_LOCALE_LABELS: Readonly<
@@ -371,7 +379,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "カレンダーから日付を選び、時と分を設定して決定を押してください。",
     "年",
     "月",
-    "日"
+    "日",
+    "閉じる"
   ]),
   zh: ZH_CN_LABELS,
   "zh-cn": ZH_CN_LABELS,
@@ -397,7 +406,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "Elige una fecha en el calendario, ajusta la hora y los minutos y confirma.",
     "Año",
     "Mes",
-    "Día"
+    "Día",
+    "Cerrar"
   ]),
   fr: defineLabels([
     "Sélectionnez la date et l’heure",
@@ -419,7 +429,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "Choisissez une date dans le calendrier, réglez l’heure et les minutes, puis confirmez.",
     "Année",
     "Mois",
-    "Jour"
+    "Jour",
+    "Fermer"
   ]),
   de: defineLabels([
     "Datum und Uhrzeit wählen",
@@ -441,7 +452,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "Wählen Sie ein Datum im Kalender, stellen Sie Stunden und Minuten ein und bestätigen Sie.",
     "Jahr",
     "Monat",
-    "Tag"
+    "Tag",
+    "Schließen"
   ]),
   pt: defineLabels([
     "Selecione data e hora",
@@ -463,7 +475,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "Escolha uma data no calendário, defina a hora e os minutos e confirme.",
     "Ano",
     "Mês",
-    "Dia"
+    "Dia",
+    "Fechar"
   ]),
   it: defineLabels([
     "Seleziona data e ora",
@@ -485,7 +498,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "Scegli una data dal calendario, imposta ore e minuti e conferma.",
     "Anno",
     "Mese",
-    "Giorno"
+    "Giorno",
+    "Chiudi"
   ]),
   ru: defineLabels([
     "Выберите дату и время",
@@ -507,7 +521,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "Выберите дату в календаре, задайте часы и минуты и подтвердите.",
     "Год",
     "Месяц",
-    "День"
+    "День",
+    "Закрыть"
   ]),
   ar: defineLabels(
     [
@@ -530,7 +545,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
       "اختر تاريخًا من التقويم، ثم حدد الساعة والدقيقة واضغط تأكيد.",
       "السنة",
       "الشهر",
-      "اليوم"
+      "اليوم",
+      "إغلاق"
     ],
     "ص",
     "م"
@@ -555,7 +571,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "בחרו תאריך בלוח השנה, הגדירו שעה ודקות ואשרו.",
     "שנה",
     "חודש",
-    "יום"
+    "יום",
+    "סגירה"
   ]),
   fa: defineLabels(
     [
@@ -578,7 +595,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
       "تاریخ را از تقویم انتخاب کنید، ساعت و دقیقه را تنظیم و تأیید کنید.",
       "سال",
       "ماه",
-      "روز"
+      "روز",
+      "بستن"
     ],
     "ق.ظ",
     "ب.ظ"
@@ -603,7 +621,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "เลือกวันที่จากปฏิทิน ตั้งชั่วโมงและนาที แล้วกดยืนยัน",
     "ปี",
     "เดือน",
-    "วัน"
+    "วัน",
+    "ปิด"
   ]),
   vi: defineLabels(
     [
@@ -626,7 +645,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
       "Chọn ngày trên lịch, đặt giờ và phút rồi xác nhận.",
       "Năm",
       "Tháng",
-      "Ngày"
+      "Ngày",
+      "Đóng"
     ],
     "SA",
     "CH"
@@ -652,7 +672,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
       "Takvimden bir tarih seçin, saat ve dakikayı ayarlayıp onaylayın.",
       "Yıl",
       "Ay",
-      "Gün"
+      "Gün",
+      "Kapat"
     ],
     "ÖÖ",
     "ÖS"
@@ -677,7 +698,8 @@ export const DEFAULT_LOCALE_LABELS: Readonly<
     "कैलेंडर से तारीख चुनें, घंटा और मिनट सेट करें और पुष्टि करें।",
     "वर्ष",
     "महीना",
-    "दिन"
+    "दिन",
+    "बंद करें"
   ])
 };
 

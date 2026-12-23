@@ -4,6 +4,7 @@ import { ko } from "date-fns/locale";
 import {
   getLocaleDateSegmentOrder,
   getLocaleDirection,
+  normalizeLocalizedDigits,
   type DateSegmentOrder,
   type TextDirection
 } from "@/lib/calendar-systems";
@@ -152,7 +153,8 @@ export function DateTimeField({
     }
   };
 
-  const handleSegmentChange = (segment: SegmentKey, raw: string) => {
+  const handleSegmentChange = (segment: SegmentKey, input: string) => {
+    const raw = normalizeLocalizedDigits(input);
     if (!/^\d*$/.test(raw)) {
       return;
     }

@@ -2,6 +2,22 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.4.1 — 미배포
+
+### 추가
+- `islamic-tbla`, `islamic-rgsa`, `coptic` 달력 체계(총 15종).
+- `getLocaleDefaultNumerals`, `normalizeLocalizedDigits` 유틸.
+- `close` 라벨(18개 언어)과 내부 `DialogContent`의 `closeLabel` prop. 내장 피커는 여전히 다이얼로그 닫기 버튼을 숨깁니다.
+
+### 변경
+- `getLocaleWeekendDays`가 런타임이 지원하면 `Intl.Locale`의 CLDR 데이터를 사용합니다. 일부 지역은 결과가 달라집니다(예: 인도는 일요일만).
+- 그레고리력 달력의 요일 헤더가 3자를 넘으면(아랍어 등) 좁은 표기를 사용합니다.
+
+### 수정
+- 시간 입력란과 `DateTimeField` 세그먼트가 아랍-인도, 페르시아, 태국, 전각 등 현지 숫자를 받습니다.
+- UAE 주말은 토·일요일, 알제리 주말은 금·토요일로 바로잡았습니다.
+- RTL 레이아웃에서 `DialogHeader`가 시작 방향으로 정렬됩니다.
+
 ## 1.4.0 — 미배포
 
 ### 추가

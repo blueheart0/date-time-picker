@@ -1,14 +1,23 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { arSA, de, enUS, faIR, ja, ko } from "date-fns/locale";
+import { arEG, arSA, de, enUS, faIR, ja, ko } from "date-fns/locale";
+import * as React from "react";
 import { expect, vi } from "vitest";
 import {
   DateTimeField,
   DateTimePicker,
   DateTimePickerPanel,
-  DateTimeRangePicker
+  DateTimeRangePicker,
+  resolveDefaultLabels,
+  TimePickerPanel
 } from "@/components/date-time-picker";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle
+} from "@/components/ui/dialog";
 import { buildCalendarLocaleTag } from "@/lib/calendar-systems";
 import { formatDateTimeDisplay } from "@/lib/date-time";
 
@@ -76,7 +85,193 @@ function segmentLabels(container: HTMLElement): Array<string | null> {
   ).map(input => input.getAttribute("aria-label"));
 }
 
+function ControlledTime({
+  as: Component,
+  onValue
+}: {
+  as: "panel" | "field";
+  onValue: (next: Date) => void;
+}) {
+  const [value, setValue] = React.useState(() => new Date(2026, 4, 15, 9, 0));
+  const handleChange = (next: Date | null) => {
+    if (!next) return;
+    setValue(next);
+    onValue(next);
+  };
+  return Component === "panel" ? (
+    <TimePickerPanel
+      locale={arSA}
+      hourCycle={24}
+      value={value}
+      onChange={handleChange}
+    />
+  ) : (
+    <DateTimeField
+      locale={arSA}
+      hourCycle={24}
+      value={value}
+      onChange={handleChange}
+    />
+  );
+}
+
 describeFeature(feature, ({ Scenario }) => {
+  Scenario(
+    "Arabic-Indic digits can be typed into time inputs",
+    ({ Given, When, Then }) => {
+      const digits = { hour: "١٤", minute: "٣٠" };
+
+      Given(
+        "an arSA TimePickerPanel and DateTimeField starting at 09:00",
+        () => {
+          expect(arSA.code).toBe("ar-SA");
+        }
+      );
+
+      When("I enter the Arabic-Indic digits for 14 and 30", () => {
+        expect(digits.hour).toHaveLength(2);
+      });
+
+      Then("both controls commit 14:30", async () => {
+        const user = userEvent.setup();
+        const expected = new Date(2026, 4, 15, 14, 30).getTime();
+        try {
+          const panelCalls: Date[] = [];
+          render(
+            <ControlledTime
+              as="panel"
+              onValue={next => panelCalls.push(next)}
+            />
+          );
+          const hour = screen.getByRole("textbox", { name: "ساعة" });
+          await user.clear(hour);
+          await user.type(hour, digits.hour);
+          const minute = screen.getByRole("textbox", { name: "دقيقة" });
+          await user.clear(minute);
+          await user.type(minute, digits.minute);
+          expect(panelCalls.at(-1)?.getTime()).toBe(expected);
+
+          cleanup();
+          const fieldCalls: Date[] = [];
+          render(
+            <ControlledTime
+              as="field"
+              onValue={next => fieldCalls.push(next)}
+            />
+          );
+          // Segments hold two characters, so replace the value in one step.
+          fireEvent.change(screen.getByRole("textbox", { name: "ساعة" }), {
+            target: { value: digits.hour }
+          });
+          fireEvent.change(screen.getByRole("textbox", { name: "دقيقة" }), {
+            target: { value: digits.minute }
+          });
+          expect(fieldCalls.at(-1)?.getTime()).toBe(expected);
+        } finally {
+          cleanup();
+        }
+      });
+    }
+  );
+
+  Scenario(
+    "Arabic dialogs use a localized close label",
+    ({ Given, When, Then }) => {
+      const labels = resolveDefaultLabels(arSA);
+
+      Given(
+        "an arSA dialog picker and an arSA dialog content with a close button",
+        () => {
+          expect(labels.close).toBe("إغلاق");
+        }
+      );
+
+      When("I open each dialog", () => {
+        expect(labels.dialogTitle).toBeTruthy();
+      });
+
+      Then(
+        "the close button is named in Arabic and never in Korean",
+        async () => {
+          const user = userEvent.setup();
+          try {
+            render(
+              <DateTimePicker
+                mode="dialog"
+                locale={arSA}
+                value={new Date(2026, 4, 15, 14, 30)}
+              />
+            );
+            await openPicker(user);
+            expect(
+              screen.getByRole("dialog", { name: labels.dialogTitle })
+            ).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: "닫기" })).toBeNull();
+
+            // The pickers hide the close button; check DialogContent itself.
+            cleanup();
+            render(
+              <Dialog open>
+                <DialogContent closeLabel={labels.close}>
+                  <DialogTitle>{labels.dialogTitle}</DialogTitle>
+                  <DialogDescription>
+                    {labels.dialogDescription}
+                  </DialogDescription>
+                </DialogContent>
+              </Dialog>
+            );
+            expect(
+              screen.getByRole("button", { name: "إغلاق" })
+            ).toBeInTheDocument();
+            expect(screen.queryByRole("button", { name: "닫기" })).toBeNull();
+          } finally {
+            cleanup();
+          }
+        }
+      );
+    }
+  );
+
+  Scenario(
+    "Gregorian Arabic weekday headers are compact",
+    ({ Given, When, Then }) => {
+      const value = new Date(2026, 4, 15, 14, 30);
+
+      Given("an arEG Gregorian panel", () => {
+        expect(arEG.code).toBe("ar-EG");
+      });
+
+      When("the calendar header renders", () => {
+        expect(value.getFullYear()).toBe(2026);
+      });
+
+      Then("every weekday header uses the narrow Arabic name", () => {
+        try {
+          render(
+            <DateTimePickerPanel
+              locale={arEG}
+              value={value}
+              granularity="day"
+              minDate={MIN_DATE}
+              maxDate={MAX_DATE}
+            />
+          );
+          const names = Array.from(
+            document.querySelectorAll(".rdp-weekday"),
+            cell => cell.textContent ?? ""
+          );
+          expect(names).toHaveLength(7);
+          for (const name of names) {
+            expect(name.length, name).toBeLessThanOrEqual(2);
+          }
+          expect(names).toEqual(expect.arrayContaining(["ح", "ن", "ج"]));
+        } finally {
+          cleanup();
+        }
+      });
+    }
+  );
+
   Scenario(
     "Arabic and Persian locales switch to RTL automatically",
     ({ Given, When, Then }) => {

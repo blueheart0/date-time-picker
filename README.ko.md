@@ -97,7 +97,7 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 
 그 외 로케일은 영어 라벨을 사용합니다. 모든 문구는 `labels`로 재정의할 수 있습니다.
 
-### 달력 체계 (12종, 추가 의존성 없음)
+### 달력 체계 (15종, 추가 의존성 없음)
 
 | `calendar` | 이름 | `calendar` | 이름 |
 | --- | --- | --- | --- |
@@ -107,6 +107,16 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 | `roc` | 민국력 | `dangi` | 단기 음력 |
 | `persian` | 페르시아력 | `indian` | 인도 국정력 |
 | `islamic-umalqura` | 움 알쿠라력 | `ethiopic` | 에티오피아력 |
+| `islamic-tbla` | 이슬람 산술력(천문 기점) | `coptic` | 콥트력 |
+| `islamic-rgsa` | 이슬람력(사우디 관측) | | |
+
+### 아랍권·숫자 지원 (v1.4.1)
+
+- **주말**은 `Intl.Locale`의 CLDR 데이터를 따르며(UAE: 토·일, 알제리: 금·토), 지원하지 않으면 정적 표를 사용합니다.
+- **`getLocaleDefaultNumerals(locale)`**는 로케일의 기본 숫자 표기를 반환하며 `numerals`에 그대로 전달할 수 있습니다.
+- **현지 숫자 입력**: 아랍-인도, 페르시아, 태국, 전각 등의 숫자를 시간 입력란과 `DateTimeField`에서 사용할 수 있습니다. `normalizeLocalizedDigits`도 export합니다.
+- **요일 헤더 축약**: 아랍어처럼 짧은 요일명이 긴 그레고리력 달력은 좁은 표기를 사용합니다.
+- **`labels.close`**: 다이얼로그 닫기 버튼 문구가 현지화됩니다(내장 피커는 이 버튼을 숨깁니다).
 
 ### 관련 Props
 
@@ -118,7 +128,7 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 | `dir` | 로케일 자동 | `"ltr"` 또는 `"rtl"` |
 | `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` 순서. `"auto"`는 로케일을 따름 |
 
-달력은 런타임의 `Intl`(ICU) 데이터로 표시하며 값은 표준 `Date`입니다. `displayFormat`, 시간 입력란, `DateTimeField` 세그먼트는 그레고리력과 라틴 숫자를 유지합니다.
+달력은 런타임의 `Intl`(ICU) 데이터로 표시하며 값은 표준 `Date`입니다. `displayFormat`, 시간 입력란, `DateTimeField` 세그먼트는 그레고리력을 유지하며 라틴 숫자로 표시합니다.
 
 ### LTR / RTL
 

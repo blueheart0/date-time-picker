@@ -94,8 +94,8 @@ const sharedPickerArgTypes = {
   ...timePickerPanelArgTypes,
   calendar: {
     description: bi(
-      "Calendar system rendered through `Intl.DateTimeFormat` (12 options).",
-      "`Intl.DateTimeFormat`으로 표시하는 달력 체계(12종)입니다."
+      "Calendar system rendered through `Intl.DateTimeFormat` (15 options).",
+      "`Intl.DateTimeFormat`으로 표시하는 달력 체계(15종)입니다."
     ),
     control: "select" as const,
     options: [
@@ -106,11 +106,14 @@ const sharedPickerArgTypes = {
       "persian",
       "islamic-umalqura",
       "islamic-civil",
+      "islamic-tbla",
+      "islamic-rgsa",
       "hebrew",
       "chinese",
       "dangi",
       "indian",
-      "ethiopic"
+      "ethiopic",
+      "coptic"
     ],
     table: {
       category: "Localization",

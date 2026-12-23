@@ -61,6 +61,7 @@ export interface DateTimeRangePreset {
 }
 
 export interface DateTimeRangePickerLabels extends DateTimePickerLabels {
+  close?: string;
   rangeStart?: string;
   rangeEnd?: string;
   rangeSeparator?: string;
@@ -826,6 +827,7 @@ export function DateTimeRangePicker({
           <DialogContent
             dir={resolvedDir}
             showCloseButton={false}
+            closeLabel={labels?.close ?? defaults.close}
             {...designAttrs}
             style={style}
             className={cn(

@@ -30,6 +30,21 @@ Feature: DateTimePicker global i18n, calendar systems, and text direction
     When I inspect the segments and use the arrow keys in an RTL field
     Then segment order, labels, and visual arrow navigation match the locale
 
+  Scenario: Arabic-Indic digits can be typed into time inputs
+    Given an arSA TimePickerPanel and DateTimeField starting at 09:00
+    When I enter the Arabic-Indic digits for 14 and 30
+    Then both controls commit 14:30
+
+  Scenario: Arabic dialogs use a localized close label
+    Given an arSA dialog picker and an arSA dialog content with a close button
+    When I open each dialog
+    Then the close button is named in Arabic and never in Korean
+
+  Scenario: Gregorian Arabic weekday headers are compact
+    Given an arEG Gregorian panel
+    When the calendar header renders
+    Then every weekday header uses the narrow Arabic name
+
   Scenario: Arabic range picker uses a mirrored separator and RTL overlays
     Given an RTL arSA range picker with the islamic-umalqura calendar
     When I open it as a popover and as a dialog

@@ -2,6 +2,7 @@ import { format, startOfDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
   buildCalendarLocaleTag,
+  normalizeLocalizedDigits,
   type CalendarNumerals,
   type CalendarSystem
 } from "./calendar-systems";
@@ -191,7 +192,7 @@ export function parseTimeSegmentInput(
   segment: "hour" | "minute" | "second",
   hourCycle: HourCycle
 ): number | null {
-  const trimmed = raw.trim();
+  const trimmed = normalizeLocalizedDigits(raw).trim();
   if (!/^\d+$/.test(trimmed)) {
     return null;
   }

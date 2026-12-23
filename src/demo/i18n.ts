@@ -148,7 +148,7 @@ const en: SiteStrings = {
   },
   intl: {
     title: "Internationalization",
-    lead: "Combine 18 built-in label languages, 12 calendar systems, numerals, and LTR/RTL layout. Presets apply to the pickers below.",
+    lead: "Combine 18 built-in label languages, 15 calendar systems, numerals, and LTR/RTL layout. Presets apply to the pickers below.",
     presetsLabel: "Internationalization presets",
     presets: {
       default: "Default",
@@ -202,8 +202,8 @@ const en: SiteStrings = {
         "Passing `locale={enUS}` switches date formatting, calendar month dropdowns, placeholder, and built-in labels automatically, with dictionaries for 18 languages."
       ],
       [
-        "12 calendars & RTL",
-        "`calendar` switches to Persian, Islamic, Hebrew, Japanese era and more via `Intl`; Arabic, Hebrew, and Persian locales lay out right-to-left automatically."
+        "15 calendars & RTL",
+        "`calendar` switches to Persian, Islamic, Coptic, Hebrew, Japanese era and more via `Intl`; Arabic, Hebrew, and Persian locales lay out right-to-left automatically, and Arabic or Persian keyboard digits work in time inputs."
       ],
       [
         "Scroll, type, or arrow-step time",
@@ -298,7 +298,7 @@ const ko: SiteStrings = {
   },
   intl: {
     title: "국제화",
-    lead: "18개 기본 라벨 언어, 12종 달력 체계, 숫자 표기, LTR/RTL 배치를 조합해 보세요. 프리셋은 아래 피커에 적용됩니다.",
+    lead: "18개 기본 라벨 언어, 15종 달력 체계, 숫자 표기, LTR/RTL 배치를 조합해 보세요. 프리셋은 아래 피커에 적용됩니다.",
     presetsLabel: "국제화 프리셋",
     presets: {
       default: "기본값",
@@ -352,8 +352,8 @@ const ko: SiteStrings = {
         "`locale={enUS}` 전달 시 날짜 포맷, 달력 월 드롭다운, placeholder, 기본 라벨이 자동으로 바뀌며 18개 언어 사전을 내장합니다."
       ],
       [
-        "12종 달력 & RTL",
-        "`calendar`로 페르시아력, 이슬람력, 히브리력, 일본 연호 등을 `Intl` 기반으로 전환하고, 아랍어·히브리어·페르시아어 로케일은 자동으로 오른쪽→왼쪽 배치가 됩니다."
+        "15종 달력 & RTL",
+        "`calendar`로 페르시아력, 이슬람력, 콥트력, 히브리력, 일본 연호 등을 `Intl` 기반으로 전환하고, 아랍어·히브리어·페르시아어 로케일은 자동으로 오른쪽→왼쪽 배치가 됩니다. 시간 입력란은 아랍·페르시아 숫자도 받습니다."
       ],
       [
         "스크롤 · 직접 입력 · 방향키 시간 조작",

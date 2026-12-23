@@ -245,13 +245,34 @@ test.describe("DateTimePicker real-browser E2E", () => {
     );
 
     await dayButton(popover, "2026-05-10").click();
+
+    // Arabic-Indic digits typed into the time inputs (the value is PM).
+    const hourInput = popover.getByRole("textbox", {
+      name: "ساعة",
+      exact: true
+    });
+    const minuteInput = popover.getByRole("textbox", {
+      name: "دقيقة",
+      exact: true
+    });
+    await hourInput.fill("١٠");
+    await minuteInput.fill("٤٥");
+    await expect(
+      popover.getByRole("button", { name: "45دقيقة" })
+    ).toHaveAttribute("aria-pressed", "true");
+    await minuteInput.fill("٣٠");
+    await expect(
+      popover.getByRole("button", { name: "30دقيقة" })
+    ).toHaveAttribute("aria-pressed", "true");
+    await expect(hourInput).toHaveValue("10");
+
     await confirmButton(popover).click();
     await expect(popover).toBeHidden();
 
     await expect(trigger).not.toHaveText(before);
     await expect(trigger).toContainText("١٤٤٧");
     await expect(page.locator(".hero-demo-meta strong")).toContainText(
-      "2026-05-10"
+      "2026-05-10 22:30"
     );
     expect(errors).toEqual([]);
   });

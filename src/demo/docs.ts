@@ -50,7 +50,7 @@ const enDocs: Record<DocSlug, DocContent> = {
               ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "Smallest selectable unit; `showSeconds` enables 3-column HH:mm:ss selection."],
               ["locale", "Locale", "ko", "`date-fns` locale; automatically selects matching date format, dropdowns, placeholder, and labels."],
               ["dir", '"ltr" | "rtl"', "from locale", "Text direction; forwarded to the trigger, Radix portals, and `DirectionProvider`."],
-              ["calendar", "CalendarSystem", '"gregory"', "One of 12 calendar systems rendered through `Intl.DateTimeFormat`."],
+              ["calendar", "CalendarSystem", '"gregory"', "One of 15 calendar systems rendered through `Intl.DateTimeFormat`."],
               ["numerals", "CalendarNumerals", "-", "Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) for calendar and formatted date text."],
               ["showWeekNumber / ISOWeek", "boolean", "false", "Week number column; `ISOWeek` switches to ISO 8601 weeks starting on Monday."],
               ["weekendDays", "readonly number[]", "from locale", "Days (`0` = Sunday) marked with `data-weekend`."],
@@ -113,7 +113,7 @@ import { enUS } from "date-fns/locale";
       },
       {
         id: "calendar-systems",
-        heading: "12 calendar systems",
+        heading: "15 calendar systems",
         blocks: [
           {
             kind: "p",
@@ -130,16 +130,19 @@ import { enUS } from "date-fns/locale";
               ["persian", "Persian (Solar Hijri)", "Native solar months."],
               ["islamic-umalqura", "Islamic Umm al-Qura", "Native lunar months."],
               ["islamic-civil", "Islamic civil (tabular)", "Native lunar months."],
+              ["islamic-tbla", "Islamic tabular (astronomical)", "Native lunar months."],
+              ["islamic-rgsa", "Islamic (Saudi sighting)", "Native lunar months."],
               ["hebrew", "Hebrew", "Native lunisolar months, including leap months."],
               ["chinese", "Chinese", "Native lunisolar months."],
               ["dangi", "Korean Dangi", "Native lunisolar months."],
               ["indian", "Indian National (Saka)", "Native solar months."],
-              ["ethiopic", "Ethiopic", "13 native months."]
+              ["ethiopic", "Ethiopic", "13 native months."],
+              ["coptic", "Coptic", "13 native months."]
             ]
           },
           {
             kind: "p",
-            text: "`displayFormat` uses `date-fns`, so it always prints Gregorian dates. Time inputs, time columns, and `DateTimeField` segments also stay Gregorian with Latin digits."
+            text: "`displayFormat` uses `date-fns`, so it always prints Gregorian dates. Time inputs, time columns, and `DateTimeField` segments also stay Gregorian and display Latin digits."
           },
           {
             kind: "code",
@@ -165,7 +168,11 @@ import { faIR } from "date-fns/locale";
               "`dir` is detected from the locale (Arabic, Hebrew, Persian, Urdu and other RTL languages) and can be forced with `dir=\"ltr\"` or `dir=\"rtl\"`.",
               "The direction reaches the trigger wrapper, `PopoverContent` / `DialogContent`, and Radix `DirectionProvider`; spacing uses logical CSS properties and calendar chevrons are mirrored.",
               "Numeric time inputs, time columns, and `DateTimeField` segments remain left-to-right so digits are never reordered.",
-              "`weekendDays` defaults by locale: Friday for Persian, Friday and Saturday for Hebrew and most Arabic regions, Saturday and Sunday otherwise.",
+              "`weekendDays` defaults to the CLDR weekend from `Intl.Locale` (for example Friday for Iran, Friday and Saturday for Saudi Arabia and Algeria, Saturday and Sunday for the UAE), with a static fallback.",
+              "`getLocaleDefaultNumerals(locale)` returns the locale's usual digit system for the `numerals` prop.",
+              "Time inputs and `DateTimeField` accept Arabic-Indic, Persian, Thai, fullwidth and other localized digits; `normalizeLocalizedDigits` converts them to ASCII.",
+              "Long Gregorian weekday names, such as Arabic, are shown in their narrow form.",
+              "The `close` label is localized for dialog close buttons; the built-in pickers hide that button.",
               "Use `dateOrder=\"auto\"` to order `DateTimeField` segments the way the locale writes dates."
             ]
           }
@@ -192,7 +199,7 @@ import { faIR } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, and `createCalendarFormatters`."
+            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, and `createCalendarFormatters`."
           }
         ]
       }
@@ -478,7 +485,7 @@ const koDocs: Record<DocSlug, DocContent> = {
               ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "최소 선택 단위 제어. `showSeconds`로 HH:mm:ss 3컬럼 선택 활성화."],
               ["locale", "Locale", "ko", "`date-fns` 로케일. 날짜 포맷·월 드롭다운·placeholder·라벨 기본 언어가 자동으로 맞춰집니다."],
               ["dir", '"ltr" | "rtl"', "로케일 자동", "글자 방향. 트리거, Radix 포털, `DirectionProvider`까지 전달됩니다."],
-              ["calendar", "CalendarSystem", '"gregory"', "`Intl.DateTimeFormat`으로 표시하는 12종 달력 체계."],
+              ["calendar", "CalendarSystem", '"gregory"', "`Intl.DateTimeFormat`으로 표시하는 15종 달력 체계."],
               ["numerals", "CalendarNumerals", "-", "달력과 날짜 문자열의 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등)."],
               ["showWeekNumber / ISOWeek", "boolean", "false", "주차 열 표시. `ISOWeek`는 월요일 시작 ISO 8601 주차를 사용합니다."],
               ["weekendDays", "readonly number[]", "로케일 자동", "`data-weekend`를 붙일 요일(`0` = 일요일)."],
@@ -541,7 +548,7 @@ import { ko } from "date-fns/locale";
       },
       {
         id: "calendar-systems",
-        heading: "12종 달력 체계",
+        heading: "15종 달력 체계",
         blocks: [
           {
             kind: "p",
@@ -558,16 +565,19 @@ import { ko } from "date-fns/locale";
               ["persian", "페르시아력(태양 히즈라)", "고유 태양력 월."],
               ["islamic-umalqura", "이슬람력(움 알쿠라)", "고유 태음력 월."],
               ["islamic-civil", "이슬람력(표준 산술)", "고유 태음력 월."],
+              ["islamic-tbla", "이슬람력(산술, 천문 기점)", "고유 태음력 월."],
+              ["islamic-rgsa", "이슬람력(사우디 관측)", "고유 태음력 월."],
               ["hebrew", "히브리력", "윤달을 포함한 태음태양력 월."],
               ["chinese", "중국 음력", "태음태양력 월."],
               ["dangi", "단기 음력", "태음태양력 월."],
               ["indian", "인도 국정력(사카)", "고유 태양력 월."],
-              ["ethiopic", "에티오피아력", "13개월 체계."]
+              ["ethiopic", "에티오피아력", "13개월 체계."],
+              ["coptic", "콥트력", "13개월 체계."]
             ]
           },
           {
             kind: "p",
-            text: "`displayFormat`은 `date-fns`를 사용하므로 항상 그레고리력으로 출력합니다. 시간 입력란·시간 컬럼·`DateTimeField` 세그먼트도 그레고리력과 라틴 숫자를 유지합니다."
+            text: "`displayFormat`은 `date-fns`를 사용하므로 항상 그레고리력으로 출력합니다. 시간 입력란·시간 컬럼·`DateTimeField` 세그먼트도 그레고리력을 유지하며 라틴 숫자로 표시합니다."
           },
           {
             kind: "code",
@@ -593,7 +603,11 @@ import { faIR } from "date-fns/locale";
               "`dir`은 로케일(아랍어, 히브리어, 페르시아어, 우르두어 등)에서 자동 감지하며 `dir=\"ltr\"` / `dir=\"rtl\"`로 강제할 수 있습니다.",
               "방향은 트리거 래퍼, `PopoverContent` / `DialogContent`, Radix `DirectionProvider`까지 전달되며 간격은 CSS 논리 속성을 사용하고 달력 화살표는 좌우 반전됩니다.",
               "숫자 시간 입력란, 시간 컬럼, `DateTimeField` 세그먼트는 숫자 순서가 뒤바뀌지 않도록 LTR을 유지합니다.",
-              "`weekendDays` 기본값은 로케일을 따릅니다. 페르시아어는 금요일, 히브리어와 대부분의 아랍 지역은 금·토요일, 그 외는 토·일요일입니다.",
+              "`weekendDays` 기본값은 `Intl.Locale`의 CLDR 주말을 따릅니다(예: 이란은 금요일, 사우디·알제리는 금·토, UAE는 토·일). 지원하지 않으면 정적 표를 사용합니다.",
+              "`getLocaleDefaultNumerals(locale)`는 `numerals` prop에 전달할 로케일 기본 숫자 표기를 반환합니다.",
+              "시간 입력란과 `DateTimeField`는 아랍-인도, 페르시아, 태국, 전각 등 현지 숫자를 받으며 `normalizeLocalizedDigits`로 ASCII 변환할 수 있습니다.",
+              "아랍어처럼 긴 그레고리력 요일명은 좁은 표기로 보여 줍니다.",
+              "`close` 라벨은 다이얼로그 닫기 버튼용으로 현지화됩니다. 내장 피커는 이 버튼을 숨깁니다.",
               "`dateOrder=\"auto\"`를 사용하면 `DateTimeField`의 연·월·일 순서가 로케일 표기를 따릅니다."
             ]
           }
@@ -620,7 +634,7 @@ import { faIR } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`."
+            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`."
           }
         ]
       }

@@ -1,5 +1,18 @@
 import type { Locale } from "date-fns";
-import { arSA, de, enUS, faIR, fr, he, ja, ko, th, zhCN } from "date-fns/locale";
+import {
+  arEG,
+  arMA,
+  arSA,
+  de,
+  enUS,
+  faIR,
+  fr,
+  he,
+  ja,
+  ko,
+  th,
+  zhCN
+} from "date-fns/locale";
 import type { CalendarNumerals, CalendarSystem, TextDirection } from "@/index";
 
 export const DEMO_LOCALES = {
@@ -10,6 +23,8 @@ export const DEMO_LOCALES = {
   de,
   fr,
   arSA,
+  arEG,
+  arMA,
   faIR,
   he,
   th
@@ -28,6 +43,8 @@ export const LOCALE_KEYS: readonly DemoLocaleKey[] = [
   "de",
   "fr",
   "arSA",
+  "arEG",
+  "arMA",
   "faIR",
   "he",
   "th"
@@ -41,11 +58,14 @@ export const CALENDAR_KEYS: readonly CalendarSystem[] = [
   "persian",
   "islamic-umalqura",
   "islamic-civil",
+  "islamic-tbla",
+  "islamic-rgsa",
   "hebrew",
   "chinese",
   "dangi",
   "indian",
-  "ethiopic"
+  "ethiopic",
+  "coptic"
 ];
 
 export const DIRECTION_KEYS: readonly DemoDirection[] = ["auto", "ltr", "rtl"];

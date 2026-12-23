@@ -5,9 +5,11 @@ import {
   ChevronRightIcon
 } from "lucide-react";
 import {
+  DateLib,
   DayPicker,
   getDefaultClassNames,
-  type DayButton
+  type DayButton,
+  type Formatters
 } from "react-day-picker";
 import {
   buildCalendarLocaleTag,
@@ -90,6 +92,22 @@ function Calendar({
     };
   }, [calendar, localeCode, numerals]);
 
+  // Long weekday names (e.g. Arabic) do not fit a day cell; use narrow ones.
+  const weekdayFormatters = React.useMemo<Partial<Formatters>>(() => {
+    if (!localeCode) {
+      return {};
+    }
+    const tag = buildCalendarLocaleTag(localeCode, "gregory");
+    const short = new Intl.DateTimeFormat(tag, { weekday: "short" });
+    const narrow = new Intl.DateTimeFormat(tag, { weekday: "narrow" });
+    return {
+      formatWeekdayName: (date, options, lib) =>
+        short.format(date).replace(/\.$/, "").length > 3
+          ? narrow.format(date)
+          : (lib ?? new DateLib(options)).format(date, "cccccc")
+    };
+  }, [localeCode]);
+
   return (
     <WeekendDaysContext.Provider
       value={weekendDays ?? getLocaleWeekendDays(props.locale)}
@@ -107,6 +125,7 @@ function Calendar({
             buildCalendarLocaleTag(localeCode ?? "ko-KR", "gregory"),
             { month: "short" }
           ),
+        ...weekdayFormatters,
         ...createCalendarFormatters(calendar, localeCode, numerals),
         ...formatters
       }}
