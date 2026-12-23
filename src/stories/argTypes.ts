@@ -51,6 +51,19 @@ export const timePickerPanelArgTypes = {
       defaultValue: { summary: "ko" }
     }
   },
+  dir: {
+    description: bi(
+      "Text direction. Unset auto-detects from `locale`.",
+      "글자 방향입니다. 지정하지 않으면 `locale`에서 자동 감지합니다."
+    ),
+    control: "inline-radio" as const,
+    options: ["ltr", "rtl"],
+    table: {
+      category: "Localization",
+      type: { summary: '"ltr" | "rtl"' },
+      defaultValue: { summary: "from locale" }
+    }
+  },
   labels: {
     description: bi(
       "Override Hour, Min, and AM/PM accessibility/visible labels.",
@@ -79,6 +92,74 @@ export const timePickerPanelArgTypes = {
 
 const sharedPickerArgTypes = {
   ...timePickerPanelArgTypes,
+  calendar: {
+    description: bi(
+      "Calendar system rendered through `Intl.DateTimeFormat` (12 options).",
+      "`Intl.DateTimeFormat`으로 표시하는 달력 체계(12종)입니다."
+    ),
+    control: "select" as const,
+    options: [
+      "gregory",
+      "buddhist",
+      "japanese",
+      "roc",
+      "persian",
+      "islamic-umalqura",
+      "islamic-civil",
+      "hebrew",
+      "chinese",
+      "dangi",
+      "indian",
+      "ethiopic"
+    ],
+    table: {
+      category: "Localization",
+      type: { summary: "CalendarSystem" },
+      defaultValue: { summary: '"gregory"' }
+    }
+  },
+  numerals: {
+    description: bi(
+      "Digit system for the calendar and formatted date text.",
+      "달력과 날짜 문자열에 사용할 숫자 표기입니다."
+    ),
+    control: "select" as const,
+    options: ["latn", "arab", "arabext", "thai", "deva", "hanidec"],
+    table: { category: "Localization", type: { summary: "CalendarNumerals" } }
+  },
+  showWeekNumber: {
+    description: bi("Shows a week number column.", "주차 번호 열을 표시합니다."),
+    control: "boolean" as const,
+    table: {
+      category: "Localization",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  ISOWeek: {
+    description: bi(
+      "Uses ISO 8601 weeks (Monday start).",
+      "ISO 8601 주차(월요일 시작)를 사용합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Localization",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
+  weekendDays: {
+    description: bi(
+      "Weekdays (`0` = Sunday) marked with `data-weekend`.",
+      "`data-weekend`를 붙일 요일(`0` = 일요일)입니다."
+    ),
+    control: "object" as const,
+    table: {
+      category: "Localization",
+      type: { summary: "readonly number[]" },
+      defaultValue: { summary: "from locale" }
+    }
+  },
   displayFormat: {
     description: bi(
       "Custom `date-fns` format string for the header summary.",
@@ -388,6 +469,19 @@ export const dateTimePickerPanelArgTypes = {
 
 export const dateTimePickerArgTypes = {
   ...sharedPickerArgTypes,
+  dateOrder: {
+    description: bi(
+      "Year/month/day order of the `editableTrigger` input; `auto` follows `locale`.",
+      "`editableTrigger` 입력의 연·월·일 순서입니다. `auto`는 `locale`을 따릅니다."
+    ),
+    control: "inline-radio" as const,
+    options: ["auto", "ymd", "mdy", "dmy"],
+    table: {
+      category: "Localization",
+      type: { summary: 'DateSegmentOrder | "auto"' },
+      defaultValue: { summary: '"ymd"' }
+    }
+  },
   value: {
     description: bi(
       "Controlled selected `Date` value (or `null` when empty).",

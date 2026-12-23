@@ -49,6 +49,12 @@ const enDocs: Record<DocSlug, DocContent> = {
               ["minuteStep / secondStep", "number", "1", "Minute/second interval (clamped integer between 1 and 30)."],
               ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "Smallest selectable unit; `showSeconds` enables 3-column HH:mm:ss selection."],
               ["locale", "Locale", "ko", "`date-fns` locale; automatically selects matching date format, dropdowns, placeholder, and labels."],
+              ["dir", '"ltr" | "rtl"', "from locale", "Text direction; forwarded to the trigger, Radix portals, and `DirectionProvider`."],
+              ["calendar", "CalendarSystem", '"gregory"', "One of 12 calendar systems rendered through `Intl.DateTimeFormat`."],
+              ["numerals", "CalendarNumerals", "-", "Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) for calendar and formatted date text."],
+              ["showWeekNumber / ISOWeek", "boolean", "false", "Week number column; `ISOWeek` switches to ISO 8601 weeks starting on Monday."],
+              ["weekendDays", "readonly number[]", "from locale", "Days (`0` = Sunday) marked with `data-weekend`."],
+              ["dateOrder", '"ymd" | "mdy" | "dmy" | "auto"', '"ymd"', "Segment order of the `editableTrigger` / `DateTimeField` input; `auto` follows the locale."],
               ["displayFormat", "string", "auto", "Custom `date-fns` format string for trigger and panel summary."],
               ["timeZone / showTimeZone", "string / boolean", "- / false", "Zero-dependency IANA timezone conversion (`Intl.DateTimeFormat`) and badge display."],
               ["placeholder", "string", "auto by locale", "Trigger text shown when value is `null`."],
@@ -106,6 +112,66 @@ import { enUS } from "date-fns/locale";
         ]
       },
       {
+        id: "calendar-systems",
+        heading: "12 calendar systems",
+        blocks: [
+          {
+            kind: "p",
+            text: "Pass `calendar` to any picker or calendar panel. Conversion relies on the runtime's `Intl` (ICU) data, so no extra dependency is installed. The selected value is always a native `Date`."
+          },
+          {
+            kind: "table",
+            headers: ["calendar", "Name", "Months & years"],
+            rows: [
+              ["gregory", "Gregorian", "Default."],
+              ["buddhist", "Thai Buddhist", "Gregorian months, Buddhist Era years."],
+              ["japanese", "Japanese era", "Gregorian months, era names such as Reiwa."],
+              ["roc", "Republic of China (Minguo)", "Gregorian months, Minguo years."],
+              ["persian", "Persian (Solar Hijri)", "Native solar months."],
+              ["islamic-umalqura", "Islamic Umm al-Qura", "Native lunar months."],
+              ["islamic-civil", "Islamic civil (tabular)", "Native lunar months."],
+              ["hebrew", "Hebrew", "Native lunisolar months, including leap months."],
+              ["chinese", "Chinese", "Native lunisolar months."],
+              ["dangi", "Korean Dangi", "Native lunisolar months."],
+              ["indian", "Indian National (Saka)", "Native solar months."],
+              ["ethiopic", "Ethiopic", "13 native months."]
+            ]
+          },
+          {
+            kind: "p",
+            text: "`displayFormat` uses `date-fns`, so it always prints Gregorian dates. Time inputs, time columns, and `DateTimeField` segments also stay Gregorian with Latin digits."
+          },
+          {
+            kind: "code",
+            title: "PersianPicker.tsx",
+            code: `import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { faIR } from "date-fns/locale";
+
+<DateTimePicker locale={faIR} calendar="persian" numerals="arabext" />`
+          }
+        ]
+      },
+      {
+        id: "locales-rtl",
+        heading: "Locales & LTR/RTL",
+        blocks: [
+          {
+            kind: "p",
+            text: "Built-in label dictionaries cover 18 languages: `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, `es`, `fr`, `de`, `pt`, `it`, `ru`, `ar`, `he`, `fa`, `th`, `vi`, `tr`, `hi`. Other locales fall back to English labels; override any string with `labels`."
+          },
+          {
+            kind: "ul",
+            items: [
+              "`dir` is detected from the locale (Arabic, Hebrew, Persian, Urdu and other RTL languages) and can be forced with `dir=\"ltr\"` or `dir=\"rtl\"`.",
+              "The direction reaches the trigger wrapper, `PopoverContent` / `DialogContent`, and Radix `DirectionProvider`; spacing uses logical CSS properties and calendar chevrons are mirrored.",
+              "Numeric time inputs, time columns, and `DateTimeField` segments remain left-to-right so digits are never reordered.",
+              "`weekendDays` defaults by locale: Friday for Persian, Friday and Saturday for Hebrew and most Arabic regions, Saturday and Sunday otherwise.",
+              "Use `dateOrder=\"auto\"` to order `DateTimeField` segments the way the locale writes dates."
+            ]
+          }
+        ]
+      },
+      {
         id: "keyboard",
         heading: "Keyboard & interaction",
         blocks: [
@@ -126,7 +192,7 @@ import { enUS } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, and `padTwoDigits`."
+            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, and `createCalendarFormatters`."
           }
         ]
       }
@@ -332,7 +398,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Automated scenarios run on Vitest across 6 Gherkin `.feature` suites (`@amiceli/vitest-cucumber`), `axe-core` accessibility audits, and `shadcn` registry synchronization checks under `tests/specs/`."
+            text: "Automated scenarios run on Vitest across 7 Gherkin `.feature` suites (`@amiceli/vitest-cucumber`), `axe-core` accessibility audits, and `shadcn` registry synchronization checks under `tests/specs/`."
           },
           {
             kind: "ul",
@@ -340,6 +406,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
               "`date-time-domain.feature`: runs in Node covering hour cycles, noon/midnight boundaries, leap years, clamping, time constraints, granularity, IANA DST timezone conversion, and KO/EN `formatDateTimeDisplay`.",
               "`date-time-picker-popover.feature` · `date-time-picker-dialog-and-keyboard.feature`: cover preview-before-confirm, cancel rollback, `Dialog`, `hideTrigger`, keyboard stepping, blur restore, custom `DayButton`, and portal forwarding.",
               "`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: cover presets, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, seconds/granularity, `mode=\"auto\"`, 10 themes, and 5 variants.",
+              "`date-time-picker-i18n-rtl.feature` · `calendar-systems.spec.ts`: cover locale labels, calendar systems, numerals, and RTL behavior.",
               "`date-time-picker-a11y.spec.tsx` & `registry.spec.ts`: verify 0 `axe-core` ARIA violations across all components and keep `public/r/*.json` synchronized with `registry.json`."
             ]
           }
@@ -351,7 +418,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, and `/r/*.json` registry endpoints."
+            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, and Japanese era with ISO week numbers."
           }
         ]
       },
@@ -361,7 +428,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Mutation runs execute via `@stryker-mutator/vitest-runner` and `@stryker-mutator/typescript-checker` (`break: 80`, domain score **95.44% total / 96.07% covered**). Static Tailwind class maps live in `date-time-picker.styles.ts` and are excluded so scores reflect behavioral logic only."
+            text: "Mutation runs execute via `@stryker-mutator/vitest-runner` and `@stryker-mutator/typescript-checker` (`break: 80`, domain score **95.44% total / 96.07% covered** as measured for v1.3.1). Static Tailwind class maps live in `date-time-picker.styles.ts` and are excluded so scores reflect behavioral logic only."
           }
         ]
       },
@@ -410,6 +477,12 @@ const koDocs: Record<DocSlug, DocContent> = {
               ["minuteStep / secondStep", "number", "1", "분/초 선택 간격(1~30 정수 범위로 보정)."],
               ["granularity / showSeconds", '"day" | "hour" | "minute" | "second" / boolean', '"minute" / false', "최소 선택 단위 제어. `showSeconds`로 HH:mm:ss 3컬럼 선택 활성화."],
               ["locale", "Locale", "ko", "`date-fns` 로케일. 날짜 포맷·월 드롭다운·placeholder·라벨 기본 언어가 자동으로 맞춰집니다."],
+              ["dir", '"ltr" | "rtl"', "로케일 자동", "글자 방향. 트리거, Radix 포털, `DirectionProvider`까지 전달됩니다."],
+              ["calendar", "CalendarSystem", '"gregory"', "`Intl.DateTimeFormat`으로 표시하는 12종 달력 체계."],
+              ["numerals", "CalendarNumerals", "-", "달력과 날짜 문자열의 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등)."],
+              ["showWeekNumber / ISOWeek", "boolean", "false", "주차 열 표시. `ISOWeek`는 월요일 시작 ISO 8601 주차를 사용합니다."],
+              ["weekendDays", "readonly number[]", "로케일 자동", "`data-weekend`를 붙일 요일(`0` = 일요일)."],
+              ["dateOrder", '"ymd" | "mdy" | "dmy" | "auto"', '"ymd"', "`editableTrigger` / `DateTimeField`의 연·월·일 순서. `auto`는 로케일을 따릅니다."],
               ["displayFormat", "string", "자동", "트리거 및 패널 요약 영역의 커스텀 포맷 문자열."],
               ["timeZone / showTimeZone", "string / boolean", "- / false", "외부 패키지 없는 IANA 타임존 변환(`Intl.DateTimeFormat`) 및 배지 표시."],
               ["placeholder", "string", "로케일 자동", "값이 `null`일 때 트리거 버튼에 표시할 문구."],
@@ -467,6 +540,66 @@ import { ko } from "date-fns/locale";
         ]
       },
       {
+        id: "calendar-systems",
+        heading: "12종 달력 체계",
+        blocks: [
+          {
+            kind: "p",
+            text: "피커와 달력 패널에 `calendar`를 전달하세요. 런타임의 `Intl`(ICU) 데이터를 사용하므로 추가 의존성이 없으며, 선택 값은 항상 표준 `Date`입니다."
+          },
+          {
+            kind: "table",
+            headers: ["calendar", "이름", "월·연도 구조"],
+            rows: [
+              ["gregory", "그레고리력", "기본값."],
+              ["buddhist", "태국 불기", "그레고리력 월, 불기 연도."],
+              ["japanese", "일본 연호", "그레고리력 월, 레이와 등 연호 표기."],
+              ["roc", "민국력", "그레고리력 월, 민국 연도."],
+              ["persian", "페르시아력(태양 히즈라)", "고유 태양력 월."],
+              ["islamic-umalqura", "이슬람력(움 알쿠라)", "고유 태음력 월."],
+              ["islamic-civil", "이슬람력(표준 산술)", "고유 태음력 월."],
+              ["hebrew", "히브리력", "윤달을 포함한 태음태양력 월."],
+              ["chinese", "중국 음력", "태음태양력 월."],
+              ["dangi", "단기 음력", "태음태양력 월."],
+              ["indian", "인도 국정력(사카)", "고유 태양력 월."],
+              ["ethiopic", "에티오피아력", "13개월 체계."]
+            ]
+          },
+          {
+            kind: "p",
+            text: "`displayFormat`은 `date-fns`를 사용하므로 항상 그레고리력으로 출력합니다. 시간 입력란·시간 컬럼·`DateTimeField` 세그먼트도 그레고리력과 라틴 숫자를 유지합니다."
+          },
+          {
+            kind: "code",
+            title: "PersianPicker.tsx",
+            code: `import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { faIR } from "date-fns/locale";
+
+<DateTimePicker locale={faIR} calendar="persian" numerals="arabext" />`
+          }
+        ]
+      },
+      {
+        id: "locales-rtl",
+        heading: "로케일과 LTR/RTL",
+        blocks: [
+          {
+            kind: "p",
+            text: "18개 언어의 기본 라벨 사전을 내장합니다: `ko`, `en`, `ja`, `zh-CN`, `zh-TW`, `es`, `fr`, `de`, `pt`, `it`, `ru`, `ar`, `he`, `fa`, `th`, `vi`, `tr`, `hi`. 그 외 로케일은 영어 라벨을 사용하며 모든 문구는 `labels`로 재정의할 수 있습니다."
+          },
+          {
+            kind: "ul",
+            items: [
+              "`dir`은 로케일(아랍어, 히브리어, 페르시아어, 우르두어 등)에서 자동 감지하며 `dir=\"ltr\"` / `dir=\"rtl\"`로 강제할 수 있습니다.",
+              "방향은 트리거 래퍼, `PopoverContent` / `DialogContent`, Radix `DirectionProvider`까지 전달되며 간격은 CSS 논리 속성을 사용하고 달력 화살표는 좌우 반전됩니다.",
+              "숫자 시간 입력란, 시간 컬럼, `DateTimeField` 세그먼트는 숫자 순서가 뒤바뀌지 않도록 LTR을 유지합니다.",
+              "`weekendDays` 기본값은 로케일을 따릅니다. 페르시아어는 금요일, 히브리어와 대부분의 아랍 지역은 금·토요일, 그 외는 토·일요일입니다.",
+              "`dateOrder=\"auto\"`를 사용하면 `DateTimeField`의 연·월·일 순서가 로케일 표기를 따릅니다."
+            ]
+          }
+        ]
+      },
+      {
         id: "keyboard",
         heading: "키보드 및 경계값 동작",
         blocks: [
@@ -487,7 +620,7 @@ import { ko } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`."
+            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`."
           }
         ]
       }
@@ -693,7 +826,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`@amiceli/vitest-cucumber` 기반 6개 Gherkin 명세(`tests/features/`)와 `axe-core` 접근성 감사, `shadcn` 레지스트리 동기화 검증(`tests/specs/`)으로 전체 동작을 검증합니다."
+            text: "`@amiceli/vitest-cucumber` 기반 7개 Gherkin 명세(`tests/features/`)와 `axe-core` 접근성 감사, `shadcn` 레지스트리 동기화 검증(`tests/specs/`)으로 전체 동작을 검증합니다."
           },
           {
             kind: "ul",
@@ -701,6 +834,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
               "`date-time-domain.feature`: Node 환경에서 12/24시간제, 정오/자정 경계값, 윤년, 클램핑, 시간 제약, 단위 정규화, IANA 서머타임(DST) 타임존 변환, 한/영 `formatDateTimeDisplay` 검증.",
               "`date-time-picker-popover.feature` · `date-time-picker-dialog-and-keyboard.feature`: 확인 전 미리보기, 취소 복원, `Dialog`, `hideTrigger`, 키보드 증감·복원, 커스텀 `DayButton`, 포털 전달 검증.",
               "`date-time-picker-enhancements.feature` · `date-time-picker-v12.feature` · `date-time-picker-design.feature`: 프리셋, `needConfirm`, `DateTimeField`, `DateTimeRangePicker`, 초(s)/단위 제어, `mode=\"auto\"`, 10종 테마 및 5종 외형 검증.",
+              "`date-time-picker-i18n-rtl.feature` · `calendar-systems.spec.ts`: 로케일 라벨, 달력 체계, 숫자 표기, RTL 동작 검증.",
               "`date-time-picker-a11y.spec.tsx` · `registry.spec.ts`: 전 컴포넌트 `axe-core` ARIA 위반 0건 및 `registry.json` ↔ `public/r/*.json` 동기화 검증."
             ]
           }
@@ -712,7 +846,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅 및 `/r/*.json` 엔드포인트를 검증합니다."
+            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차를 검증합니다."
           }
         ]
       },
@@ -722,7 +856,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`@stryker-mutator/vitest-runner`와 `@stryker-mutator/typescript-checker`(`break: 80`, 도메인 점수 **95.44% total / 96.07% covered**)로 검증합니다. 정적 스타일 맵은 `date-time-picker.styles.ts`로 분리해 순수 동작 로직의 검증 강도를 측정합니다."
+            text: "`@stryker-mutator/vitest-runner`와 `@stryker-mutator/typescript-checker`(`break: 80`, v1.3.1 측정 도메인 점수 **95.44% total / 96.07% covered**)로 검증합니다. 정적 스타일 맵은 `date-time-picker.styles.ts`로 분리해 순수 동작 로직의 검증 강도를 측정합니다."
           }
         ]
       },

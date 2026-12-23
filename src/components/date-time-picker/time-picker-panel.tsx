@@ -4,6 +4,7 @@ import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { getLocaleDirection, type TextDirection } from "@/lib/calendar-systems";
 import {
   clampDateTime,
   generateHourOptions,
@@ -51,6 +52,7 @@ export interface TimePickerPanelProps {
   secondStep?: number;
   hideMinutes?: boolean;
   locale?: Locale;
+  dir?: TextDirection;
   labels?: TimePickerPanelLabels;
   minDate?: Date;
   maxDate?: Date;
@@ -72,6 +74,7 @@ export function TimePickerPanel({
   secondStep = 1,
   hideMinutes = false,
   locale = ko,
+  dir,
   labels,
   minDate,
   maxDate,
@@ -85,8 +88,9 @@ export function TimePickerPanel({
   const minuteLabel = labels?.minute ?? defaults.minute;
   const secondLabel = labels?.second ?? defaults.second;
   const meridiemLabel = labels?.meridiem ?? defaults.meridiem;
-  const amLabel = labels?.am ?? "AM";
-  const pmLabel = labels?.pm ?? "PM";
+  const amLabel = labels?.am ?? defaults.am;
+  const pmLabel = labels?.pm ?? defaults.pm;
+  const resolvedDir = dir ?? getLocaleDirection(locale);
   const listSuffix = defaults.listSuffix;
 
   const preserveSeconds = showSeconds;
@@ -333,6 +337,7 @@ export function TimePickerPanel({
   return (
     <div
       data-slot="time-picker-panel"
+      dir={resolvedDir}
       className={cn(
         showSeconds ? styles.timePanelRootWide : styles.timePanelRoot,
         className
@@ -343,7 +348,7 @@ export function TimePickerPanel({
         data-slot="time-picker-inputs"
         className={styles.timeInputsSection}
       >
-        <div className={styles.timeInputsRow}>
+        <div dir="ltr" className={styles.timeInputsRow}>
           <div className={styles.timeSegmentGroup}>
             <span className={styles.timeSegmentLabel}>{hourLabel}</span>
             <Input
@@ -457,6 +462,7 @@ export function TimePickerPanel({
 
       <div
         data-slot="time-picker-columns"
+        dir="ltr"
         className={
           visibleColumns === 3
             ? styles.timeColumnsWrapper3
@@ -467,7 +473,7 @@ export function TimePickerPanel({
       >
         <div className={styles.timeColumn}>
           <span className={styles.timeColumnHeader}>{hourLabel}</span>
-          <ScrollArea className={styles.timeScrollArea}>
+          <ScrollArea dir={resolvedDir} className={styles.timeScrollArea}>
             <div
               ref={hourListRef}
               role="group"
@@ -517,7 +523,7 @@ export function TimePickerPanel({
         {!hideMinutes && (
           <div className={styles.timeColumn}>
             <span className={styles.timeColumnHeader}>{minuteLabel}</span>
-            <ScrollArea className={styles.timeScrollArea}>
+            <ScrollArea dir={resolvedDir} className={styles.timeScrollArea}>
               <div
                 ref={minuteListRef}
                 role="group"
@@ -563,7 +569,7 @@ export function TimePickerPanel({
         {showSeconds && (
           <div className={styles.timeColumn}>
             <span className={styles.timeColumnHeader}>{secondLabel}</span>
-            <ScrollArea className={styles.timeScrollArea}>
+            <ScrollArea dir={resolvedDir} className={styles.timeScrollArea}>
               <div
                 ref={secondListRef}
                 role="group"

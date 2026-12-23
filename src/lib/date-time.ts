@@ -1,5 +1,10 @@
 import { format, startOfDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
+import {
+  buildCalendarLocaleTag,
+  type CalendarNumerals,
+  type CalendarSystem
+} from "./calendar-systems";
 
 export type HourCycle = 12 | 24;
 export type Meridiem = "AM" | "PM";
@@ -498,6 +503,37 @@ function getDefaultFormatString(
     : "MMM d, yyyy (EEE) hh:mm a";
 }
 
+function formatWithIntl(
+  date: Date,
+  localeTag: string,
+  hourCycle: HourCycle,
+  granularity: DateTimeGranularity,
+  timeZone?: string
+): string {
+  const options: Intl.DateTimeFormatOptions = {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    weekday: "short",
+    timeZone
+  };
+  if (granularity !== "day") {
+    options.hour = "2-digit";
+    options.hourCycle = hourCycle === 24 ? "h23" : "h12";
+    if (granularity !== "hour") options.minute = "2-digit";
+    if (granularity === "second") options.second = "2-digit";
+  }
+  try {
+    return new Intl.DateTimeFormat(localeTag, options).format(date);
+  } catch {
+    // An unknown time zone falls back to the local one.
+    return new Intl.DateTimeFormat(localeTag, {
+      ...options,
+      timeZone: undefined
+    }).format(date);
+  }
+}
+
 export function formatDateTimeDisplay(
   date: Date,
   options?: {
@@ -507,6 +543,8 @@ export function formatDateTimeDisplay(
     granularity?: DateTimeGranularity;
     timeZone?: string;
     showTimeZone?: boolean;
+    calendar?: CalendarSystem;
+    numerals?: CalendarNumerals;
   }
 ): string {
   if (!isValidDate(date)) {
@@ -515,12 +553,35 @@ export function formatDateTimeDisplay(
   const locale = options?.locale ?? ko;
   const hourCycle = options?.hourCycle ?? 12;
   const granularity = options?.granularity ?? "minute";
-  const displayDate = options?.timeZone
-    ? toZonedWallDate(date, options.timeZone)
-    : date;
-  const formatStr =
-    options?.formatStr ?? getDefaultFormatString(locale, hourCycle, granularity);
-  const formatted = format(displayDate, formatStr, { locale });
+  const calendar = options?.calendar ?? "gregory";
+  const useIntl =
+    !options?.formatStr &&
+    (calendar !== "gregory" ||
+      Boolean(options?.numerals) ||
+      !(isKoreanLocale(locale) || /^en\b/i.test(locale.code ?? "")));
+
+  let formatted: string;
+  if (useIntl) {
+    formatted = formatWithIntl(
+      date,
+      buildCalendarLocaleTag(
+        locale.code ?? "en-US",
+        calendar,
+        options?.numerals
+      ),
+      hourCycle,
+      granularity,
+      options?.timeZone
+    );
+  } else {
+    const displayDate = options?.timeZone
+      ? toZonedWallDate(date, options.timeZone)
+      : date;
+    const formatStr =
+      options?.formatStr ??
+      getDefaultFormatString(locale, hourCycle, granularity);
+    formatted = format(displayDate, formatStr, { locale });
+  }
 
   if (options?.timeZone && options.showTimeZone) {
     const tzName = getTimeZoneShortName(date, options.timeZone, locale);

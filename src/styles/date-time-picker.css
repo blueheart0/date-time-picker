@@ -407,13 +407,13 @@
 }
 
 [data-slot="calendar-day-button"][data-range-start="true"]:not([data-range-end="true"]) {
-  border-top-right-radius: 0;
-  border-bottom-right-radius: 0;
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
 }
 
 [data-slot="calendar-day-button"][data-range-end="true"]:not([data-range-start="true"]) {
-  border-top-left-radius: 0;
-  border-bottom-left-radius: 0;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
 }
 
 [data-slot="calendar-day-button"]:not([data-selected="true"]):not([data-range-middle="true"]):hover {

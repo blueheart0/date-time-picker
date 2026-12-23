@@ -2,6 +2,22 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.4.0 — Unreleased
+
+### Added
+- `calendar` prop (Buddhist, Japanese, ROC, Persian, Islamic, Hebrew, Chinese, Dangi, Indian, Ethiopic) and `numerals` prop, built on `Intl.DateTimeFormat` with no new runtime dependencies.
+- `dir`, `showWeekNumber`, `ISOWeek`, `weekendDays` and `dateOrder` props, plus locale helpers such as `getLocaleDirection` and `getLocaleWeekendDays`.
+- Built-in labels for 16 additional languages.
+- Demo playground controls and presets for locale, calendar system, text direction, numerals, and ISO week numbers.
+- `Internationalization` Storybook stories and argTypes for the new props.
+- Three Playwright Chromium E2E tests: Arabic RTL (Umm al-Qura), Persian RTL, and Japanese era with week numbers.
+- English and Korean documentation for calendar systems, label languages, and LTR/RTL behavior.
+
+### Changed
+- Locales other than Korean and English are now formatted with `Intl.DateTimeFormat` unless `displayFormat` is set.
+- `DateTimeField` year/month/day `aria-label`s are localized (Korean, the default locale, now reads `년`/`월`/`일`).
+- Right-to-left layout uses logical CSS properties.
+
 ## 1.3.1 — 2026-12-24
 
 ### Added

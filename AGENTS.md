@@ -4,7 +4,7 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.3.1` (npm provenance 서명 포함)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.4.0` (미배포 — 글로벌 i18n, 12종 달력 체계, LTR/RTL)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
 - **릴리스 태그**: `v1.0.0` (`eecadce`) ~ `v1.3.0` (npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
@@ -26,14 +26,15 @@
 | --- | --- |
 | `src/index.ts` | 라이브러리 공개 export 진입점 |
 | `src/lib/date-time.ts` | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터 |
+| `src/lib/calendar-systems.ts` | 12종 달력 체계, 숫자 표기, 텍스트 방향·주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음) |
 | `src/styles/globals.css`, `date-time-picker.css` | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]` |
 | `src/components/ui/calendar.tsx` | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`) |
 | `src/components/date-time-picker/` | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리 |
 | `registry.json`, `scripts/build-registry.mjs`, `public/r/` | `shadcn` CLI 커스텀 레지스트리 매니페스트·빌더 및 정적 JSON 산출물 |
-| `src/demo/` | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `site.css`) |
+| `src/demo/` | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `intl.ts`, `site.css`) |
 | `scripts/assemble-pages.mjs` | 데모·문서·레지스트리·Storybook 통합 조립 및 `404.html`/`.nojekyll` 생성 |
 | `.storybook/` | Storybook 11 설정 (`main.ts` `remark-gfm`, `preview.tsx`, `preview.css` 표 격리) |
-| `src/stories/` | 한/영 MDX 가이드, 테마/커스터마이징/플레이그라운드 스토리 |
+| `src/stories/` | 한/영 MDX 가이드(`docs/`), 국제화/테마/커스터마이징/플레이그라운드 스토리 |
 | `tests/features/`, `tests/specs/` | Gherkin `.feature`, Vitest BDD 스텝, `axe-core` a11y, 레지스트리 검증 |
 | `e2e/`, `playwright.config.ts` | Playwright Chromium 실브라우저 E2E 테스트 |
 | `.github/workflows/` | `ci.yml`, `deploy-pages.yml`, `release.yml` |
@@ -66,7 +67,8 @@ pnpm run test:mutation         # 도메인 + UI 전체 뮤테이션 테스트
 5. **Storybook 11 MDX 표 및 CSS 격리**:
    - `.storybook/main.ts`의 `mdxLoaderOptions`에서 `remark-gfm@4.0.1` 중복 등록 방지 체크를 유지하세요.
    - `.storybook/preview.css`의 `.sbdocs.sbdocs-content` 문서용 표/리스트 스타일은 반드시 `:not(.docs-story *):not(.docblock-argstable)` 스코프로 격리해 `<Canvas>` 내 `react-day-picker` 달력(`table.rdp-month_grid`)이 깨지지 않게 유지하세요.
-6. **차기 npm 배포 절차**:
+6. **국제화·RTL 규칙**: 간격·위치는 CSS 논리 속성(`ps-*`, `pe-*`, `start-*`, `end-*`)을 사용하고, `dir`은 트리거와 Radix 포털 양쪽에 전달하세요. 숫자 시간 입력·컬럼·`DateTimeField` 세그먼트는 `dir="ltr"`을 유지합니다. 데모 플레이그라운드의 기본 상태는 `gregory`·사이트 언어 로케일이어야 하며 `demo-*` `data-testid`는 E2E가 사용합니다.
+7. **차기 npm 배포 절차**:
    - `package.json` 버전 범프 및 `CHANGELOG.md` / `CHANGELOG.ko.md` 갱신 후 `master`에 푸시
    - GitHub Actions 수동 디스패치 실행 (`environment: npm`에 `NPM_TOKEN` 등록 완료):
      ```bash

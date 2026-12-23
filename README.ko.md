@@ -60,21 +60,88 @@ export function AppointmentField() {
 />
 ```
 
+## 국제화 (v1.4.0)
+
+```tsx
+import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { arSA, de, faIR, ja } from "date-fns/locale";
+
+// 오른쪽→왼쪽 방향은 로케일에서 자동 감지
+<DateTimePicker locale={arSA} calendar="islamic-umalqura" numerals="arab" />
+<DateTimePicker locale={faIR} calendar="persian" numerals="arabext" />
+
+// 일본 연호
+<DateTimePicker locale={ja} calendar="japanese" />
+
+// ISO 주차, 주말 지정, 인라인 입력의 로케일 날짜 순서
+<DateTimePicker
+  locale={de}
+  showWeekNumber
+  ISOWeek
+  weekendDays={[0, 6]}
+  editableTrigger
+  dateOrder="auto"
+/>
+```
+
+### 내장 라벨 언어 (18개)
+
+| 코드 | 언어 | 코드 | 언어 | 코드 | 언어 |
+| --- | --- | --- | --- | --- | --- |
+| `ko` | 한국어 | `fr` | 프랑스어 | `he` | 히브리어 |
+| `en` | 영어 | `de` | 독일어 | `fa` | 페르시아어 |
+| `ja` | 일본어 | `pt` | 포르투갈어 | `th` | 태국어 |
+| `zh-CN` | 중국어(간체) | `it` | 이탈리아어 | `vi` | 베트남어 |
+| `zh-TW` | 중국어(번체) | `ru` | 러시아어 | `tr` | 튀르키예어 |
+| `es` | 스페인어 | `ar` | 아랍어 | `hi` | 힌디어 |
+
+그 외 로케일은 영어 라벨을 사용합니다. 모든 문구는 `labels`로 재정의할 수 있습니다.
+
+### 달력 체계 (12종, 추가 의존성 없음)
+
+| `calendar` | 이름 | `calendar` | 이름 |
+| --- | --- | --- | --- |
+| `gregory` (기본) | 그레고리력 | `islamic-civil` | 이슬람 산술력 |
+| `buddhist` | 태국 불기 | `hebrew` | 히브리력 |
+| `japanese` | 일본 연호 | `chinese` | 중국 음력 |
+| `roc` | 민국력 | `dangi` | 단기 음력 |
+| `persian` | 페르시아력 | `indian` | 인도 국정력 |
+| `islamic-umalqura` | 움 알쿠라력 | `ethiopic` | 에티오피아력 |
+
+### 관련 Props
+
+| Prop | 기본값 | 설명 |
+| --- | --- | --- |
+| `numerals` | 미지정 | 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등) |
+| `showWeekNumber` / `ISOWeek` | `false` | 주차 열 표시, ISO 8601(월요일 시작) 주차 |
+| `weekendDays` | 로케일 자동 | `data-weekend`를 붙일 요일(`0` = 일요일) |
+| `dir` | 로케일 자동 | `"ltr"` 또는 `"rtl"` |
+| `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` 순서. `"auto"`는 로케일을 따름 |
+
+달력은 런타임의 `Intl`(ICU) 데이터로 표시하며 값은 표준 `Date`입니다. `displayFormat`, 시간 입력란, `DateTimeField` 세그먼트는 그레고리력과 라틴 숫자를 유지합니다.
+
+### LTR / RTL
+
+- 아랍어, 히브리어, 페르시아어, 우르두어 등 RTL 로케일의 `dir`을 자동 감지합니다.
+- 트리거, Popover/Dialog 포털, Radix `DirectionProvider`에 모두 적용합니다.
+- CSS 논리 속성으로 배치하며 달력 화살표는 좌우 반전됩니다.
+- 시간 입력란, 시간 컬럼, `DateTimeField` 세그먼트는 LTR을 유지합니다.
+
 ## 핵심 기능
 
 - **Popover · Dialog · Auto · Range · Field 지원**: 기본 `mode="popover"`, 모달 `mode="dialog"`, 반응형 `mode="auto"`, 외부 제어 `hideTrigger`, 인라인 세그먼트 입력 `DateTimeField` / `editableTrigger`, 2개월 범위 선택 `DateTimeRangePicker`.
 - **단독 임베딩 패널**: 오버레이 없이 `DateTimePickerPanel`, `TimePickerPanel`을 직접 조합해 사용 가능.
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.
 - **유연한 제약 조건 및 폼 통합**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable`(`Backspace`/`Delete` 초기화 포함), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, 주입 가능한 `nowProvider`.
-- **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 한/영 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
-- **검증된 도메인 로직 및 전방위 품질 게이트**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 서머타임(DST) 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD + `axe-core` + 레지스트리 테스트(107건), Playwright Chromium 실브라우저 E2E(6건), StrykerJS 뮤테이션 테스트(95.44% total / 96.07% covered)로 검증.
+- **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 18개 언어 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
+- **검증된 도메인 로직 및 전방위 품질 게이트**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 서머타임(DST) 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD + `axe-core` + 레지스트리 테스트, Playwright Chromium 실브라우저 E2E(9건), StrykerJS 뮤테이션 테스트(v1.3.1 측정 95.44% total / 96.07% covered)로 검증.
 
 ## 문서
 
 - [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
 - [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
 - [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
-- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리(107건), Playwright Chromium E2E(6건), StrykerJS 뮤테이션 테스트(95.44%), `publint`/`attw`, 릴리스 파이프라인
+- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(9건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [shadcn 레지스트리](https://blueheart0.github.io/date-time-picker/r/registry.json) — `npx shadcn@latest add` 소스 직접 설치
 - [변경 이력](./CHANGELOG.ko.md)

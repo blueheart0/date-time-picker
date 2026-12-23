@@ -27,6 +27,24 @@ export {
   type TimePickerPanelProps
 } from "./time-picker-panel";
 export {
+  buildCalendarLocaleTag,
+  createCalendarDateLibOverrides,
+  createCalendarFormatters,
+  getCalendarDateParts,
+  getLocaleDateSegmentOrder,
+  getLocaleDefaultCalendar,
+  getLocaleDirection,
+  getLocaleWeekendDays,
+  type CalendarDateParts,
+  type CalendarNumerals,
+  type CalendarSystem,
+  type DateSegmentOrder,
+  type TextDirection
+} from "@/lib/calendar-systems";
+export {
+  DEFAULT_LOCALE_LABELS,
+  resolveDefaultLabels,
+  type ResolvedDefaultLabels,
   dtpDayShapeClassMap,
   dtpDensityClassMap,
   dtpHeaderVariantClassMap,

@@ -4,6 +4,12 @@ import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Calendar, type CalendarDayButton } from "@/components/ui/calendar";
 import {
+  getLocaleDirection,
+  type CalendarNumerals,
+  type CalendarSystem,
+  type TextDirection
+} from "@/lib/calendar-systems";
+import {
   clampDateTime,
   formatDateTimeDisplay,
   fromZonedWallDate,
@@ -70,6 +76,12 @@ export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   showSeconds?: boolean;
   secondStep?: number;
   locale?: Locale;
+  dir?: TextDirection;
+  calendar?: CalendarSystem;
+  numerals?: CalendarNumerals;
+  showWeekNumber?: boolean;
+  ISOWeek?: boolean;
+  weekendDays?: readonly number[];
   displayFormat?: string;
   timeZone?: string;
   showTimeZone?: boolean;
@@ -103,6 +115,12 @@ export function DateTimePickerPanel({
   showSeconds = false,
   secondStep = 1,
   locale = ko,
+  dir,
+  calendar,
+  numerals,
+  showWeekNumber,
+  ISOWeek,
+  weekendDays,
   displayFormat,
   timeZone,
   showTimeZone = false,
@@ -133,6 +151,7 @@ export function DateTimePickerPanel({
   classNames
 }: DateTimePickerPanelProps) {
   const defaults = resolveDefaultLabels(locale);
+  const resolvedDir = dir ?? getLocaleDirection(locale);
   const designProps: DateTimePickerDesignProps = {
     theme,
     density,
@@ -253,15 +272,14 @@ export function DateTimePickerPanel({
     hourCycle,
     granularity: resolvedGranularity,
     timeZone,
-    showTimeZone
+    showTimeZone,
+    calendar,
+    numerals
   });
 
-  const startMonth = wallMinDate
-    ? new Date(wallMinDate.getFullYear(), wallMinDate.getMonth(), 1)
-    : new Date(draft.getFullYear() - 50, 0, 1);
-  const endMonth = wallMaxDate
-    ? new Date(wallMaxDate.getFullYear(), wallMaxDate.getMonth(), 1)
-    : new Date(draft.getFullYear() + 50, 11, 1);
+  // DayPicker snaps these to month bounds in the active calendar.
+  const startMonth = wallMinDate ?? new Date(draft.getFullYear() - 50, 0, 1);
+  const endMonth = wallMaxDate ?? new Date(draft.getFullYear() + 50, 11, 1);
 
   const CustomHeader = components?.Header;
   const CustomFooter = components?.Footer;
@@ -270,6 +288,7 @@ export function DateTimePickerPanel({
   return (
     <div
       data-slot="date-time-picker-panel"
+      dir={resolvedDir}
       {...designAttrs}
       style={style}
       className={cn(
@@ -319,6 +338,12 @@ export function DateTimePickerPanel({
           <Calendar
             mode="single"
             locale={locale}
+            dir={resolvedDir}
+            calendar={calendar}
+            numerals={numerals}
+            showWeekNumber={showWeekNumber}
+            ISOWeek={ISOWeek}
+            weekendDays={weekendDays}
             weekStartsOn={weekStartsOn}
             numberOfMonths={numberOfMonths}
             captionLayout="dropdown"
@@ -349,6 +374,7 @@ export function DateTimePickerPanel({
             secondStep={secondStep}
             hideMinutes={resolvedGranularity === "hour"}
             locale={locale}
+            dir={resolvedDir}
             labels={labels}
             minDate={wallMinDate}
             maxDate={wallMaxDate}

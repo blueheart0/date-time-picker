@@ -162,6 +162,7 @@ const preview: Preview = {
           "DateTimeField",
           "DateTimePickerPanel",
           "TimePickerPanel",
+          "Internationalization",
           "Theming",
           [
             "Overview",

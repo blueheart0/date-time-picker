@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarRangeIcon, XIcon } from "lucide-react";
+import { Direction } from "radix-ui";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -17,6 +18,12 @@ import {
   PopoverContent,
   PopoverTrigger
 } from "@/components/ui/popover";
+import {
+  getLocaleDirection,
+  type CalendarNumerals,
+  type CalendarSystem,
+  type TextDirection
+} from "@/lib/calendar-systems";
 import {
   clampDateTime,
   formatDateTimeDisplay,
@@ -56,6 +63,7 @@ export interface DateTimeRangePreset {
 export interface DateTimeRangePickerLabels extends DateTimePickerLabels {
   rangeStart?: string;
   rangeEnd?: string;
+  rangeSeparator?: string;
 }
 
 export interface DateTimeRangePickerPanelProps
@@ -70,6 +78,12 @@ export interface DateTimeRangePickerPanelProps
   showSeconds?: boolean;
   secondStep?: number;
   locale?: Locale;
+  dir?: TextDirection;
+  calendar?: CalendarSystem;
+  numerals?: CalendarNumerals;
+  showWeekNumber?: boolean;
+  ISOWeek?: boolean;
+  weekendDays?: readonly number[];
   displayFormat?: string;
   timeZone?: string;
   showTimeZone?: boolean;
@@ -103,6 +117,12 @@ export function DateTimeRangePickerPanel({
   showSeconds = false,
   secondStep = 1,
   locale = ko,
+  dir,
+  calendar,
+  numerals,
+  showWeekNumber,
+  ISOWeek,
+  weekendDays,
   displayFormat,
   timeZone,
   showTimeZone = false,
@@ -135,6 +155,9 @@ export function DateTimeRangePickerPanel({
   const defaults = resolveDefaultLabels(locale);
   const startLabel = labels?.rangeStart ?? defaults.rangeStart;
   const endLabel = labels?.rangeEnd ?? defaults.rangeEnd;
+  const resolvedDir = dir ?? getLocaleDirection(locale);
+  const rangeSeparator =
+    labels?.rangeSeparator ?? (resolvedDir === "rtl" ? " ← " : " → ");
   const designProps: DateTimePickerDesignProps = {
     theme,
     density,
@@ -290,20 +313,20 @@ export function DateTimeRangePickerPanel({
           hourCycle,
           granularity: resolvedGranularity,
           timeZone,
-          showTimeZone
+          showTimeZone,
+          calendar,
+          numerals
         })
       : "-";
 
-  const startMonth = wallMinDate
-    ? new Date(wallMinDate.getFullYear(), wallMinDate.getMonth(), 1)
-    : new Date(month.getFullYear() - 50, 0, 1);
-  const endMonth = wallMaxDate
-    ? new Date(wallMaxDate.getFullYear(), wallMaxDate.getMonth(), 1)
-    : new Date(month.getFullYear() + 50, 11, 1);
+  // DayPicker snaps these to month bounds in the active calendar.
+  const startMonth = wallMinDate ?? new Date(month.getFullYear() - 50, 0, 1);
+  const endMonth = wallMaxDate ?? new Date(month.getFullYear() + 50, 11, 1);
 
   return (
     <div
       data-slot="date-time-range-picker-panel"
+      dir={resolvedDir}
       {...designAttrs}
       style={style}
       className={cn(
@@ -327,7 +350,9 @@ export function DateTimeRangePickerPanel({
             data-testid="datetime-range-summary"
             className={cn(styles.panelHeaderValue, classNames?.headerValue)}
           >
-            {formatEdge(draft.from)} → {formatEdge(draft.to)}
+            {formatEdge(draft.from)}
+            {rangeSeparator}
+            {formatEdge(draft.to)}
           </span>
         </div>
       )}
@@ -346,6 +371,12 @@ export function DateTimeRangePickerPanel({
           <Calendar
             mode="range"
             locale={locale}
+            dir={resolvedDir}
+            calendar={calendar}
+            numerals={numerals}
+            showWeekNumber={showWeekNumber}
+            ISOWeek={ISOWeek}
+            weekendDays={weekendDays}
             weekStartsOn={weekStartsOn}
             numberOfMonths={numberOfMonths}
             captionLayout="dropdown"
@@ -405,6 +436,7 @@ export function DateTimeRangePickerPanel({
               secondStep={secondStep}
               hideMinutes={resolvedGranularity === "hour"}
               locale={locale}
+              dir={resolvedDir}
               labels={labels}
               minDate={wallMinDate}
               maxDate={wallMaxDate}
@@ -510,6 +542,12 @@ export interface DateTimeRangePickerProps extends DateTimePickerDesignProps {
   showSeconds?: boolean;
   secondStep?: number;
   locale?: Locale;
+  dir?: TextDirection;
+  calendar?: CalendarSystem;
+  numerals?: CalendarNumerals;
+  showWeekNumber?: boolean;
+  ISOWeek?: boolean;
+  weekendDays?: readonly number[];
   displayFormat?: string;
   timeZone?: string;
   showTimeZone?: boolean;
@@ -556,6 +594,12 @@ export function DateTimeRangePicker({
   showSeconds = false,
   secondStep = 1,
   locale = ko,
+  dir,
+  calendar,
+  numerals,
+  showWeekNumber,
+  ISOWeek,
+  weekendDays,
   displayFormat,
   timeZone,
   showTimeZone = false,
@@ -588,6 +632,9 @@ export function DateTimeRangePicker({
   classNames
 }: DateTimeRangePickerProps) {
   const defaults = resolveDefaultLabels(locale);
+  const resolvedDir = dir ?? getLocaleDirection(locale);
+  const rangeSeparator =
+    labels?.rangeSeparator ?? (resolvedDir === "rtl" ? " ← " : " → ");
   const resolvedPlaceholder = placeholder ?? defaults.rangePlaceholder;
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
@@ -646,10 +693,12 @@ export function DateTimeRangePicker({
     hourCycle,
     granularity: resolvedGranularity,
     timeZone,
-    showTimeZone
+    showTimeZone,
+    calendar,
+    numerals
   };
   const triggerText = hasValue
-    ? `${currentValue.from ? formatDateTimeDisplay(currentValue.from, formatOptions) : "..."} → ${currentValue.to ? formatDateTimeDisplay(currentValue.to, formatOptions) : "..."}`
+    ? `${currentValue.from ? formatDateTimeDisplay(currentValue.from, formatOptions) : "..."}${rangeSeparator}${currentValue.to ? formatDateTimeDisplay(currentValue.to, formatOptions) : "..."}`
     : resolvedPlaceholder;
 
   const showClearButton = clearable && hasValue && !disabled && !readOnly;
@@ -708,6 +757,12 @@ export function DateTimeRangePicker({
       showSeconds={showSeconds}
       secondStep={secondStep}
       locale={locale}
+      dir={resolvedDir}
+      calendar={calendar}
+      numerals={numerals}
+      showWeekNumber={showWeekNumber}
+      ISOWeek={ISOWeek}
+      weekendDays={weekendDays}
       displayFormat={displayFormat}
       timeZone={timeZone}
       showTimeZone={showTimeZone}
@@ -734,6 +789,7 @@ export function DateTimeRangePicker({
   const triggerWrapper = (Trigger: typeof PopoverTrigger) => (
     <div
       data-slot="date-time-range-picker"
+      dir={resolvedDir}
       {...designAttrs}
       style={style}
       className={cn(
@@ -764,48 +820,55 @@ export function DateTimeRangePicker({
 
   if (resolvedMode === "dialog") {
     return (
-      <Dialog open={isOpen} onOpenChange={setOpenState}>
-        {triggerWrapper(DialogTrigger)}
-        <DialogContent
-          showCloseButton={false}
-          {...designAttrs}
-          style={style}
-          className={cn(
-            styles.dialogContent,
-            designClasses,
-            classNames?.content
-          )}
-        >
-          <DialogTitle className="sr-only">
-            {labels?.dialogTitle ?? defaults.dialogTitle}
-          </DialogTitle>
-          <DialogDescription className="sr-only">
-            {labels?.dialogDescription ?? defaults.dialogDescription}
-          </DialogDescription>
-          <div data-slot="date-time-picker-content" className="contents">
-            {panelElement}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <Direction.DirectionProvider dir={resolvedDir}>
+        <Dialog open={isOpen} onOpenChange={setOpenState}>
+          {triggerWrapper(DialogTrigger)}
+          <DialogContent
+            dir={resolvedDir}
+            showCloseButton={false}
+            {...designAttrs}
+            style={style}
+            className={cn(
+              styles.dialogContent,
+              designClasses,
+              classNames?.content
+            )}
+          >
+            <DialogTitle className="sr-only">
+              {labels?.dialogTitle ?? defaults.dialogTitle}
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              {labels?.dialogDescription ?? defaults.dialogDescription}
+            </DialogDescription>
+            <div data-slot="date-time-picker-content" className="contents">
+              {panelElement}
+            </div>
+          </DialogContent>
+        </Dialog>
+      </Direction.DirectionProvider>
     );
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={setOpenState}>
-      {triggerWrapper(PopoverTrigger)}
-      <PopoverContent
-        {...designAttrs}
-        style={style}
-        className={cn(
-          styles.popoverContent,
-          designClasses,
-          classNames?.content
-        )}
-      >
-        <div data-slot="date-time-picker-content" className="contents">
-          {panelElement}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <Direction.DirectionProvider dir={resolvedDir}>
+      <Popover open={isOpen} onOpenChange={setOpenState}>
+        {triggerWrapper(PopoverTrigger)}
+        <PopoverContent
+          dir={resolvedDir}
+          aria-label={labels?.dialogTitle ?? defaults.dialogTitle}
+          {...designAttrs}
+          style={style}
+          className={cn(
+            styles.popoverContent,
+            designClasses,
+            classNames?.content
+          )}
+        >
+          <div data-slot="date-time-picker-content" className="contents">
+            {panelElement}
+          </div>
+        </PopoverContent>
+      </Popover>
+    </Direction.DirectionProvider>
   );
 }

@@ -1,0 +1,345 @@
+import { addDays } from "date-fns";
+import { arSA, de, enUS, faIR, ja, ko, th } from "date-fns/locale";
+import { describe, expect, it } from "vitest";
+import { formatDateTimeDisplay } from "../../src/lib/date-time";
+import {
+  buildCalendarLocaleTag,
+  createCalendarDateLibOverrides,
+  createCalendarFormatters,
+  getCalendarDateParts,
+  getLocaleDateSegmentOrder,
+  getLocaleDefaultCalendar,
+  getLocaleDirection,
+  getLocaleWeekendDays,
+  type CalendarSystem
+} from "../../src/lib/calendar-systems";
+
+describe("locale helpers", () => {
+  it("resolves direction, weekend, calendar and segment order", () => {
+    expect(getLocaleDirection("ar-EG")).toBe("rtl");
+    expect(getLocaleDirection("ku-Arab")).toBe("rtl");
+    expect(getLocaleDirection("ku")).toBe("ltr");
+    expect(getLocaleDirection("ko")).toBe("ltr");
+    expect(getLocaleWeekendDays("ar-SA")).toEqual([5, 6]);
+    expect(getLocaleWeekendDays("ar-MA")).toEqual([0, 6]);
+    expect(getLocaleWeekendDays("fa-IR")).toEqual([5]);
+    expect(getLocaleDefaultCalendar("ar-SA")).toBe("islamic-umalqura");
+    expect(getLocaleDefaultCalendar("th")).toBe("buddhist");
+    expect(getLocaleDateSegmentOrder("ko")).toBe("ymd");
+    expect(getLocaleDateSegmentOrder("en-US")).toBe("mdy");
+    expect(getLocaleDateSegmentOrder("de")).toBe("dmy");
+  });
+
+  it("replaces existing unicode extensions", () => {
+    expect(
+      buildCalendarLocaleTag("th-TH-u-ca-buddhist", "gregory", "thai")
+    ).toBe("th-TH-u-ca-gregory-nu-thai");
+  });
+});
+
+describe("getLocaleDirection", () => {
+  it.each([
+    ["he", "rtl"],
+    ["iw-IL", "rtl"],
+    ["fa-IR", "rtl"],
+    ["ur", "rtl"],
+    ["az-Arab", "rtl"],
+    ["fa-Latn", "ltr"],
+    ["en-US", "ltr"],
+    ["", "ltr"]
+  ])("%s is %s", (tag, direction) => {
+    expect(getLocaleDirection(tag)).toBe(direction);
+  });
+
+  it("accepts locale objects and missing input", () => {
+    expect(getLocaleDirection(arSA)).toBe("rtl");
+    expect(getLocaleDirection({ code: "he" })).toBe("rtl");
+    expect(getLocaleDirection({})).toBe("ltr");
+    expect(getLocaleDirection(undefined)).toBe("ltr");
+  });
+});
+
+describe("getLocaleWeekendDays", () => {
+  it.each([
+    ["ar-SA", [5, 6]],
+    ["ar-MA", [0, 6]],
+    ["he", [5, 6]],
+    ["fa", [5]],
+    ["ko", [0, 6]]
+  ])("%s", (tag, days) => {
+    expect(getLocaleWeekendDays(tag)).toEqual(days);
+  });
+});
+
+describe("getLocaleDefaultCalendar", () => {
+  it.each([
+    ["fa", "persian"],
+    ["ar-SA", "islamic-umalqura"],
+    ["ar-EG", "gregory"],
+    ["he", "hebrew"],
+    ["th", "buddhist"],
+    ["ko", "gregory"]
+  ])("%s defaults to %s", (tag, calendar) => {
+    expect(getLocaleDefaultCalendar(tag)).toBe(calendar);
+  });
+});
+
+describe("getLocaleDateSegmentOrder", () => {
+  it.each([
+    ["ko", "ymd"],
+    ["en-US", "mdy"],
+    ["de", "dmy"]
+  ])("%s is %s", (tag, order) => {
+    expect(getLocaleDateSegmentOrder(tag)).toBe(order);
+  });
+
+  it("falls back for missing, malformed and unsupported codes", () => {
+    expect(getLocaleDateSegmentOrder(undefined)).toBe("ymd");
+    expect(getLocaleDateSegmentOrder("")).toBe("ymd");
+    // Malformed codes are read as en-US.
+    expect(getLocaleDateSegmentOrder("!!!")).toBe("mdy");
+    // Well-formed but unsupported codes use the static table.
+    expect(getLocaleDateSegmentOrder("zz-ZZ")).toBe("dmy");
+  });
+});
+
+describe("buildCalendarLocaleTag", () => {
+  it("appends calendar and numeral extensions", () => {
+    expect(buildCalendarLocaleTag("ko-KR")).toBe("ko-KR");
+    expect(buildCalendarLocaleTag("en_US")).toBe("en-US");
+    expect(buildCalendarLocaleTag("fa-IR", "persian", "arabext")).toBe(
+      "fa-IR-u-ca-persian-nu-arabext"
+    );
+    expect(buildCalendarLocaleTag("en-US", undefined, "thai")).toBe(
+      "en-US-u-nu-thai"
+    );
+  });
+
+  it("strips duplicate extensions", () => {
+    expect(
+      buildCalendarLocaleTag(
+        "ar-SA-u-ca-gregory-nu-latn",
+        "islamic-umalqura"
+      )
+    ).toBe("ar-SA-u-ca-islamic-umalqura");
+  });
+
+  it("falls back to en-US for malformed codes", () => {
+    expect(buildCalendarLocaleTag("!!!")).toBe("en-US");
+    expect(buildCalendarLocaleTag("", "hebrew")).toBe("en-US-u-ca-hebrew");
+  });
+});
+
+describe("createCalendarFormatters", () => {
+  const sample = new Date(2026, 4, 15);
+
+  it("keeps DayPicker defaults for plain Gregorian", () => {
+    expect(createCalendarFormatters(undefined, "en-US")).toEqual({});
+    expect(createCalendarFormatters("gregory", "en-US")).toEqual({});
+  });
+
+  it("formats Buddhist and ROC years", () => {
+    const buddhist = createCalendarFormatters("buddhist", "en-US");
+    expect(buddhist.formatCaption!(sample)).toContain("2569");
+    expect(buddhist.formatYearDropdown!(sample)).toContain("2569");
+
+    const roc = createCalendarFormatters("roc", "en-US");
+    expect(roc.formatYearDropdown!(sample)).toContain("115");
+  });
+
+  it("shows both Japanese eras for the 2019 transition year", () => {
+    const japanese = createCalendarFormatters("japanese", "en-US");
+    const transition = japanese.formatYearDropdown!(new Date(2019, 0, 1));
+    expect(transition).toContain("Heisei");
+    expect(transition).toContain("Reiwa");
+    expect(transition).toContain(" / ");
+
+    const single = japanese.formatYearDropdown!(new Date(2026, 0, 1));
+    expect(single).toContain("Reiwa");
+    expect(single).not.toContain(" / ");
+  });
+
+  it.each([
+    ["arab", "١٥"],
+    ["thai", "๑๕"],
+    ["hanidec", "一五"]
+  ] as const)("renders %s numerals", (numerals, day) => {
+    const formatters = createCalendarFormatters("gregory", "en-US", numerals);
+    expect(formatters.formatDay!(sample)).toBe(day);
+  });
+});
+
+describe.each([
+  { calendar: "hebrew" as const, sample: new Date(2024, 4, 15), year: 5784 },
+  { calendar: "chinese" as const, sample: new Date(2025, 4, 15), year: 2025 }
+])("$calendar leap year $year", ({ calendar, sample, year }) => {
+  const lib = createCalendarDateLibOverrides(calendar)!;
+  const first = lib.startOfYear!(sample);
+  const months = lib.eachMonthOfInterval!({
+    start: first,
+    end: lib.endOfYear!(sample)
+  });
+
+  it("lists 13 distinct contiguous months", () => {
+    expect(lib.getYear!(sample)).toBe(year);
+    expect(months).toHaveLength(13);
+    const keys = months.map(
+      month => getCalendarDateParts(month, calendar).monthKey
+    );
+    expect(new Set(keys).size).toBe(13);
+    months.slice(1).forEach((month, index) => {
+      const previous = months[index] ?? first;
+      expect(addDays(lib.endOfMonth!(previous), 1).getDate()).toBe(
+        month.getDate()
+      );
+    });
+    expect(months.map(month => lib.getMonth!(month))).toEqual(
+      Array.from({ length: 13 }, (_, index) => index)
+    );
+  });
+
+  it("walks every month with addMonths without skipping", () => {
+    months.forEach((month, index) => {
+      expect(lib.addMonths!(first, index).getTime()).toBe(month.getTime());
+      expect(lib.addMonths!(month, -index).getTime()).toBe(first.getTime());
+    });
+    expect(lib.getYear!(lib.addMonths!(first, 13))).toBe(year + 1);
+  });
+});
+
+it("names both Adar months in a Hebrew leap year", () => {
+  const lib = createCalendarDateLibOverrides("hebrew")!;
+  const formatters = createCalendarFormatters("hebrew", "en-US");
+  const sample = new Date(2024, 4, 15);
+  const captions = lib.eachMonthOfInterval!({
+    start: lib.startOfYear!(sample),
+    end: lib.endOfYear!(sample)
+  }).map(month => formatters.formatCaption!(month));
+  expect(captions.some(caption => /Adar I\b/.test(caption))).toBe(true);
+  expect(captions.some(caption => /Adar II\b/.test(caption))).toBe(true);
+});
+
+it("marks the leap sixth month of the Chinese year 2025", () => {
+  const lib = createCalendarDateLibOverrides("chinese")!;
+  const sample = new Date(2025, 4, 15);
+  const sixthMonths = lib
+    .eachMonthOfInterval!({
+      start: lib.startOfYear!(sample),
+      end: lib.endOfYear!(sample)
+    })
+    .filter(
+      month => getCalendarDateParts(month, "chinese").monthNumber === 6
+    );
+  expect(sixthMonths).toHaveLength(2);
+});
+
+describe("formatDateTimeDisplay", () => {
+  const sample = new Date(2026, 4, 15, 14, 30);
+
+  it.each([
+    ["buddhist", "2569"],
+    ["japanese", "Reiwa"],
+    ["persian", "1405"],
+    ["islamic-umalqura", "1447"],
+    ["hebrew", "5786"],
+    ["roc", "115"],
+    // ICU builds differ on how lunisolar years are written; check the day.
+    ["chinese", "29"],
+    ["dangi", "29"],
+    ["indian", "1948"],
+    ["ethiopic", "2018"]
+  ] as const)("formats the %s calendar", (calendar, token) => {
+    const text = formatDateTimeDisplay(sample, { locale: enUS, calendar });
+    expect(text).toContain(token);
+    expect(text).not.toBe(formatDateTimeDisplay(sample, { locale: enUS }));
+  });
+
+  it.each([
+    ["arab", "٢٠٢٦"],
+    ["thai", "๒๐๒๖"]
+  ] as const)("formats %s numerals", (numerals, year) => {
+    expect(
+      formatDateTimeDisplay(sample, { locale: enUS, numerals })
+    ).toContain(year);
+  });
+
+  it.each([
+    ["ja", ja, /2026年5月15日/],
+    ["de", de, /Mai.*2026/],
+    ["ar", arSA, /مايو/],
+    ["fa", faIR, /۲۰۲۶/],
+    ["th", th, /2026/]
+  ] as const)("localizes Gregorian output for %s", (_code, locale, pattern) => {
+    expect(formatDateTimeDisplay(sample, { locale })).toMatch(pattern);
+  });
+
+  it("keeps the default Korean and English Gregorian output", () => {
+    expect(formatDateTimeDisplay(sample)).toBe(
+      "2026년 5월 15일 (금) 오후 02:30"
+    );
+    expect(formatDateTimeDisplay(sample, { locale: ko })).toBe(
+      "2026년 5월 15일 (금) 오후 02:30"
+    );
+    expect(formatDateTimeDisplay(sample, { locale: enUS })).toBe(
+      "May 15, 2026 (Fri) 02:30 PM"
+    );
+  });
+});
+
+const NON_GREGORIAN: CalendarSystem[] = [
+  "persian",
+  "islamic-umalqura",
+  "islamic-civil",
+  "hebrew",
+  "chinese",
+  "dangi",
+  "indian",
+  "ethiopic"
+];
+
+describe.each(NON_GREGORIAN)("%s DateLib overrides", calendar => {
+  const lib = createCalendarDateLibOverrides(calendar)!;
+  const sample = new Date(2026, 4, 15, 14, 30);
+
+  it("walks contiguous months in both directions", () => {
+    let cursor = lib.startOfMonth!(sample);
+    for (let step = 0; step < 30; step += 1) {
+      expect(getCalendarDateParts(cursor, calendar).day).toBe(1);
+      const next = lib.startOfMonth!(addDays(lib.endOfMonth!(cursor), 1));
+      expect(lib.addMonths!(cursor, 1).getTime()).toBe(next.getTime());
+      expect(lib.addMonths!(next, -1).getTime()).toBe(cursor.getTime());
+      expect(lib.differenceInCalendarMonths!(next, cursor)).toBe(1);
+      cursor = next;
+    }
+  });
+
+  it("round-trips month and year setters and keeps the time", () => {
+    const month = lib.getMonth!(sample);
+    const year = lib.getYear!(sample);
+    expect(lib.setMonth!(sample, month).getTime()).toBe(sample.getTime());
+    expect(lib.setYear!(sample, year).getTime()).toBe(sample.getTime());
+    expect(lib.getYear!(lib.setYear!(sample, year + 7))).toBe(year + 7);
+  });
+
+  it("lists consecutive years for the dropdown", () => {
+    const years = lib.eachYearOfInterval!({
+      start: new Date(2000, 0, 1),
+      end: new Date(2040, 0, 1)
+    }).map(date => lib.getYear!(date));
+    expect(years.length).toBeGreaterThan(38);
+    years.slice(1).forEach((value, index) => {
+      expect(value).toBe((years[index] ?? 0) + 1);
+    });
+  });
+});
+
+it("leaves Gregorian-aligned calendars to date-fns", () => {
+  for (const calendar of [
+    "gregory",
+    "buddhist",
+    "japanese",
+    "roc"
+  ] as const) {
+    expect(createCalendarDateLibOverrides(calendar)).toBeUndefined();
+  }
+});

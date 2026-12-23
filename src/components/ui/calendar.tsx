@@ -9,8 +9,25 @@ import {
   getDefaultClassNames,
   type DayButton
 } from "react-day-picker";
+import {
+  buildCalendarLocaleTag,
+  createCalendarDateLibOverrides,
+  createCalendarFormatters,
+  getLocaleWeekendDays,
+  type CalendarNumerals,
+  type CalendarSystem,
+  type TextDirection
+} from "@/lib/calendar-systems";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
+
+const WeekendDaysContext = React.createContext<readonly number[]>([0, 6]);
+
+// `DayPickerProps` is a discriminated union on `mode`; a plain `Omit` would
+// collapse it and drop mode-specific props such as `selected` and `onSelect`.
+type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
+  ? Omit<T, K>
+  : never;
 
 function Calendar({
   className,
@@ -20,13 +37,63 @@ function Calendar({
   buttonVariant = "ghost",
   formatters,
   components,
+  calendar,
+  weekendDays,
+  dir,
+  dateLib,
+  labels,
+  numerals,
   ...props
-}: React.ComponentProps<typeof DayPicker> & {
+}: DistributiveOmit<React.ComponentProps<typeof DayPicker>, "numerals"> & {
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
+  calendar?: CalendarSystem;
+  numerals?: CalendarNumerals;
+  weekendDays?: readonly number[];
+  dir?: TextDirection;
 }) {
   const defaultClassNames = getDefaultClassNames();
+  const localeCode = props.locale?.code;
+
+  const mergedDateLib = React.useMemo(() => {
+    const overrides = createCalendarDateLibOverrides(calendar, localeCode);
+    return overrides ? { ...overrides, ...dateLib } : dateLib;
+  }, [calendar, localeCode, dateLib]);
+
+  // Keep aria-labels in the same calendar as the visible day numbers.
+  const calendarLabels = React.useMemo(() => {
+    if (!calendar || calendar === "gregory") {
+      return undefined;
+    }
+    const tag = buildCalendarLocaleTag(
+      localeCode ?? "en-US",
+      calendar,
+      numerals
+    );
+    const dayFormat = new Intl.DateTimeFormat(tag, { dateStyle: "full" });
+    const monthFormat = new Intl.DateTimeFormat(tag, {
+      year: "numeric",
+      month: "long"
+    });
+    const todayWord =
+      typeof Intl.RelativeTimeFormat === "function"
+        ? new Intl.RelativeTimeFormat(tag, { numeric: "auto" }).format(0, "day")
+        : "Today";
+    return {
+      labelDayButton: (
+        date: Date,
+        modifiers: { today?: boolean; selected?: boolean }
+      ) => {
+        const label = dayFormat.format(date);
+        return modifiers.today ? `${todayWord}, ${label}` : label;
+      },
+      labelGrid: (date: Date) => monthFormat.format(date)
+    };
+  }, [calendar, localeCode, numerals]);
 
   return (
+    <WeekendDaysContext.Provider
+      value={weekendDays ?? getLocaleWeekendDays(props.locale)}
+    >
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
@@ -36,9 +103,11 @@ function Calendar({
       captionLayout={captionLayout}
       formatters={{
         formatMonthDropdown: date =>
-          date.toLocaleString(props.locale?.code ?? "ko-KR", {
-            month: "short"
-          }),
+          date.toLocaleString(
+            buildCalendarLocaleTag(localeCode ?? "ko-KR", "gregory"),
+            { month: "short" }
+          ),
+        ...createCalendarFormatters(calendar, localeCode, numerals),
         ...formatters
       }}
       classNames={{
@@ -82,7 +151,7 @@ function Calendar({
           "select-none font-medium",
           captionLayout === "label"
             ? "text-sm"
-            : "flex h-8 items-center gap-1 rounded-md pr-1 pl-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
+            : "flex h-8 items-center gap-1 rounded-md pe-1 ps-2 text-sm [&>svg]:size-3.5 [&>svg]:text-muted-foreground",
           defaultClassNames.caption_label
         ),
         month_grid: cn("w-full border-collapse", defaultClassNames.month_grid),
@@ -92,6 +161,14 @@ function Calendar({
           defaultClassNames.weekday
         ),
         week: cn("mt-1.5 flex w-full", defaultClassNames.week),
+        week_number_header: cn(
+          "w-(--cell-size) select-none",
+          defaultClassNames.week_number_header
+        ),
+        week_number: cn(
+          "flex size-(--cell-size) items-center justify-center text-[0.8rem] text-muted-foreground tabular-nums select-none",
+          defaultClassNames.week_number
+        ),
         day: cn(
           "group/day relative aspect-square size-(--cell-size) p-0 text-center select-none",
           defaultClassNames.day
@@ -118,18 +195,27 @@ function Calendar({
       }}
       components={{
         Chevron: ({ className: iconClassName, orientation, ...iconProps }) => {
-          if (orientation === "left") {
+          // DayPicker already swaps left/right for `dir="rtl"`; undo that so
+          // the CSS `rtl:rotate-180` mirrors the icon exactly once.
+          const side =
+            dir === "rtl" && orientation === "left"
+              ? "right"
+              : dir === "rtl" && orientation === "right"
+                ? "left"
+                : orientation;
+          const mirror = dir === "ltr" ? undefined : "rtl:rotate-180";
+          if (side === "left") {
             return (
               <ChevronLeftIcon
-                className={cn("size-4", iconClassName)}
+                className={cn("size-4", mirror, iconClassName)}
                 {...iconProps}
               />
             );
           }
-          if (orientation === "right") {
+          if (side === "right") {
             return (
               <ChevronRightIcon
-                className={cn("size-4", iconClassName)}
+                className={cn("size-4", mirror, iconClassName)}
                 {...iconProps}
               />
             );
@@ -145,7 +231,13 @@ function Calendar({
         ...components
       }}
       {...props}
+      dir={dir}
+      // `hanidec` is not a DayPicker numeral system; `Intl` formatters handle it.
+      numerals={numerals === "hanidec" ? undefined : numerals}
+      dateLib={mergedDateLib}
+      labels={{ ...calendarLabels, ...labels }}
     />
+    </WeekendDaysContext.Provider>
   );
 }
 
@@ -164,7 +256,8 @@ function CalendarDayButton({
   }, [modifiers.focused]);
 
   const localDayKey = `${day.date.getFullYear()}-${String(day.date.getMonth() + 1).padStart(2, "0")}-${String(day.date.getDate()).padStart(2, "0")}`;
-  const isWeekendDay = day.date.getDay() === 0 || day.date.getDay() === 6;
+  const weekendDays = React.useContext(WeekendDaysContext);
+  const isWeekendDay = weekendDays.includes(day.date.getDay());
 
   return (
     <Button

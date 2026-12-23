@@ -60,21 +60,88 @@ export function AppointmentField() {
 />
 ```
 
+## Internationalization (v1.4.0)
+
+```tsx
+import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { arSA, de, faIR, ja } from "date-fns/locale";
+
+// Right-to-left is detected from the locale
+<DateTimePicker locale={arSA} calendar="islamic-umalqura" numerals="arab" />
+<DateTimePicker locale={faIR} calendar="persian" numerals="arabext" />
+
+// Japanese era years
+<DateTimePicker locale={ja} calendar="japanese" />
+
+// ISO week numbers, custom weekend, locale date order in the inline input
+<DateTimePicker
+  locale={de}
+  showWeekNumber
+  ISOWeek
+  weekendDays={[0, 6]}
+  editableTrigger
+  dateOrder="auto"
+/>
+```
+
+### Built-in label languages (18)
+
+| Code | Language | Code | Language | Code | Language |
+| --- | --- | --- | --- | --- | --- |
+| `ko` | Korean | `fr` | French | `he` | Hebrew |
+| `en` | English | `de` | German | `fa` | Persian |
+| `ja` | Japanese | `pt` | Portuguese | `th` | Thai |
+| `zh-CN` | Chinese (Simplified) | `it` | Italian | `vi` | Vietnamese |
+| `zh-TW` | Chinese (Traditional) | `ru` | Russian | `tr` | Turkish |
+| `es` | Spanish | `ar` | Arabic | `hi` | Hindi |
+
+Other locales fall back to English labels. Any string can be overridden with `labels`.
+
+### Calendar systems (12, zero extra dependencies)
+
+| `calendar` | Name | `calendar` | Name |
+| --- | --- | --- | --- |
+| `gregory` (default) | Gregorian | `islamic-civil` | Islamic civil |
+| `buddhist` | Thai Buddhist | `hebrew` | Hebrew |
+| `japanese` | Japanese era | `chinese` | Chinese lunisolar |
+| `roc` | Minguo (Taiwan) | `dangi` | Korean lunisolar |
+| `persian` | Solar Hijri | `indian` | Indian National (Saka) |
+| `islamic-umalqura` | Umm al-Qura | `ethiopic` | Ethiopic |
+
+### Related props
+
+| Prop | Default | Description |
+| --- | --- | --- |
+| `numerals` | unset | Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) |
+| `showWeekNumber` / `ISOWeek` | `false` | Week number column; ISO 8601 (Monday start) weeks |
+| `weekendDays` | from locale | Days (`0` = Sunday) marked with `data-weekend` |
+| `dir` | from locale | `"ltr"` or `"rtl"` |
+| `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` order; `"auto"` follows the locale |
+
+Calendars are rendered with the runtime's `Intl` (ICU) data and values stay native `Date`s. `displayFormat`, time inputs, and `DateTimeField` segments remain Gregorian with Latin digits.
+
+### LTR / RTL
+
+- `dir` is auto-detected for Arabic, Hebrew, Persian, Urdu and other RTL locales.
+- It is applied to the trigger, Popover/Dialog portals, and Radix `DirectionProvider`.
+- Layout uses logical CSS properties and calendar chevrons are mirrored.
+- Time inputs, time columns, and `DateTimeField` segments stay left-to-right.
+
 ## Key features
 
 - **Popover · Dialog · Auto · Range · Field**: Floating `Popover`, modal `Dialog`, responsive `mode="auto"`, externally controlled `hideTrigger`, inline `DateTimeField` / `editableTrigger`, and dual-calendar `DateTimeRangePicker`.
 - **Embeddable panels**: Compose `DateTimePickerPanel` and `TimePickerPanel` directly without an overlay.
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.
 - **Flexible constraints & form integration**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable` (plus `Backspace`/`Delete` clear), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, and injectable `nowProvider`.
-- **Customizable & accessible**: 10 built-in theme presets (`theme`), 5 appearance variants (`variant`), `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS variables, fine-grained `classNames`, public `[data-slot]` selectors, `components` slots (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), portal-safe `.dark` mode, automatic EN/KO `locale` defaults, `labels` (including `am` / `pm` / `second`), and full `aria-*` semantics.
-- **Pure domain logic & full verification**: Minute/granularity normalization, noon/midnight 12-hour conversion, time constraints, IANA DST timezone conversion, and leap-year-safe date merging verified with Gherkin BDD + `axe-core` + registry tests (107 tests), Playwright Chromium E2E (6 tests), and StrykerJS mutation testing (95.44% total / 96.07% covered).
+- **Customizable & accessible**: 10 built-in theme presets (`theme`), 5 appearance variants (`variant`), `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS variables, fine-grained `classNames`, public `[data-slot]` selectors, `components` slots (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), portal-safe `.dark` mode, automatic `locale` defaults for 18 languages, `labels` (including `am` / `pm` / `second`), and full `aria-*` semantics.
+- **Pure domain logic & full verification**: Minute/granularity normalization, noon/midnight 12-hour conversion, time constraints, IANA DST timezone conversion, and leap-year-safe date merging verified with Gherkin BDD + `axe-core` + registry tests, Playwright Chromium E2E (9 tests), and StrykerJS mutation testing (95.44% total / 96.07% covered, measured for v1.3.1).
 
 ## Documentation
 
 - [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
 - [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 10 built-in presets (`theme`), 5 variants, layout axes, and portal-safe dark mode
 - [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
-- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry (107 tests), Playwright Chromium E2E (6 tests), StrykerJS mutation testing (95.44%), `publint`/`attw`, and release pipeline
+- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (9 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [shadcn Registry](https://blueheart0.github.io/date-time-picker/r/registry.json) — Direct source install via `npx shadcn@latest add`
 - [Changelog](./CHANGELOG.md)

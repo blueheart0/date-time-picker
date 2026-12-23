@@ -2,6 +2,22 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.4.0 — 미배포
+
+### 추가
+- `calendar` prop(불기, 일본 연호, 민국력, 페르시아, 이슬람, 히브리, 음력(중국·단기), 인도, 에티오피아)과 `numerals` prop. `Intl.DateTimeFormat` 기반이며 신규 런타임 의존성은 없습니다.
+- `dir`, `showWeekNumber`, `ISOWeek`, `weekendDays`, `dateOrder` prop과 `getLocaleDirection`, `getLocaleWeekendDays` 등 로케일 유틸.
+- 16개 언어의 기본 라벨 추가.
+- 데모 플레이그라운드에 로케일, 달력 체계, 글자 방향, 숫자 표기, ISO 주차 컨트롤과 프리셋 추가.
+- `Internationalization` Storybook 스토리와 신규 prop argTypes 추가.
+- Playwright Chromium E2E 3건 추가: 아랍어 RTL(움 알쿠라), 페르시아어 RTL, 일본 연호와 주차 번호.
+- 달력 체계, 라벨 언어, LTR/RTL 동작에 대한 한/영 문서 추가.
+
+### 변경
+- 한국어·영어 외 로케일은 `displayFormat`이 없으면 `Intl.DateTimeFormat`으로 포맷합니다.
+- `DateTimeField`의 연/월/일 `aria-label`이 현지화됩니다(기본 로케일인 한국어는 `년`/`월`/`일`).
+- RTL 레이아웃에 CSS 논리 속성을 사용합니다.
+
 ## 1.3.1 — 2026-12-24
 
 ### 추가

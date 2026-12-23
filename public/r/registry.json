@@ -12,6 +12,7 @@
       "dependencies": [
         "date-fns",
         "lucide-react",
+        "radix-ui",
         "react-day-picker"
       ],
       "registryDependencies": [
@@ -25,6 +26,10 @@
       "files": [
         {
           "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/calendar-systems.ts",
           "type": "registry:lib"
         },
         {
@@ -80,12 +85,17 @@
       "description": "Inline keyboard-navigable segmented date & time input (YYYY/MM/DD HH:mm:ss AM/PM) with Arrow keys, continuous numeric typing, and IANA timezone support.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
-        "date-fns"
+        "date-fns",
+        "react-day-picker"
       ],
       "registryDependencies": [],
       "files": [
         {
           "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/calendar-systems.ts",
           "type": "registry:lib"
         },
         {
@@ -118,6 +128,7 @@
       "dependencies": [
         "date-fns",
         "lucide-react",
+        "radix-ui",
         "react-day-picker"
       ],
       "registryDependencies": [
@@ -131,6 +142,10 @@
       "files": [
         {
           "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/calendar-systems.ts",
           "type": "registry:lib"
         },
         {
@@ -181,7 +196,8 @@
       "description": "Standalone accessible time picker panel with 12h/24h cycles, optional seconds, keyboard segment navigation, auto-advance typing, and disabled time constraints.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
-        "date-fns"
+        "date-fns",
+        "react-day-picker"
       ],
       "registryDependencies": [
         "button",
@@ -192,6 +208,10 @@
       "files": [
         {
           "path": "src/lib/date-time.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/calendar-systems.ts",
           "type": "registry:lib"
         },
         {

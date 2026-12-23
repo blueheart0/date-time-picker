@@ -1,4 +1,33 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+
+/** The playground picker; the Theme Studio renders its own panel further down. */
+function playground(page: Page) {
+  const preview = page.locator(".hero-demo-preview");
+  return {
+    wrapper: preview.locator('[data-slot="date-time-picker"]'),
+    trigger: preview.locator('[data-slot="date-time-picker-trigger"]'),
+    clear: preview.locator('[data-slot="date-time-picker-clear"]')
+  };
+}
+
+function dayButton(scope: Locator, isoDay: string) {
+  return scope.locator(
+    `[data-slot="calendar-day-button"][data-day="${isoDay}"]`
+  );
+}
+
+/** Confirm is the last footer button in every language. */
+function confirmButton(scope: Locator) {
+  return scope
+    .locator('[data-slot="date-time-picker-footer"] button')
+    .last();
+}
+
+async function centerX(locator: Locator): Promise<number> {
+  const box = await locator.boundingBox();
+  expect(box).not.toBeNull();
+  return box!.x + box!.width / 2;
+}
 
 test.describe("DateTimePicker real-browser E2E", () => {
   test("popover selection, keyboard time input, confirm, and clear work without console errors", async ({
@@ -168,5 +197,141 @@ test.describe("DateTimePicker real-browser E2E", () => {
     expect(itemJson.$schema).toBe("https://ui.shadcn.com/schema/registry-item.json");
     expect(itemJson.name).toBe("date-time-picker");
     expect(itemJson.files.length).toBeGreaterThanOrEqual(10);
+  });
+
+  test("Arabic RTL Umm al-Qura calendar mirrors layout and confirms a Hijri date", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+
+    await page.goto("/");
+    const { wrapper, trigger, clear } = playground(page);
+
+    // LTR baseline: the clear button sits on the right.
+    expect(await centerX(clear)).toBeGreaterThan(await centerX(trigger));
+
+    await page.getByTestId("demo-locale-select").selectOption("arSA");
+    await page
+      .getByTestId("demo-calendar-select")
+      .selectOption("islamic-umalqura");
+    await page.getByTestId("demo-numerals-select").selectOption("arab");
+
+    await expect(wrapper).toHaveAttribute("dir", "rtl");
+    expect(await centerX(clear)).toBeLessThan(await centerX(trigger));
+
+    const before = await trigger.innerText();
+    await trigger.click();
+
+    const popover = page.locator('[data-slot="popover-content"]');
+    await expect(popover).toBeVisible();
+    await expect(popover).toHaveAttribute("dir", "rtl");
+    await expect(
+      popover.locator('[data-slot="time-picker-inputs"] > div').first()
+    ).toHaveAttribute("dir", "ltr");
+
+    // 2026-05-15 is a Friday.
+    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute(
+      "data-weekend",
+      "true"
+    );
+    await expect(dayButton(popover, "2026-05-16")).toHaveAttribute(
+      "data-weekend",
+      "true"
+    );
+    await expect(dayButton(popover, "2026-05-17")).not.toHaveAttribute(
+      "data-weekend",
+      "true"
+    );
+
+    await dayButton(popover, "2026-05-10").click();
+    await confirmButton(popover).click();
+    await expect(popover).toBeHidden();
+
+    await expect(trigger).not.toHaveText(before);
+    await expect(trigger).toContainText("١٤٤٧");
+    await expect(page.locator(".hero-demo-meta strong")).toContainText(
+      "2026-05-10"
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test("Persian RTL Solar Hijri calendar navigates months and confirms", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+
+    await page.goto("/");
+    const { wrapper, trigger } = playground(page);
+
+    await page.getByTestId("demo-locale-select").selectOption("faIR");
+    await page.getByTestId("demo-calendar-select").selectOption("persian");
+    await expect(wrapper).toHaveAttribute("dir", "rtl");
+
+    const before = await trigger.innerText();
+    await trigger.click();
+
+    const popover = page.locator('[data-slot="popover-content"]');
+    await expect(popover).toHaveAttribute("dir", "rtl");
+    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute(
+      "data-weekend",
+      "true"
+    );
+    await expect(dayButton(popover, "2026-05-16")).not.toHaveAttribute(
+      "data-weekend",
+      "true"
+    );
+
+    // Ordibehesht 1405 -> Khordad 1405.
+    await popover.locator(".rdp-button_next").click();
+    await dayButton(popover, "2026-06-01").click();
+    await confirmButton(popover).click();
+    await expect(popover).toBeHidden();
+
+    await expect(trigger).not.toHaveText(before);
+    await expect(trigger).toContainText("۱۴۰۵");
+    const clipped = await trigger
+      .locator("span.truncate")
+      .evaluate(el => el.scrollWidth > el.clientWidth);
+    expect(clipped).toBe(false);
+    await expect(page.locator(".hero-demo-meta strong")).toContainText(
+      "2026-06-01"
+    );
+    expect(errors).toEqual([]);
+  });
+
+  test("Japanese era calendar shows ISO week numbers and confirms", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+
+    await page.goto("/");
+    const { trigger } = playground(page);
+
+    await page.getByTestId("demo-locale-select").selectOption("ja");
+    await page.getByTestId("demo-calendar-select").selectOption("japanese");
+    await page.getByTestId("demo-week-number-toggle").check();
+
+    await trigger.click();
+    const popover = page.locator('[data-slot="popover-content"]');
+    await expect(popover).toBeVisible();
+    await expect(popover.locator(".rdp-week_number").first()).toBeVisible();
+    await expect(
+      popover
+        .locator(".rdp-caption_label")
+        .filter({ hasText: /令和|Reiwa/ })
+    ).toBeVisible();
+
+    await dayButton(popover, "2026-05-20").click();
+    await confirmButton(popover).click();
+    await expect(popover).toBeHidden();
+
+    await expect(trigger).toContainText(/令和|Reiwa/);
+    await expect(page.locator(".hero-demo-meta strong")).toContainText(
+      "2026-05-20"
+    );
+    expect(errors).toEqual([]);
   });
 });

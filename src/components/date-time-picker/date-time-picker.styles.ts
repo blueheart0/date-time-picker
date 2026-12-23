@@ -1,5 +1,4 @@
 import type { Locale } from "date-fns";
-import { isKoreanLocale } from "@/lib/date-time";
 import { cn } from "@/lib/utils";
 
 export type DateTimePickerTheme =
@@ -162,6 +161,12 @@ export interface ResolvedDefaultLabels {
   openPicker: string;
   dialogTitle: string;
   dialogDescription: string;
+  year: string;
+  month: string;
+  day: string;
+  am: string;
+  pm: string;
+  rangeSeparator: string;
 }
 
 export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
@@ -182,7 +187,13 @@ export const KO_DEFAULT_LABELS: ResolvedDefaultLabels = {
   openPicker: "달력 열기",
   dialogTitle: "날짜 및 시간 선택",
   dialogDescription:
-    "달력에서 날짜를 고르고 시간과 분을 선택한 뒤 확인 버튼을 누르세요."
+    "달력에서 날짜를 고르고 시간과 분을 선택한 뒤 확인 버튼을 누르세요.",
+  year: "년",
+  month: "월",
+  day: "일",
+  am: "AM",
+  pm: "PM",
+  rangeSeparator: " → "
 };
 
 export const EN_DEFAULT_LABELS: ResolvedDefaultLabels = {
@@ -203,11 +214,483 @@ export const EN_DEFAULT_LABELS: ResolvedDefaultLabels = {
   openPicker: "Open calendar",
   dialogTitle: "Select date and time",
   dialogDescription:
-    "Choose a date from the calendar, set hours and minutes, and confirm."
+    "Choose a date from the calendar, set hours and minutes, and confirm.",
+  year: "Year",
+  month: "Month",
+  day: "Day",
+  am: "AM",
+  pm: "PM",
+  rangeSeparator: " → "
+};
+
+type LabelTuple = [
+  placeholder: string,
+  rangePlaceholder: string,
+  rangeStart: string,
+  rangeEnd: string,
+  selected: string,
+  hour: string,
+  minute: string,
+  second: string,
+  meridiem: string,
+  listSuffix: string,
+  now: string,
+  cancel: string,
+  confirm: string,
+  clear: string,
+  openPicker: string,
+  dialogTitle: string,
+  dialogDescription: string,
+  year: string,
+  month: string,
+  day: string
+];
+
+function defineLabels(
+  values: LabelTuple,
+  am = "AM",
+  pm = "PM"
+): ResolvedDefaultLabels {
+  const [
+    placeholder,
+    rangePlaceholder,
+    rangeStart,
+    rangeEnd,
+    selected,
+    hour,
+    minute,
+    second,
+    meridiem,
+    listSuffix,
+    now,
+    cancel,
+    confirm,
+    clear,
+    openPicker,
+    dialogTitle,
+    dialogDescription,
+    year,
+    month,
+    day
+  ] = values;
+  return {
+    placeholder,
+    rangePlaceholder,
+    rangeStart,
+    rangeEnd,
+    selected,
+    hour,
+    minute,
+    second,
+    meridiem,
+    listSuffix,
+    now,
+    cancel,
+    confirm,
+    clear,
+    openPicker,
+    dialogTitle,
+    dialogDescription,
+    year,
+    month,
+    day,
+    am,
+    pm,
+    rangeSeparator: " → "
+  };
+}
+
+const ZH_CN_LABELS = defineLabels([
+  "请选择日期和时间",
+  "请选择开始和结束时间",
+  "开始",
+  "结束",
+  "已选时间",
+  "时",
+  "分",
+  "秒",
+  "上午/下午",
+  "列表",
+  "现在",
+  "取消",
+  "确定",
+  "清除选择",
+  "打开日历",
+  "选择日期和时间",
+  "在日历中选择日期，设置小时和分钟后点击确定。",
+  "年",
+  "月",
+  "日"
+]);
+
+const ZH_TW_LABELS = defineLabels([
+  "請選擇日期和時間",
+  "請選擇開始和結束時間",
+  "開始",
+  "結束",
+  "已選時間",
+  "時",
+  "分",
+  "秒",
+  "上午/下午",
+  "清單",
+  "現在",
+  "取消",
+  "確定",
+  "清除選取",
+  "開啟日曆",
+  "選擇日期和時間",
+  "在日曆中選擇日期，設定小時和分鐘後按確定。",
+  "年",
+  "月",
+  "日"
+]);
+
+export const DEFAULT_LOCALE_LABELS: Readonly<
+  Record<string, ResolvedDefaultLabels>
+> = {
+  ko: KO_DEFAULT_LABELS,
+  en: EN_DEFAULT_LABELS,
+  ja: defineLabels([
+    "日付と時刻を選択してください",
+    "開始と終了の日時を選択してください",
+    "開始",
+    "終了",
+    "選択日時",
+    "時",
+    "分",
+    "秒",
+    "午前/午後",
+    "一覧",
+    "現在",
+    "キャンセル",
+    "決定",
+    "選択をクリア",
+    "カレンダーを開く",
+    "日付と時刻の選択",
+    "カレンダーから日付を選び、時と分を設定して決定を押してください。",
+    "年",
+    "月",
+    "日"
+  ]),
+  zh: ZH_CN_LABELS,
+  "zh-cn": ZH_CN_LABELS,
+  "zh-tw": ZH_TW_LABELS,
+  "zh-hk": ZH_TW_LABELS,
+  es: defineLabels([
+    "Selecciona fecha y hora",
+    "Selecciona el rango de fecha y hora",
+    "Inicio",
+    "Fin",
+    "Seleccionado",
+    "Hora",
+    "Min",
+    "Seg",
+    "a. m./p. m.",
+    "lista",
+    "Ahora",
+    "Cancelar",
+    "Confirmar",
+    "Borrar selección",
+    "Abrir calendario",
+    "Seleccionar fecha y hora",
+    "Elige una fecha en el calendario, ajusta la hora y los minutos y confirma.",
+    "Año",
+    "Mes",
+    "Día"
+  ]),
+  fr: defineLabels([
+    "Sélectionnez la date et l’heure",
+    "Sélectionnez une période",
+    "Début",
+    "Fin",
+    "Sélection",
+    "Heure",
+    "Min",
+    "Sec",
+    "AM/PM",
+    "liste",
+    "Maintenant",
+    "Annuler",
+    "Confirmer",
+    "Effacer la sélection",
+    "Ouvrir le calendrier",
+    "Choisir la date et l’heure",
+    "Choisissez une date dans le calendrier, réglez l’heure et les minutes, puis confirmez.",
+    "Année",
+    "Mois",
+    "Jour"
+  ]),
+  de: defineLabels([
+    "Datum und Uhrzeit wählen",
+    "Zeitraum wählen",
+    "Beginn",
+    "Ende",
+    "Ausgewählt",
+    "Stunde",
+    "Min",
+    "Sek",
+    "AM/PM",
+    "Liste",
+    "Jetzt",
+    "Abbrechen",
+    "Bestätigen",
+    "Auswahl löschen",
+    "Kalender öffnen",
+    "Datum und Uhrzeit wählen",
+    "Wählen Sie ein Datum im Kalender, stellen Sie Stunden und Minuten ein und bestätigen Sie.",
+    "Jahr",
+    "Monat",
+    "Tag"
+  ]),
+  pt: defineLabels([
+    "Selecione data e hora",
+    "Selecione o intervalo de data e hora",
+    "Início",
+    "Fim",
+    "Selecionado",
+    "Hora",
+    "Min",
+    "Seg",
+    "AM/PM",
+    "lista",
+    "Agora",
+    "Cancelar",
+    "Confirmar",
+    "Limpar seleção",
+    "Abrir calendário",
+    "Selecionar data e hora",
+    "Escolha uma data no calendário, defina a hora e os minutos e confirme.",
+    "Ano",
+    "Mês",
+    "Dia"
+  ]),
+  it: defineLabels([
+    "Seleziona data e ora",
+    "Seleziona l’intervallo di data e ora",
+    "Inizio",
+    "Fine",
+    "Selezionato",
+    "Ora",
+    "Min",
+    "Sec",
+    "AM/PM",
+    "elenco",
+    "Adesso",
+    "Annulla",
+    "Conferma",
+    "Cancella selezione",
+    "Apri calendario",
+    "Seleziona data e ora",
+    "Scegli una data dal calendario, imposta ore e minuti e conferma.",
+    "Anno",
+    "Mese",
+    "Giorno"
+  ]),
+  ru: defineLabels([
+    "Выберите дату и время",
+    "Выберите период",
+    "Начало",
+    "Конец",
+    "Выбрано",
+    "Час",
+    "Мин",
+    "Сек",
+    "AM/PM",
+    "список",
+    "Сейчас",
+    "Отмена",
+    "Подтвердить",
+    "Очистить выбор",
+    "Открыть календарь",
+    "Выбор даты и времени",
+    "Выберите дату в календаре, задайте часы и минуты и подтвердите.",
+    "Год",
+    "Месяц",
+    "День"
+  ]),
+  ar: defineLabels(
+    [
+      "اختر التاريخ والوقت",
+      "اختر نطاق التاريخ والوقت",
+      "البداية",
+      "النهاية",
+      "المحدد",
+      "ساعة",
+      "دقيقة",
+      "ثانية",
+      "ص/م",
+      "قائمة",
+      "الآن",
+      "إلغاء",
+      "تأكيد",
+      "مسح التحديد",
+      "فتح التقويم",
+      "اختيار التاريخ والوقت",
+      "اختر تاريخًا من التقويم، ثم حدد الساعة والدقيقة واضغط تأكيد.",
+      "السنة",
+      "الشهر",
+      "اليوم"
+    ],
+    "ص",
+    "م"
+  ),
+  he: defineLabels([
+    "בחרו תאריך ושעה",
+    "בחרו טווח תאריכים ושעות",
+    "התחלה",
+    "סיום",
+    "נבחר",
+    "שעה",
+    "דקה",
+    "שנייה",
+    "לפנה״צ/אחה״צ",
+    "רשימה",
+    "עכשיו",
+    "ביטול",
+    "אישור",
+    "ניקוי הבחירה",
+    "פתיחת לוח השנה",
+    "בחירת תאריך ושעה",
+    "בחרו תאריך בלוח השנה, הגדירו שעה ודקות ואשרו.",
+    "שנה",
+    "חודש",
+    "יום"
+  ]),
+  fa: defineLabels(
+    [
+      "تاریخ و زمان را انتخاب کنید",
+      "بازه تاریخ و زمان را انتخاب کنید",
+      "شروع",
+      "پایان",
+      "انتخاب‌شده",
+      "ساعت",
+      "دقیقه",
+      "ثانیه",
+      "ق.ظ/ب.ظ",
+      "فهرست",
+      "اکنون",
+      "لغو",
+      "تأیید",
+      "پاک کردن انتخاب",
+      "باز کردن تقویم",
+      "انتخاب تاریخ و زمان",
+      "تاریخ را از تقویم انتخاب کنید، ساعت و دقیقه را تنظیم و تأیید کنید.",
+      "سال",
+      "ماه",
+      "روز"
+    ],
+    "ق.ظ",
+    "ب.ظ"
+  ),
+  th: defineLabels([
+    "เลือกวันที่และเวลา",
+    "เลือกช่วงวันที่และเวลา",
+    "เริ่มต้น",
+    "สิ้นสุด",
+    "ที่เลือก",
+    "ชั่วโมง",
+    "นาที",
+    "วินาที",
+    "AM/PM",
+    "รายการ",
+    "ตอนนี้",
+    "ยกเลิก",
+    "ยืนยัน",
+    "ล้างการเลือก",
+    "เปิดปฏิทิน",
+    "เลือกวันที่และเวลา",
+    "เลือกวันที่จากปฏิทิน ตั้งชั่วโมงและนาที แล้วกดยืนยัน",
+    "ปี",
+    "เดือน",
+    "วัน"
+  ]),
+  vi: defineLabels(
+    [
+      "Chọn ngày và giờ",
+      "Chọn khoảng ngày và giờ",
+      "Bắt đầu",
+      "Kết thúc",
+      "Đã chọn",
+      "Giờ",
+      "Phút",
+      "Giây",
+      "SA/CH",
+      "danh sách",
+      "Bây giờ",
+      "Hủy",
+      "Xác nhận",
+      "Xóa lựa chọn",
+      "Mở lịch",
+      "Chọn ngày và giờ",
+      "Chọn ngày trên lịch, đặt giờ và phút rồi xác nhận.",
+      "Năm",
+      "Tháng",
+      "Ngày"
+    ],
+    "SA",
+    "CH"
+  ),
+  tr: defineLabels(
+    [
+      "Tarih ve saat seçin",
+      "Tarih ve saat aralığı seçin",
+      "Başlangıç",
+      "Bitiş",
+      "Seçilen",
+      "Saat",
+      "Dk",
+      "Sn",
+      "ÖÖ/ÖS",
+      "listesi",
+      "Şimdi",
+      "İptal",
+      "Onayla",
+      "Seçimi temizle",
+      "Takvimi aç",
+      "Tarih ve saat seçimi",
+      "Takvimden bir tarih seçin, saat ve dakikayı ayarlayıp onaylayın.",
+      "Yıl",
+      "Ay",
+      "Gün"
+    ],
+    "ÖÖ",
+    "ÖS"
+  ),
+  hi: defineLabels([
+    "तारीख और समय चुनें",
+    "तारीख और समय की सीमा चुनें",
+    "आरंभ",
+    "समाप्ति",
+    "चयनित",
+    "घंटा",
+    "मिनट",
+    "सेकंड",
+    "AM/PM",
+    "सूची",
+    "अभी",
+    "रद्द करें",
+    "पुष्टि करें",
+    "चयन हटाएँ",
+    "कैलेंडर खोलें",
+    "तारीख और समय चुनें",
+    "कैलेंडर से तारीख चुनें, घंटा और मिनट सेट करें और पुष्टि करें।",
+    "वर्ष",
+    "महीना",
+    "दिन"
+  ])
 };
 
 export function resolveDefaultLabels(locale?: Locale): ResolvedDefaultLabels {
-  return isKoreanLocale(locale) ? KO_DEFAULT_LABELS : EN_DEFAULT_LABELS;
+  const tag = (locale?.code ?? "ko").toLowerCase().replace(/_/g, "-");
+  const [language] = tag.split("-");
+  const alias =
+    language === "iw" ? "he" : tag.startsWith("zh-hant") ? "zh-tw" : tag;
+  return (
+    DEFAULT_LOCALE_LABELS[alias] ??
+    DEFAULT_LOCALE_LABELS[language ?? ""] ??
+    EN_DEFAULT_LABELS
+  );
 }
 
 export const dateTimePickerStyles = {
@@ -216,10 +699,10 @@ export const dateTimePickerStyles = {
   rangeTriggerWrapper:
     "relative inline-flex w-full max-w-[var(--dtp-range-trigger-width,420px)] items-center",
   triggerButton:
-    "w-full justify-start gap-2 pr-9 text-left font-normal tabular-nums",
+    "w-full justify-start gap-2 pe-9 text-start font-normal tabular-nums",
   triggerPlaceholder: "text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   clearButton:
-    "absolute right-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] transition-colors hover:bg-[var(--dtp-hover-bg,var(--accent))] hover:text-[var(--dtp-hover-fg,var(--accent-foreground))] focus-visible:ring-2 focus-visible:ring-[var(--dtp-ring,var(--ring))] focus-visible:outline-none",
+    "absolute end-1.5 inline-flex size-6 cursor-pointer items-center justify-center rounded-sm text-[var(--dtp-muted-fg,var(--muted-foreground))] transition-colors hover:bg-[var(--dtp-hover-bg,var(--accent))] hover:text-[var(--dtp-hover-fg,var(--accent-foreground))] focus-visible:ring-2 focus-visible:ring-[var(--dtp-ring,var(--ring))] focus-visible:outline-none",
   editableTriggerWrapper:
     "inline-flex w-full items-center justify-between gap-1 rounded-md border border-[var(--dtp-border,var(--input))] bg-[var(--dtp-surface,var(--background))] px-2 py-1 text-sm shadow-xs focus-within:border-[var(--dtp-ring,var(--ring))] focus-within:ring-[3px] focus-within:ring-[var(--dtp-ring,var(--ring))]/40",
   popoverContent:

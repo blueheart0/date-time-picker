@@ -1,7 +1,8 @@
 import * as React from "react";
 import { cleanup, render } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
-import { enUS } from "date-fns/locale";
+import { arSA, enUS, faIR } from "date-fns/locale";
 import { afterEach, describe, expect, it } from "vitest";
 import {
   DateTimeField,
@@ -70,6 +71,47 @@ describe("Accessibility (axe-core)", () => {
     );
     await expectNoA11yViolations(container);
   });
+
+  it("open RTL Arabic islamic-umalqura DateTimePicker has no axe violations", async () => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <DateTimePicker
+        locale={arSA}
+        calendar="islamic-umalqura"
+        value={baseDate}
+        minDate={new Date(2025, 0, 1)}
+        maxDate={new Date(2027, 11, 31)}
+        minuteStep={30}
+      />
+    );
+    await user.click(
+      container.querySelector<HTMLElement>(
+        '[data-slot="date-time-picker-trigger"]'
+      )!
+    );
+
+    // The overlay is portalled outside `container`.
+    const content = document.querySelector<HTMLElement>(
+      '[data-slot="popover-content"]'
+    );
+    expect(content).toHaveAttribute("dir", "rtl");
+    await expectNoA11yViolations(container);
+    await expectNoA11yViolations(content!);
+  }, 30_000);
+
+  it("faIR persian DateTimePickerPanel has no axe violations", async () => {
+    const { container } = render(
+      <DateTimePickerPanel
+        locale={faIR}
+        calendar="persian"
+        value={baseDate}
+        minDate={new Date(2025, 0, 1)}
+        maxDate={new Date(2027, 11, 31)}
+        minuteStep={30}
+      />
+    );
+    await expectNoA11yViolations(container);
+  }, 30_000);
 
   it("TimePickerPanel has no axe violations", async () => {
     const { container } = render(

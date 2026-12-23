@@ -7,6 +7,9 @@ export {
   DateTimeRangePicker,
   DateTimeRangePickerPanel,
   TimePickerPanel,
+  DEFAULT_LOCALE_LABELS,
+  resolveDefaultLabels,
+  type ResolvedDefaultLabels,
   dtpDayShapeClassMap,
   dtpDensityClassMap,
   dtpHeaderVariantClassMap,
@@ -81,3 +84,19 @@ export {
   type Meridiem,
   type TimeConstraintOptions
 } from "./lib/date-time";
+
+export {
+  buildCalendarLocaleTag,
+  createCalendarDateLibOverrides,
+  createCalendarFormatters,
+  getCalendarDateParts,
+  getLocaleDateSegmentOrder,
+  getLocaleDefaultCalendar,
+  getLocaleDirection,
+  getLocaleWeekendDays,
+  type CalendarDateParts,
+  type CalendarNumerals,
+  type CalendarSystem,
+  type DateSegmentOrder,
+  type TextDirection
+} from "./lib/calendar-systems";

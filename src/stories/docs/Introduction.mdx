@@ -25,6 +25,14 @@ Accessible date and time picker components for **React 18 / 19**, rebuilt on **s
 
 Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook toolbar to switch between English / Korean, Light / System / Dark (including Radix portals), and the 10 built-in `--dtp-*` presets.
 
+## New in v1.4.0
+
+- **Global i18n**: built-in label dictionaries for 18 languages.
+- **12 calendar systems**: Gregorian, Buddhist, Japanese, ROC, Persian, two Islamic variants, Hebrew, Chinese, Dangi, Indian, and Ethiopic, with `numerals` and week numbers.
+- **LTR / RTL**: direction is detected from `locale` or forced with `dir`.
+
+See <Go to="docs/internationalization--docs">Internationalization</Go> for live examples.
+
 ## What you will find here
 
 | Section | What it shows |
@@ -35,6 +43,7 @@ Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook 
 | <Go to="docs/datetimefield--docs">DateTimeField</Go> | Inline keyboard-first segmented date/time input with seconds and timezone support |
 | <Go to="docs/datetimepickerpanel--docs">DateTimePickerPanel</Go> | Embeddable calendar + time panel with and without footer controls |
 | <Go to="docs/timepickerpanel--docs">TimePickerPanel</Go> | Standalone time selector with 12h/24h cycles, `minuteStep`, and noon/midnight presets |
+| <Go to="docs/internationalization--docs">Internationalization</Go> | RTL layouts, non-Gregorian calendars, numerals, ISO weeks, and locale date order |
 | <Go to="docs/theming-overview--docs">Theming</Go> | `--dtp-*` CSS variables, 10 built-in presets, 5 variants, dark mode, `[data-slot]` selectors, and live recipes |
 | <Go to="story/playground--playground">Playground</Go> | Try every core prop together in the Controls panel |
 
@@ -56,6 +65,14 @@ Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook 
 
 상단 Storybook 툴바의 **Language**, **Color scheme**, **Theme** 버튼으로 영문/국문, 라이트/시스템/다크 모드(Radix 포털 포함), 10종 내장 `--dtp-*` 프리셋을 즉시 전환할 수 있습니다.
 
+## v1.4.0 새 기능
+
+- **글로벌 i18n**: 18개 언어의 기본 라벨 사전을 내장합니다.
+- **12종 달력 체계**: 그레고리, 불기, 일본 연호, 민국, 페르시아, 이슬람 2종, 히브리, 중국, 단기, 인도, 에티오피아력과 `numerals`, 주차 번호를 지원합니다.
+- **LTR / RTL**: `locale`에서 방향을 자동 감지하며 `dir`로 강제할 수 있습니다.
+
+실제 예제는 <Go to="docs/internationalization--docs">Internationalization</Go>에서 확인하세요.
+
 ## 여기서 볼 수 있는 것
 
 | 구역 | 내용 |
@@ -66,6 +83,7 @@ Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook 
 | <Go to="docs/datetimefield--docs">DateTimeField</Go> | 키보드 중심 인라인 세그먼트 날짜·시간 입력 컴포넌트 |
 | <Go to="docs/datetimepickerpanel--docs">DateTimePickerPanel</Go> | 푸터 표시/숨김을 포함한 단독 임베딩 달력+시간 패널 |
 | <Go to="docs/timepickerpanel--docs">TimePickerPanel</Go> | 12/24시간제, `minuteStep`, 정오/자정 프리셋 단독 시간 패널 |
+| <Go to="docs/internationalization--docs">Internationalization</Go> | RTL 배치, 비그레고리력, 숫자 표기, ISO 주차, 로케일별 날짜 순서 |
 | <Go to="docs/theming-overview--docs">Theming</Go> | `--dtp-*` CSS 변수, 10종 내장 프리셋, 5종 외형 variant, 다크 모드, `[data-slot]` 선택자, 실전 레시피 |
 | <Go to="story/playground--playground">Playground</Go> | Controls 패널에서 주요 옵션을 조합해 즉시 실험 |
 

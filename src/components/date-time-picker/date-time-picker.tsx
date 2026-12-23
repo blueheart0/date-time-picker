@@ -2,6 +2,7 @@ import * as React from "react";
 import type { Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarClockIcon, XIcon } from "lucide-react";
+import { Direction } from "radix-ui";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -15,6 +16,13 @@ import {
   PopoverContent,
   PopoverTrigger
 } from "@/components/ui/popover";
+import {
+  getLocaleDirection,
+  type CalendarNumerals,
+  type CalendarSystem,
+  type DateSegmentOrder,
+  type TextDirection
+} from "@/lib/calendar-systems";
 import {
   clampDateTime,
   formatDateTimeDisplay,
@@ -88,6 +96,9 @@ export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
   openPicker?: string;
   dialogTitle?: string;
   dialogDescription?: string;
+  year?: string;
+  month?: string;
+  day?: string;
 }
 
 export interface DateTimePickerProps extends DateTimePickerDesignProps {
@@ -112,6 +123,13 @@ export interface DateTimePickerProps extends DateTimePickerDesignProps {
   showSeconds?: boolean;
   secondStep?: number;
   locale?: Locale;
+  dir?: TextDirection;
+  calendar?: CalendarSystem;
+  numerals?: CalendarNumerals;
+  showWeekNumber?: boolean;
+  ISOWeek?: boolean;
+  weekendDays?: readonly number[];
+  dateOrder?: DateSegmentOrder | "auto";
   displayFormat?: string;
   timeZone?: string;
   showTimeZone?: boolean;
@@ -160,6 +178,13 @@ export function DateTimePicker({
   showSeconds = false,
   secondStep = 1,
   locale = ko,
+  dir,
+  calendar,
+  numerals,
+  showWeekNumber,
+  ISOWeek,
+  weekendDays,
+  dateOrder,
   displayFormat,
   timeZone,
   showTimeZone = false,
@@ -194,6 +219,7 @@ export function DateTimePicker({
   classNames
 }: DateTimePickerProps) {
   const defaults = resolveDefaultLabels(locale);
+  const resolvedDir = dir ?? getLocaleDirection(locale);
   const resolvedPlaceholder = placeholder ?? defaults.placeholder;
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
@@ -273,7 +299,9 @@ export function DateTimePicker({
         hourCycle,
         granularity: resolvedGranularity,
         timeZone,
-        showTimeZone
+        showTimeZone,
+        calendar,
+        numerals
       })
     : resolvedPlaceholder;
 
@@ -363,6 +391,12 @@ export function DateTimePicker({
       showSeconds={showSeconds}
       secondStep={secondStep}
       locale={locale}
+      dir={resolvedDir}
+      calendar={calendar}
+      numerals={numerals}
+      showWeekNumber={showWeekNumber}
+      ISOWeek={ISOWeek}
+      weekendDays={weekendDays}
       displayFormat={displayFormat}
       timeZone={timeZone}
       showTimeZone={showTimeZone}
@@ -398,6 +432,7 @@ export function DateTimePicker({
       return (
         <div
           data-slot="date-time-picker"
+          dir={resolvedDir}
           {...designAttrs}
           style={style}
           className={cn(
@@ -418,6 +453,9 @@ export function DateTimePicker({
             granularity={resolvedGranularity}
             showSeconds={showSeconds}
             locale={locale}
+            dir={resolvedDir}
+            dateOrder={dateOrder}
+            labels={labels}
             timeZone={timeZone}
             showTimeZone={showTimeZone}
             disabled={disabled}
@@ -447,6 +485,7 @@ export function DateTimePicker({
     return (
       <div
         data-slot="date-time-picker"
+        dir={resolvedDir}
         {...designAttrs}
         style={style}
         className={cn(
@@ -475,48 +514,55 @@ export function DateTimePicker({
 
   if (resolvedMode === "dialog") {
     return (
-      <Dialog open={isOpen} onOpenChange={setOpenState}>
-        {renderTriggerArea(DialogTrigger)}
-        <DialogContent
-          showCloseButton={false}
-          {...designAttrs}
-          style={style}
-          className={cn(
-            styles.dialogContent,
-            designClasses,
-            classNames?.content
-          )}
-        >
-          <DialogTitle className="sr-only">
-            {labels?.dialogTitle ?? defaults.dialogTitle}
-          </DialogTitle>
-          <DialogDescription className="sr-only">
-            {labels?.dialogDescription ?? defaults.dialogDescription}
-          </DialogDescription>
-          <div data-slot="date-time-picker-content" className="contents">
-            {panelElement}
-          </div>
-        </DialogContent>
-      </Dialog>
+      <Direction.DirectionProvider dir={resolvedDir}>
+        <Dialog open={isOpen} onOpenChange={setOpenState}>
+          {renderTriggerArea(DialogTrigger)}
+          <DialogContent
+            dir={resolvedDir}
+            showCloseButton={false}
+            {...designAttrs}
+            style={style}
+            className={cn(
+              styles.dialogContent,
+              designClasses,
+              classNames?.content
+            )}
+          >
+            <DialogTitle className="sr-only">
+              {labels?.dialogTitle ?? defaults.dialogTitle}
+            </DialogTitle>
+            <DialogDescription className="sr-only">
+              {labels?.dialogDescription ?? defaults.dialogDescription}
+            </DialogDescription>
+            <div data-slot="date-time-picker-content" className="contents">
+              {panelElement}
+            </div>
+          </DialogContent>
+        </Dialog>
+      </Direction.DirectionProvider>
     );
   }
 
   return (
-    <Popover open={isOpen} onOpenChange={setOpenState}>
-      {renderTriggerArea(PopoverTrigger)}
-      <PopoverContent
-        {...designAttrs}
-        style={style}
-        className={cn(
-          styles.popoverContent,
-          designClasses,
-          classNames?.content
-        )}
-      >
-        <div data-slot="date-time-picker-content" className="contents">
-          {panelElement}
-        </div>
-      </PopoverContent>
-    </Popover>
+    <Direction.DirectionProvider dir={resolvedDir}>
+      <Popover open={isOpen} onOpenChange={setOpenState}>
+        {renderTriggerArea(PopoverTrigger)}
+        <PopoverContent
+          dir={resolvedDir}
+          aria-label={labels?.dialogTitle ?? defaults.dialogTitle}
+          {...designAttrs}
+          style={style}
+          className={cn(
+            styles.popoverContent,
+            designClasses,
+            classNames?.content
+          )}
+        >
+          <div data-slot="date-time-picker-content" className="contents">
+            {panelElement}
+          </div>
+        </PopoverContent>
+      </Popover>
+    </Direction.DirectionProvider>
   );
 }

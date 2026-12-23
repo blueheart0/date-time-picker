@@ -1,3 +1,4 @@
+import type { DemoPresetId } from "./intl";
 import type { DocSlug, Lang } from "./router";
 
 export interface SiteStrings {
@@ -42,6 +43,17 @@ export interface SiteStrings {
     hintDialog: string;
     hintExternal: string;
     hintInline: string;
+  };
+  intl: {
+    title: string;
+    lead: string;
+    presetsLabel: string;
+    presets: Record<DemoPresetId, string>;
+    locale: string;
+    calendar: string;
+    direction: string;
+    numerals: string;
+    weekNumbers: string;
   };
   themeSection: {
     title: string;
@@ -134,6 +146,25 @@ const en: SiteStrings = {
     hintInline:
       "Standalone DateTimePickerPanel embedded directly without an overlay."
   },
+  intl: {
+    title: "Internationalization",
+    lead: "Combine 18 built-in label languages, 12 calendar systems, numerals, and LTR/RTL layout. Presets apply to the pickers below.",
+    presetsLabel: "Internationalization presets",
+    presets: {
+      default: "Default",
+      arabic: "Arabic Hijri RTL",
+      persian: "Persian Jalali RTL",
+      japanese: "Japanese Reiwa",
+      thai: "Thai Buddhist",
+      dangi: "Korean Dangi",
+      german: "German ISO Weeks"
+    },
+    locale: "Locale",
+    calendar: "Calendar",
+    direction: "Text direction",
+    numerals: "Numerals",
+    weekNumbers: "ISO week numbers"
+  },
   themeSection: {
     title: "Theming & customizing",
     lead: "Restyle every picker with 10 built-in OKLCH theme presets, 5 appearance variants, layout axes, public --dtp-* custom properties, slot classNames, or [data-slot] CSS selectors—all automatically forwarded into Radix portals.",
@@ -168,7 +199,11 @@ const en: SiteStrings = {
       ],
       [
         "Locale-aware defaults",
-        "Passing `locale={enUS}` switches date formatting, calendar month dropdowns, placeholder, and all ARIA labels automatically with zero mixed text."
+        "Passing `locale={enUS}` switches date formatting, calendar month dropdowns, placeholder, and built-in labels automatically, with dictionaries for 18 languages."
+      ],
+      [
+        "12 calendars & RTL",
+        "`calendar` switches to Persian, Islamic, Hebrew, Japanese era and more via `Intl`; Arabic, Hebrew, and Persian locales lay out right-to-left automatically."
       ],
       [
         "Scroll, type, or arrow-step time",
@@ -261,6 +296,25 @@ const ko: SiteStrings = {
     hintInline:
       "오버레이 없이 화면에 직접 임베딩하는 단독 DateTimePickerPanel입니다."
   },
+  intl: {
+    title: "국제화",
+    lead: "18개 기본 라벨 언어, 12종 달력 체계, 숫자 표기, LTR/RTL 배치를 조합해 보세요. 프리셋은 아래 피커에 적용됩니다.",
+    presetsLabel: "국제화 프리셋",
+    presets: {
+      default: "기본값",
+      arabic: "아랍 히즈라력 RTL",
+      persian: "페르시아력 RTL",
+      japanese: "일본 레이와",
+      thai: "태국 불기",
+      dangi: "단기 음력",
+      german: "독일 ISO 주차"
+    },
+    locale: "로케일",
+    calendar: "달력 체계",
+    direction: "글자 방향",
+    numerals: "숫자 표기",
+    weekNumbers: "ISO 주차 표시"
+  },
   themeSection: {
     title: "테마와 커스터마이징",
     lead: "10종 내장 OKLCH 테마 프리셋, 5종 외형 variant, 레이아웃 축, 공개 --dtp-* CSS 변수, 세부 classNames, [data-slot] 선택자를 지원하며 모든 테마 속성이 Radix 포털까지 자동으로 전달됩니다.",
@@ -295,7 +349,11 @@ const ko: SiteStrings = {
       ],
       [
         "로케일 자동 전환",
-        "`locale={enUS}` 전달 시 날짜 포맷, 달력 월 드롭다운, placeholder, 모든 ARIA 라벨이 한·영 혼용 없이 자동으로 바뀝니다."
+        "`locale={enUS}` 전달 시 날짜 포맷, 달력 월 드롭다운, placeholder, 기본 라벨이 자동으로 바뀌며 18개 언어 사전을 내장합니다."
+      ],
+      [
+        "12종 달력 & RTL",
+        "`calendar`로 페르시아력, 이슬람력, 히브리력, 일본 연호 등을 `Intl` 기반으로 전환하고, 아랍어·히브리어·페르시아어 로케일은 자동으로 오른쪽→왼쪽 배치가 됩니다."
       ],
       [
         "스크롤 · 직접 입력 · 방향키 시간 조작",

@@ -2,6 +2,12 @@ import * as React from "react";
 import type { Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
+  getLocaleDateSegmentOrder,
+  getLocaleDirection,
+  type DateSegmentOrder,
+  type TextDirection
+} from "@/lib/calendar-systems";
+import {
   fromZonedWallDate,
   getDisplayHour,
   getMeridiem,
@@ -42,9 +48,29 @@ export interface DateTimeFieldProps {
   "aria-describedby"?: string;
   nowProvider?: () => Date;
   className?: string;
+  dir?: TextDirection;
+  dateOrder?: DateSegmentOrder | "auto";
+  labels?: {
+    year?: string;
+    month?: string;
+    day?: string;
+    hour?: string;
+    minute?: string;
+    second?: string;
+    meridiem?: string;
+    am?: string;
+    pm?: string;
+  };
 }
 
 type SegmentKey = "year" | "month" | "day" | "hour" | "minute" | "second";
+type DateSegmentKey = "year" | "month" | "day";
+
+const DATE_SEGMENTS: Record<DateSegmentOrder, DateSegmentKey[]> = {
+  ymd: ["year", "month", "day"],
+  mdy: ["month", "day", "year"],
+  dmy: ["day", "month", "year"]
+};
 
 function clampDaysInMonth(year: number, monthIndex: number, day: number): number {
   const maxDay = new Date(year, monthIndex + 1, 0).getDate();
@@ -68,9 +94,15 @@ export function DateTimeField({
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   nowProvider = () => new Date(),
-  className
+  className,
+  dir,
+  dateOrder = "ymd",
+  labels
 }: DateTimeFieldProps) {
   const defaults = resolveDefaultLabels(locale);
+  const resolvedDir = dir ?? getLocaleDirection(locale);
+  const resolvedOrder =
+    dateOrder === "auto" ? getLocaleDateSegmentOrder(locale) : dateOrder;
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
     : granularity;
@@ -87,12 +119,12 @@ export function DateTimeField({
   }, [safeValue, nowProvider, timeZone, resolvedGranularity]);
 
   const segments: SegmentKey[] = React.useMemo(() => {
-    const list: SegmentKey[] = ["year", "month", "day"];
+    const list: SegmentKey[] = [...DATE_SEGMENTS[resolvedOrder]];
     if (hasHour) list.push("hour");
     if (hasMinute) list.push("minute");
     if (hasSecond) list.push("second");
     return list;
-  }, [hasHour, hasMinute, hasSecond]);
+  }, [resolvedOrder, hasHour, hasMinute, hasSecond]);
 
   const refs = React.useRef<Record<SegmentKey, HTMLInputElement | null>>({
     year: null,
@@ -241,19 +273,22 @@ export function DateTimeField({
       ? getTimeZoneShortName(safeValue ?? nowProvider(), timeZone, locale)
       : "";
 
-  const displayYear = String(wallValue.getFullYear()).padStart(4, "0");
-  const displayMonth = padTwoDigits(wallValue.getMonth() + 1);
-  const displayDay = padTwoDigits(wallValue.getDate());
   const displayHour = padTwoDigits(getDisplayHour(wallValue, hourCycle));
   const displayMinute = padTwoDigits(wallValue.getMinutes());
   const displaySecond = padTwoDigits(wallValue.getSeconds());
   const meridiem = getMeridiem(wallValue);
+  const dateValues: Record<DateSegmentKey, string> = {
+    year: String(wallValue.getFullYear()).padStart(4, "0"),
+    month: padTwoDigits(wallValue.getMonth() + 1),
+    day: padTwoDigits(wallValue.getDate())
+  };
 
   return (
     <div
       id={id}
       role="group"
       data-slot="date-time-field"
+      dir={resolvedDir}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       aria-readonly={readOnly || undefined}
@@ -263,136 +298,116 @@ export function DateTimeField({
         className
       )}
     >
-      <input
-        ref={el => {
-          refs.current.year = el;
-        }}
-        type="text"
-        inputMode="numeric"
-        maxLength={4}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-label="Year"
-        value={displayYear}
-        onFocus={e => e.currentTarget.select()}
-        onChange={e => handleSegmentChange("year", e.target.value)}
-        onKeyDown={e => handleKeyDown("year", e)}
-        className={cn(styles.fieldSegmentInput, "w-11")}
-      />
-      <span aria-hidden="true" className={styles.fieldSeparator}>
-        -
+      <span
+        dir="ltr"
+        data-slot="date-time-field-segments"
+        className="inline-flex flex-wrap items-center gap-0.5"
+      >
+        {DATE_SEGMENTS[resolvedOrder].map((segment, index) => (
+          <React.Fragment key={segment}>
+            {index > 0 && (
+              <span aria-hidden="true" className={styles.fieldSeparator}>
+                -
+              </span>
+            )}
+            <input
+              ref={el => {
+                refs.current[segment] = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={segment === "year" ? 4 : 2}
+              disabled={disabled}
+              readOnly={readOnly}
+              aria-label={labels?.[segment] ?? defaults[segment]}
+              value={dateValues[segment]}
+              onFocus={e => e.currentTarget.select()}
+              onChange={e => handleSegmentChange(segment, e.target.value)}
+              onKeyDown={e => handleKeyDown(segment, e)}
+              className={cn(
+                styles.fieldSegmentInput,
+                segment === "year" ? "w-11" : "w-7"
+              )}
+            />
+          </React.Fragment>
+        ))}
+
+        {hasHour && (
+          <>
+            <span aria-hidden="true" className="w-1.5" />
+            <input
+              ref={el => {
+                refs.current.hour = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={2}
+              disabled={disabled}
+              readOnly={readOnly}
+              aria-label={labels?.hour ?? defaults.hour}
+              value={displayHour}
+              onFocus={e => e.currentTarget.select()}
+              onChange={e => handleSegmentChange("hour", e.target.value)}
+              onKeyDown={e => handleKeyDown("hour", e)}
+              className={cn(styles.fieldSegmentInput, "w-7")}
+            />
+          </>
+        )}
+
+        {hasMinute && (
+          <>
+            <span aria-hidden="true" className={styles.fieldSeparator}>
+              :
+            </span>
+            <input
+              ref={el => {
+                refs.current.minute = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={2}
+              disabled={disabled}
+              readOnly={readOnly}
+              aria-label={labels?.minute ?? defaults.minute}
+              value={displayMinute}
+              onFocus={e => e.currentTarget.select()}
+              onChange={e => handleSegmentChange("minute", e.target.value)}
+              onKeyDown={e => handleKeyDown("minute", e)}
+              className={cn(styles.fieldSegmentInput, "w-7")}
+            />
+          </>
+        )}
+
+        {hasSecond && (
+          <>
+            <span aria-hidden="true" className={styles.fieldSeparator}>
+              :
+            </span>
+            <input
+              ref={el => {
+                refs.current.second = el;
+              }}
+              type="text"
+              inputMode="numeric"
+              maxLength={2}
+              disabled={disabled}
+              readOnly={readOnly}
+              aria-label={labels?.second ?? defaults.second}
+              value={displaySecond}
+              onFocus={e => e.currentTarget.select()}
+              onChange={e => handleSegmentChange("second", e.target.value)}
+              onKeyDown={e => handleKeyDown("second", e)}
+              className={cn(styles.fieldSegmentInput, "w-7")}
+            />
+          </>
+        )}
       </span>
-      <input
-        ref={el => {
-          refs.current.month = el;
-        }}
-        type="text"
-        inputMode="numeric"
-        maxLength={2}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-label="Month"
-        value={displayMonth}
-        onFocus={e => e.currentTarget.select()}
-        onChange={e => handleSegmentChange("month", e.target.value)}
-        onKeyDown={e => handleKeyDown("month", e)}
-        className={cn(styles.fieldSegmentInput, "w-7")}
-      />
-      <span aria-hidden="true" className={styles.fieldSeparator}>
-        -
-      </span>
-      <input
-        ref={el => {
-          refs.current.day = el;
-        }}
-        type="text"
-        inputMode="numeric"
-        maxLength={2}
-        disabled={disabled}
-        readOnly={readOnly}
-        aria-label="Day"
-        value={displayDay}
-        onFocus={e => e.currentTarget.select()}
-        onChange={e => handleSegmentChange("day", e.target.value)}
-        onKeyDown={e => handleKeyDown("day", e)}
-        className={cn(styles.fieldSegmentInput, "w-7")}
-      />
-
-      {hasHour && (
-        <>
-          <span aria-hidden="true" className="w-1.5" />
-          <input
-            ref={el => {
-              refs.current.hour = el;
-            }}
-            type="text"
-            inputMode="numeric"
-            maxLength={2}
-            disabled={disabled}
-            readOnly={readOnly}
-            aria-label={defaults.hour}
-            value={displayHour}
-            onFocus={e => e.currentTarget.select()}
-            onChange={e => handleSegmentChange("hour", e.target.value)}
-            onKeyDown={e => handleKeyDown("hour", e)}
-            className={cn(styles.fieldSegmentInput, "w-7")}
-          />
-        </>
-      )}
-
-      {hasMinute && (
-        <>
-          <span aria-hidden="true" className={styles.fieldSeparator}>
-            :
-          </span>
-          <input
-            ref={el => {
-              refs.current.minute = el;
-            }}
-            type="text"
-            inputMode="numeric"
-            maxLength={2}
-            disabled={disabled}
-            readOnly={readOnly}
-            aria-label={defaults.minute}
-            value={displayMinute}
-            onFocus={e => e.currentTarget.select()}
-            onChange={e => handleSegmentChange("minute", e.target.value)}
-            onKeyDown={e => handleKeyDown("minute", e)}
-            className={cn(styles.fieldSegmentInput, "w-7")}
-          />
-        </>
-      )}
-
-      {hasSecond && (
-        <>
-          <span aria-hidden="true" className={styles.fieldSeparator}>
-            :
-          </span>
-          <input
-            ref={el => {
-              refs.current.second = el;
-            }}
-            type="text"
-            inputMode="numeric"
-            maxLength={2}
-            disabled={disabled}
-            readOnly={readOnly}
-            aria-label={defaults.second}
-            value={displaySecond}
-            onFocus={e => e.currentTarget.select()}
-            onChange={e => handleSegmentChange("second", e.target.value)}
-            onKeyDown={e => handleKeyDown("second", e)}
-            className={cn(styles.fieldSegmentInput, "w-7")}
-          />
-        </>
-      )}
 
       {hasHour && hourCycle === 12 && (
         <button
           type="button"
           disabled={disabled || readOnly}
-          aria-label={defaults.meridiem}
+          aria-label={labels?.meridiem ?? defaults.meridiem}
           onClick={() =>
             emitWall(
               toggleMeridiem(
@@ -404,15 +419,17 @@ export function DateTimeField({
           }
           className={cn(
             styles.fieldSegmentInput,
-            "ml-0.5 cursor-pointer px-1 text-xs font-semibold hover:bg-[var(--dtp-hover-bg,var(--accent))]"
+            "ms-0.5 cursor-pointer px-1 text-xs font-semibold hover:bg-[var(--dtp-hover-bg,var(--accent))]"
           )}
         >
-          {meridiem}
+          {meridiem === "AM"
+            ? (labels?.am ?? defaults.am)
+            : (labels?.pm ?? defaults.pm)}
         </button>
       )}
 
       {tzLabel && (
-        <span className="ml-1 rounded bg-[var(--dtp-muted,var(--muted))] px-1 py-0.5 text-[10px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]">
+        <span className="ms-1 rounded bg-[var(--dtp-muted,var(--muted))] px-1 py-0.5 text-[10px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]">
           {tzLabel}
         </span>
       )}

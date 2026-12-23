@@ -15,11 +15,26 @@ import {
   type DateTimePickerTheme,
   type DateTimePickerVariant,
   type DateTimeRange,
+  type CalendarSystem,
   type HourCycle
 } from "@/index";
 import { Button } from "@/components/ui/button";
 import { getDoc } from "./docs";
 import { strings } from "./i18n";
+import {
+  CALENDAR_KEYS,
+  DEFAULT_INTL_SETTINGS,
+  DEMO_LOCALES,
+  DIRECTION_KEYS,
+  INTL_PRESETS,
+  LOCALE_KEYS,
+  NUMERAL_KEYS,
+  isSameIntlSettings,
+  type DemoDirection,
+  type DemoIntlSettings,
+  type DemoLocaleKey,
+  type DemoNumerals
+} from "./intl";
 import {
   DOC_SLUGS,
   NPM_URL,
@@ -279,6 +294,40 @@ function NavLink({
   );
 }
 
+function DemoSelect<T extends string>({
+  testId,
+  label,
+  value,
+  options,
+  optionLabel,
+  onChange
+}: {
+  testId: string;
+  label: string;
+  value: T;
+  options: readonly T[];
+  optionLabel?: (option: T) => string;
+  onChange: (next: T) => void;
+}) {
+  return (
+    <div className="demo-select">
+      <label htmlFor={testId}>{label}</label>
+      <select
+        id={testId}
+        data-testid={testId}
+        value={value}
+        onChange={event => onChange(event.target.value as T)}
+      >
+        {options.map(option => (
+          <option key={option} value={option}>
+            {optionLabel ? optionLabel(option) : option}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
 function HomePage({
   lang,
   onNavigate
@@ -313,6 +362,29 @@ function HomePage({
   const [showSeconds, setShowSeconds] = React.useState(false);
   const [editableTrigger, setEditableTrigger] = React.useState(false);
   const [snippetTab, setSnippetTab] = React.useState<SnippetTab>("popover");
+  const [intl, setIntl] = React.useState<DemoIntlSettings>(
+    DEFAULT_INTL_SETTINGS
+  );
+  const updateIntl = (patch: Partial<DemoIntlSettings>) =>
+    setIntl(previous => ({ ...previous, ...patch }));
+
+  // Playground pickers only; the Theme Studio keeps following the site language.
+  const intlProps = {
+    locale: intl.locale === "auto" ? activeLocale : DEMO_LOCALES[intl.locale],
+    dir: intl.dir === "auto" ? undefined : intl.dir,
+    calendar: intl.calendar,
+    numerals: intl.numerals === "default" ? undefined : intl.numerals,
+    showWeekNumber: intl.weekNumbers,
+    ISOWeek: intl.weekNumbers
+  };
+  // Localized dates (era names, long month names) need a wider trigger.
+  const intlStyle = isSameIntlSettings(intl, DEFAULT_INTL_SETTINGS)
+    ? undefined
+    : ({
+        "--dtp-trigger-width": "24rem",
+        "--dtp-range-trigger-width": "40rem"
+      } as React.CSSProperties);
+  const dateOrder = intl.locale === "auto" ? undefined : ("auto" as const);
 
   const [pickerValue, setPickerValue] = React.useState<Date | null>(
     () => new Date(2026, 4, 15, 14, 30, 0, 0)
@@ -576,6 +648,72 @@ function HomePage({
             )}
           </div>
 
+          <div className="demo-intl">
+            <div className="demo-intl-head">
+              <p className="demo-intl-title">{t.intl.title}</p>
+              <p className="demo-intl-lead">{t.intl.lead}</p>
+            </div>
+            <div
+              className="control-chip-group"
+              role="group"
+              aria-label={t.intl.presetsLabel}
+            >
+              {INTL_PRESETS.map(preset => (
+                <button
+                  key={preset.id}
+                  type="button"
+                  className="control-chip"
+                  data-testid={`demo-intl-preset-${preset.id}`}
+                  aria-pressed={isSameIntlSettings(intl, preset.settings)}
+                  onClick={() => setIntl(preset.settings)}
+                >
+                  {t.intl.presets[preset.id]}
+                </button>
+              ))}
+            </div>
+            <div className="demo-intl-controls">
+              <DemoSelect<DemoLocaleKey>
+                testId="demo-locale-select"
+                label={t.intl.locale}
+                value={intl.locale}
+                options={LOCALE_KEYS}
+                onChange={locale => updateIntl({ locale })}
+              />
+              <DemoSelect<CalendarSystem>
+                testId="demo-calendar-select"
+                label={t.intl.calendar}
+                value={intl.calendar}
+                options={CALENDAR_KEYS}
+                onChange={calendar => updateIntl({ calendar })}
+              />
+              <DemoSelect<DemoDirection>
+                testId="demo-dir-select"
+                label={t.intl.direction}
+                value={intl.dir}
+                options={DIRECTION_KEYS}
+                onChange={dir => updateIntl({ dir })}
+              />
+              <DemoSelect<DemoNumerals>
+                testId="demo-numerals-select"
+                label={t.intl.numerals}
+                value={intl.numerals}
+                options={NUMERAL_KEYS}
+                onChange={numerals => updateIntl({ numerals })}
+              />
+              <label className="toggle-label">
+                <input
+                  type="checkbox"
+                  data-testid="demo-week-number-toggle"
+                  checked={intl.weekNumbers}
+                  onChange={event =>
+                    updateIntl({ weekNumbers: event.target.checked })
+                  }
+                />
+                {t.intl.weekNumbers}
+              </label>
+            </div>
+          </div>
+
           <div className="hero-demo-preview">
             {demoMode === "popover" && (
               <DateTimePicker
@@ -589,7 +727,9 @@ function HomePage({
                 showSeconds={showSeconds}
                 editableTrigger={editableTrigger}
                 clearable={clearable}
-                locale={activeLocale}
+                {...intlProps}
+                dateOrder={dateOrder}
+                style={intlStyle}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
@@ -608,7 +748,8 @@ function HomePage({
                 minuteStep={minuteStep}
                 showSeconds={showSeconds}
                 clearable={clearable}
-                locale={activeLocale}
+                {...intlProps}
+                style={intlStyle}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
@@ -636,7 +777,7 @@ function HomePage({
                   onChange={setPickerValue}
                   hourCycle={hourCycle}
                   minuteStep={minuteStep}
-                  locale={activeLocale}
+                  {...intlProps}
                   minDate={minDate}
                   maxDate={maxDate}
                   disabledDate={disabledDate}
@@ -656,7 +797,7 @@ function HomePage({
                   hourCycle={hourCycle}
                   minuteStep={minuteStep}
                   showSeconds={showSeconds}
-                  locale={activeLocale}
+                  {...intlProps}
                   minDate={minDate}
                   maxDate={maxDate}
                   disabledDate={disabledDate}
@@ -675,7 +816,8 @@ function HomePage({
                 minuteStep={minuteStep}
                 showSeconds={showSeconds}
                 clearable={clearable}
-                locale={activeLocale}
+                {...intlProps}
+                style={intlStyle}
                 minDate={minDate}
                 maxDate={maxDate}
                 disabledDate={disabledDate}
