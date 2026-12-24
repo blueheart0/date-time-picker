@@ -163,6 +163,7 @@ const preview: Preview = {
           "DateTimePickerPanel",
           "TimePickerPanel",
           "Internationalization",
+          "Motion",
           "Theming",
           [
             "Overview",

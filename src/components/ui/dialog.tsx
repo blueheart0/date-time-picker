@@ -53,9 +53,12 @@ function DialogContent({
   showCloseButton?: boolean;
   closeLabel?: string;
 }) {
+  // Mirror the motion preset onto the overlay, which is a sibling of the content.
+  const { "data-motion": motion } = props as { "data-motion"?: string };
+
   return (
     <DialogPortal>
-      <DialogOverlay />
+      <DialogOverlay data-motion={motion} />
       <DialogPrimitive.Content
         data-slot="dialog-content"
         className={cn(

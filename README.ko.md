@@ -137,6 +137,28 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 - CSS 논리 속성으로 배치하며 달력 화살표는 좌우 반전됩니다.
 - 시간 입력란, 시간 컬럼, `DateTimeField` 세그먼트는 LTR을 유지합니다.
 
+## 모션 (v1.5.0)
+
+```tsx
+<DateTimePicker motion="spring" />
+
+// 기본 프리셋의 타이밍 조정
+<DateTimePicker
+  style={{ "--dtp-motion-duration": "360ms", "--dtp-motion-ease": "ease-in-out" } as React.CSSProperties}
+/>
+```
+
+| `motion` | 지속 시간 | 동작 |
+| --- | --- | --- |
+| `"default"` | 180ms | 부드러운 ease-out 곡선의 페이드·확대·슬라이드 |
+| `"spring"` | 260ms | 오버레이 등장과 날짜 선택에 `linear()` 스프링 적용(`cubic-bezier` 폴백) |
+| `"subtle"` | 130ms | 확대를 줄이고 오버레이 슬라이드를 없앤 짧은 `ease-out` 모션 |
+| `"none"` | 0ms | 피커 내부의 애니메이션과 전환을 모두 끔 |
+
+- 키프레임 애니메이션은 `opacity`와 `transform`만 사용하며, 달력 월은 이동 방향으로 슬라이드하고 RTL에서는 반전됩니다.
+- `--dtp-motion-duration`, `--dtp-motion-ease`로 기본 프리셋을 조정합니다. `spring`과 `subtle`은 각 파트에 자체 값을 지정합니다.
+- `prefers-reduced-motion: reduce`에서는 슬라이드·확대·스프링을 제거하고 짧은 페이드와 색상 변화만 남깁니다.
+
 ## 핵심 기능
 
 - **Popover · Dialog · Auto · Range · Field 지원**: 기본 `mode="popover"`, 모달 `mode="dialog"`, 반응형 `mode="auto"`, 외부 제어 `hideTrigger`, 인라인 세그먼트 입력 `DateTimeField` / `editableTrigger`, 2개월 범위 선택 `DateTimeRangePicker`.
@@ -144,14 +166,14 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.
 - **유연한 제약 조건 및 폼 통합**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable`(`Backspace`/`Delete` 초기화 포함), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, 주입 가능한 `nowProvider`.
 - **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 18개 언어 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
-- **검증된 도메인 로직 및 전방위 품질 게이트**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 서머타임(DST) 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD + `axe-core` + 레지스트리 테스트, Playwright Chromium 실브라우저 E2E(9건), StrykerJS 뮤테이션 테스트(v1.3.1 측정 95.44% total / 96.07% covered)로 검증.
+- **검증된 도메인 로직 및 전방위 품질 게이트**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 서머타임(DST) 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD + `axe-core` + 레지스트리 테스트, Playwright Chromium 실브라우저 E2E(11건), StrykerJS 뮤테이션 테스트(v1.3.1 측정 95.44% total / 96.07% covered)로 검증.
 
 ## 문서
 
 - [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
 - [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
 - [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
-- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(9건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
+- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(11건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [shadcn 레지스트리](https://blueheart0.github.io/date-time-picker/r/registry.json) — `npx shadcn@latest add` 소스 직접 설치
 - [변경 이력](./CHANGELOG.ko.md)

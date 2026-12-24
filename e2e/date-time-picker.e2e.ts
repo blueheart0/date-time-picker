@@ -355,4 +355,89 @@ test.describe("DateTimePicker real-browser E2E", () => {
     );
     expect(errors).toEqual([]);
   });
+
+  test("motion presets apply to the popover and month transitions follow direction", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+    page.on("console", msg => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    await page.goto("/");
+    const { trigger } = playground(page);
+    const motionSelect = page.getByTestId("demo-motion-select");
+    const popover = page.locator('[data-slot="popover-content"]');
+    const grid = popover.locator('[data-slot="calendar-month-grid"]');
+
+    await motionSelect.selectOption("spring");
+    const before = await trigger.innerText();
+    await trigger.click();
+
+    await expect(popover).toHaveAttribute("data-motion", "spring");
+    await expect(popover).toHaveClass(/dtp-motion-spring/);
+    await expect(popover).toHaveCSS("animation-name", /dtp-popover-in/);
+
+    await popover.locator(".rdp-button_next").click();
+    await expect(grid).toHaveAttribute("data-month-transition", /^forward-/);
+    await expect(grid).toHaveCSS("animation-name", /^dtp-month-forward-/);
+
+    await popover.locator(".rdp-button_previous").click();
+    await expect(grid).toHaveAttribute("data-month-transition", /^backward-/);
+    await expect(grid).toHaveCSS("animation-name", /^dtp-month-backward-/);
+
+    await dayButton(popover, "2026-05-20").click();
+    await confirmButton(popover).click();
+    await expect(popover).toBeHidden();
+    await expect(trigger).not.toHaveText(before);
+    await expect(page.locator(".hero-demo-meta strong")).toContainText(
+      "2026-05-20"
+    );
+
+    await motionSelect.selectOption("none");
+    await trigger.click();
+    await expect(popover).toHaveAttribute("data-motion", "none");
+    await expect(popover).toHaveClass(/dtp-motion-none/);
+    await expect(popover).toHaveCSS("animation-name", "none");
+    expect(errors).toEqual([]);
+  });
+
+  test("prefers-reduced-motion removes spatial motion and still commits a value", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+    page.on("console", msg => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    const { trigger } = playground(page);
+
+    // Spring is the strongest preset, so it must be neutralized too.
+    await page.getByTestId("demo-motion-select").selectOption("spring");
+    await trigger.click();
+
+    const popover = page.locator('[data-slot="popover-content"]');
+    await expect(popover).toBeVisible();
+    await expect(popover).toHaveCSS("animation-name", "dtp-fade-in");
+    await expect(popover).toHaveCSS("opacity", "1");
+
+    await popover.locator(".rdp-button_next").click();
+    const grid = popover.locator('[data-slot="calendar-month-grid"]');
+    await expect(grid).toHaveAttribute("data-month-transition", /^forward-/);
+    await expect(grid).toHaveCSS("animation-name", "none");
+
+    await dayButton(popover, "2026-06-10").click();
+    await expect(popover).toHaveCSS("opacity", "1");
+    await confirmButton(popover).click();
+    await expect(popover).toBeHidden();
+
+    await expect(page.locator(".hero-demo-meta strong")).toContainText(
+      "2026-06-10"
+    );
+    expect(errors).toEqual([]);
+  });
 });

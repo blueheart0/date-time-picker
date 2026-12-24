@@ -438,3 +438,331 @@
 }
 
 /* Note: No global body styles here to avoid polluting consumer apps. */
+
+/* =====================================================================
+   Motion system (motion prop)
+   - Spatial movement uses transform + opacity only (compositor friendly).
+   - Slide, scale and spring run only under `prefers-reduced-motion:
+     no-preference`; otherwise overlays just fade.
+   ===================================================================== */
+:root {
+  --dtp-motion-duration: 180ms;
+  --dtp-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dtp-dir-sign: 1;
+}
+
+[dir="ltr"] {
+  --dtp-dir-sign: 1;
+}
+[dir="rtl"] {
+  --dtp-dir-sign: -1;
+}
+
+.dtp-motion-spring,
+[data-slot="dialog-overlay"]:has(+ .dtp-overlay.dtp-motion-spring) {
+  --dtp-motion-duration: 260ms;
+}
+
+.dtp-motion-subtle,
+[data-slot="dialog-overlay"]:has(+ .dtp-overlay.dtp-motion-subtle) {
+  --dtp-motion-duration: 130ms;
+  --dtp-motion-ease: ease-out;
+}
+
+.dtp-motion-subtle {
+  --dtp-enter-scale: 0.985;
+  --dtp-slide-distance: 0px;
+}
+
+/* ---- Keyframes ---------------------------------------------------- */
+@keyframes dtp-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dtp-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes dtp-overlay-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes dtp-overlay-fade-out {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes dtp-popover-in {
+  from {
+    transform: translate3d(var(--dtp-slide-x, 0px), var(--dtp-slide-y, 0px), 0)
+      scale(var(--dtp-enter-scale, 0.96));
+  }
+  to { transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes dtp-popover-out {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to {
+    transform: translate3d(var(--dtp-slide-x, 0px), var(--dtp-slide-y, 0px), 0)
+      scale(var(--dtp-enter-scale, 0.96));
+  }
+}
+/* Dialog centering uses the `translate` property, so `transform` is free. */
+@keyframes dtp-dialog-in {
+  from {
+    transform: scale(var(--dtp-enter-scale, 0.96))
+      translateY(var(--dtp-slide-distance, 6px));
+  }
+  to { transform: scale(1) translateY(0); }
+}
+@keyframes dtp-dialog-out {
+  from { transform: scale(1) translateY(0); }
+  to {
+    transform: scale(var(--dtp-enter-scale, 0.96))
+      translateY(var(--dtp-slide-distance, 6px));
+  }
+}
+@keyframes dtp-month-forward-0 {
+  from {
+    transform: translateX(calc(var(--dtp-dir-sign, 1) * 14px));
+    opacity: 0.45;
+  }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes dtp-month-forward-1 {
+  from {
+    transform: translateX(calc(var(--dtp-dir-sign, 1) * 14px));
+    opacity: 0.45;
+  }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes dtp-month-backward-0 {
+  from {
+    transform: translateX(calc(var(--dtp-dir-sign, 1) * -14px));
+    opacity: 0.45;
+  }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes dtp-month-backward-1 {
+  from {
+    transform: translateX(calc(var(--dtp-dir-sign, 1) * -14px));
+    opacity: 0.45;
+  }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes dtp-day-pop {
+  from { transform: scale(0.88); }
+  to { transform: scale(1); }
+}
+@keyframes dtp-range-fill {
+  from { opacity: 0.5; }
+  to { opacity: 1; }
+}
+@keyframes dtp-select-pop {
+  from { transform: scale(0.95); }
+  to { transform: scale(1); }
+}
+@keyframes dtp-summary-tick-0 {
+  from { opacity: 0.65; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes dtp-summary-tick-1 {
+  from { opacity: 0.65; transform: translateY(2px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---- Baseline (also reduced motion): opacity fades and colors ----- */
+[data-slot="popover-content"].dtp-overlay[data-state="open"],
+[data-slot="dialog-content"].dtp-overlay[data-state="open"] {
+  animation: dtp-fade-in 100ms ease-out;
+}
+[data-slot="popover-content"].dtp-overlay[data-state="closed"],
+[data-slot="dialog-content"].dtp-overlay[data-state="closed"] {
+  animation: dtp-fade-out 100ms ease-out forwards;
+}
+[data-slot="dialog-overlay"]:has(+ .dtp-overlay)[data-state="open"] {
+  animation: dtp-overlay-fade-in 100ms ease-out;
+}
+[data-slot="dialog-overlay"]:has(+ .dtp-overlay)[data-state="closed"] {
+  animation: dtp-overlay-fade-out 100ms ease-out forwards;
+}
+
+[data-slot="date-time-picker-trigger"],
+[data-slot="date-time-range-picker-trigger"],
+[data-slot="date-time-picker-clear"],
+[data-slot="calendar-day-button"],
+[data-slot="time-picker-meridiem"] button,
+[data-slot="time-picker-columns"] button,
+[data-slot="date-time-picker-presets"] button,
+[data-slot="date-time-picker-footer"] button,
+[data-slot="date-time-range-picker-panel"] [role="tab"] {
+  transition-property: color, background-color, border-color, box-shadow, opacity;
+  transition-duration: var(--dtp-motion-duration, 180ms);
+  transition-timing-function: ease-out;
+}
+
+/* ---- Spatial motion ------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  /* Overlays */
+  [data-slot="popover-content"].dtp-overlay {
+    transform-origin: var(--radix-popover-content-transform-origin);
+  }
+  [data-slot="popover-content"].dtp-overlay[data-side="bottom"] {
+    --dtp-slide-x: 0px;
+    --dtp-slide-y: calc(-1 * var(--dtp-slide-distance, 6px));
+  }
+  [data-slot="popover-content"].dtp-overlay[data-side="top"] {
+    --dtp-slide-x: 0px;
+    --dtp-slide-y: var(--dtp-slide-distance, 6px);
+  }
+  [data-slot="popover-content"].dtp-overlay[data-side="left"] {
+    --dtp-slide-x: var(--dtp-slide-distance, 6px);
+    --dtp-slide-y: 0px;
+  }
+  [data-slot="popover-content"].dtp-overlay[data-side="right"] {
+    --dtp-slide-x: calc(-1 * var(--dtp-slide-distance, 6px));
+    --dtp-slide-y: 0px;
+  }
+
+  /* Transform and opacity are separate so opacity never overshoots. */
+  [data-slot="popover-content"].dtp-overlay[data-state="open"] {
+    animation:
+      dtp-popover-in var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      dtp-fade-in var(--dtp-motion-duration, 180ms) ease-out;
+  }
+  [data-slot="popover-content"].dtp-overlay[data-state="closed"] {
+    animation:
+      dtp-popover-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards,
+      dtp-fade-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards;
+  }
+  [data-slot="dialog-content"].dtp-overlay[data-state="open"] {
+    animation:
+      dtp-dialog-in var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)),
+      dtp-fade-in var(--dtp-motion-duration, 180ms) ease-out;
+  }
+  [data-slot="dialog-content"].dtp-overlay[data-state="closed"] {
+    animation:
+      dtp-dialog-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards,
+      dtp-fade-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards;
+  }
+  [data-slot="dialog-overlay"]:has(+ .dtp-overlay)[data-state="open"] {
+    animation: dtp-overlay-fade-in var(--dtp-motion-duration, 180ms) ease-out;
+  }
+  [data-slot="dialog-overlay"]:has(+ .dtp-overlay)[data-state="closed"] {
+    animation: dtp-overlay-fade-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards;
+  }
+
+  /* Spring: cubic-bezier fallback, upgraded to linear() where supported. */
+  [data-slot="popover-content"].dtp-overlay.dtp-motion-spring[data-state="open"],
+  [data-slot="dialog-content"].dtp-overlay.dtp-motion-spring[data-state="open"] {
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1), ease-out;
+  }
+  @supports (animation-timing-function: linear(0, 1)) {
+    [data-slot="popover-content"].dtp-overlay.dtp-motion-spring[data-state="open"],
+    [data-slot="dialog-content"].dtp-overlay.dtp-motion-spring[data-state="open"] {
+      animation-timing-function:
+        linear(0, 0.38 14%, 0.89 32%, 1.045 48%, 1.015 66%, 0.996 82%, 1),
+        ease-out;
+    }
+  }
+
+  /* Calendar month transition */
+  [data-slot="calendar-month-grid"][data-month-transition="forward-0"] {
+    animation: dtp-month-forward-0 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+  }
+  [data-slot="calendar-month-grid"][data-month-transition="forward-1"] {
+    animation: dtp-month-forward-1 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+  }
+  [data-slot="calendar-month-grid"][data-month-transition="backward-0"] {
+    animation: dtp-month-backward-0 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+  }
+  [data-slot="calendar-month-grid"][data-month-transition="backward-1"] {
+    animation: dtp-month-backward-1 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+  }
+
+  /* Tactile press and hover */
+  [data-slot="date-time-picker-trigger"],
+  [data-slot="date-time-range-picker-trigger"],
+  [data-slot="date-time-picker-clear"],
+  [data-slot="calendar-day-button"],
+  [data-slot="time-picker-meridiem"] button,
+  [data-slot="time-picker-columns"] button,
+  [data-slot="date-time-picker-presets"] button,
+  [data-slot="date-time-picker-footer"] button,
+  [data-slot="date-time-range-picker-panel"] [role="tab"] {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+  }
+  [data-slot="date-time-picker-trigger"]:active:not(:disabled),
+  [data-slot="date-time-range-picker-trigger"]:active:not(:disabled),
+  [data-slot="time-picker-meridiem"] button:active:not(:disabled),
+  [data-slot="time-picker-columns"] button:active:not(:disabled),
+  [data-slot="date-time-picker-presets"] button:active:not(:disabled),
+  [data-slot="date-time-picker-footer"] button:active:not(:disabled),
+  [data-slot="date-time-range-picker-panel"] [role="tab"]:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  [data-slot="calendar-day-button"]:active:not(:disabled) {
+    transform: scale(0.93);
+  }
+  [data-slot="date-time-picker-clear"]:hover {
+    transform: scale(1.06);
+  }
+  [data-slot="date-time-picker-clear"]:active {
+    transform: scale(0.92);
+  }
+
+  /* Selection */
+  [data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]),
+  [data-slot="calendar-day-button"][data-range-start="true"],
+  [data-slot="calendar-day-button"][data-range-end="true"] {
+    animation: dtp-day-pop var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+  }
+  .dtp-motion-spring [data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]),
+  .dtp-motion-spring [data-slot="calendar-day-button"][data-range-start="true"],
+  .dtp-motion-spring [data-slot="calendar-day-button"][data-range-end="true"] {
+    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @supports (animation-timing-function: linear(0, 1)) {
+    .dtp-motion-spring [data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]),
+    .dtp-motion-spring [data-slot="calendar-day-button"][data-range-start="true"],
+    .dtp-motion-spring [data-slot="calendar-day-button"][data-range-end="true"] {
+      animation-timing-function: linear(0, 0.38 14%, 0.89 32%, 1.045 48%, 1.015 66%, 0.996 82%, 1);
+    }
+  }
+  [data-slot="calendar-day-button"][data-range-middle="true"] {
+    animation: dtp-range-fill var(--dtp-motion-duration, 180ms) ease-out;
+  }
+  [data-slot="time-picker-columns"] [data-selected="true"],
+  [data-slot="time-picker-meridiem"] [aria-pressed="true"],
+  [data-slot="date-time-range-picker-panel"] [role="tab"][aria-selected="true"] {
+    animation: dtp-select-pop var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+  }
+
+  /* Header summary update cue */
+  [data-slot="date-time-picker-header"] [data-summary-tick] {
+    display: inline-block;
+  }
+  [data-slot="date-time-picker-header"] [data-summary-tick="0"] {
+    animation: dtp-summary-tick-0 150ms ease-out;
+  }
+  [data-slot="date-time-picker-header"] [data-summary-tick="1"] {
+    animation: dtp-summary-tick-1 150ms ease-out;
+  }
+}
+
+/* ---- motion="none": only [data-slot] parts of the picker ----------- */
+.dtp-motion-none[data-slot],
+.dtp-motion-none [data-slot],
+.dtp-motion-none [data-summary-tick],
+[data-motion="none"][data-slot],
+[data-motion="none"] [data-slot],
+[data-motion="none"] [data-summary-tick] {
+  animation: none !important;
+  transition-duration: 0s !important;
+}
+[data-slot="dialog-overlay"]:has(+ .dtp-overlay.dtp-motion-none) {
+  animation: none !important;
+  transition-duration: 0s !important;
+}
+.dtp-motion-none [data-slot]:is(:hover, :active),
+[data-motion="none"] [data-slot]:is(:hover, :active) {
+  transform: none !important;
+}

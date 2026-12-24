@@ -25,6 +25,39 @@ import { Button, buttonVariants } from "@/components/ui/button";
 
 const WeekendDaysContext = React.createContext<readonly number[]>([0, 6]);
 
+type MonthTransition = {
+  dir: "forward" | "backward";
+  // Alternates so CSS restarts the animation on consecutive navigations.
+  parity: 0 | 1;
+};
+
+const MonthTransitionContext = React.createContext<MonthTransition | null>(null);
+
+// Module level on purpose: a stable component type keeps the grid mounted.
+function CalendarMonthGrid({
+  className,
+  ...gridProps
+}: React.ComponentProps<"table">) {
+  const transition = React.useContext(MonthTransitionContext);
+  return (
+    <table
+      data-slot="calendar-month-grid"
+      data-month-transition={
+        transition ? `${transition.dir}-${transition.parity}` : undefined
+      }
+      className={className}
+      {...gridProps}
+    />
+  );
+}
+
+function isSameGregorianMonth(left: Date, right: Date) {
+  return (
+    left.getFullYear() === right.getFullYear() &&
+    left.getMonth() === right.getMonth()
+  );
+}
+
 // `DayPickerProps` is a discriminated union on `mode`; a plain `Omit` would
 // collapse it and drop mode-specific props such as `selected` and `onSelect`.
 type DistributiveOmit<T, K extends PropertyKey> = T extends unknown
@@ -60,6 +93,41 @@ function Calendar({
     const overrides = createCalendarDateLibOverrides(calendar, localeCode);
     return overrides ? { ...overrides, ...dateLib } : dateLib;
   }, [calendar, localeCode, dateLib]);
+
+  const isSameMonth = mergedDateLib?.isSameMonth ?? isSameGregorianMonth;
+  const [monthTransition, setMonthTransition] =
+    React.useState<MonthTransition | null>(null);
+  const prevMonthRef = React.useRef<Date>(
+    props.month ?? props.defaultMonth ?? props.today ?? new Date()
+  );
+
+  const trackMonth = (next: Date) => {
+    const previous = prevMonthRef.current;
+    prevMonthRef.current = next;
+    if (isSameMonth(previous, next)) {
+      return;
+    }
+    const direction = next > previous ? "forward" : "backward";
+    setMonthTransition(current => ({
+      dir: direction,
+      parity: current?.parity === 0 ? 1 : 0
+    }));
+  };
+
+  // Controlled: follow `month`, so a change the parent rejects never animates.
+  const controlledMonthTime = props.month?.getTime();
+  React.useLayoutEffect(() => {
+    if (controlledMonthTime !== undefined) {
+      trackMonth(new Date(controlledMonthTime));
+    }
+  }, [controlledMonthTime]);
+
+  const handleMonthChange = (next: Date) => {
+    if (props.month === undefined) {
+      trackMonth(next);
+    }
+    props.onMonthChange?.(next);
+  };
 
   // Keep aria-labels in the same calendar as the visible day numbers.
   const calendarLabels = React.useMemo(() => {
@@ -112,6 +180,7 @@ function Calendar({
     <WeekendDaysContext.Provider
       value={weekendDays ?? getLocaleWeekendDays(props.locale)}
     >
+    <MonthTransitionContext.Provider value={monthTransition}>
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
@@ -247,6 +316,7 @@ function Calendar({
           );
         },
         DayButton: CalendarDayButton,
+        MonthGrid: CalendarMonthGrid,
         ...components
       }}
       {...props}
@@ -255,7 +325,9 @@ function Calendar({
       numerals={numerals === "hanidec" ? undefined : numerals}
       dateLib={mergedDateLib}
       labels={{ ...calendarLabels, ...labels }}
+      onMonthChange={handleMonthChange}
     />
+    </MonthTransitionContext.Provider>
     </WeekendDaysContext.Provider>
   );
 }

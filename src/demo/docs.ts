@@ -76,6 +76,7 @@ const enDocs: Record<DocSlug, DocContent> = {
               ["variant", '"default" | "minimal" | "soft" | "outline" | "glass"', '"default"', "Appearance variant forwarded to Radix portals."],
               ["headerVariant / dayShape / orientation", "design axes", "solid / rounded / horizontal", "Controls header style (`solid | subtle | none`), cell shape (`rounded | circle | square`), and layout direction."],
               ["size / radius / density", "design axes", "md / md / default", "Sizing scale (`sm | md | lg`), radius preset (`none..xl`), and compact density."],
+              ["motion", '"default" | "spring" | "subtle" | "none"', '"default"', "Motion preset for overlays, month transitions, and micro-interactions, forwarded to Radix portals."],
               ["style", "CSSProperties", "-", "Inline styles including `--dtp-*` variables, forwarded to portals."],
               ["classNames", "DateTimePickerClassNames", "-", "Fine-grained slot class overrides (`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
             ]
@@ -179,6 +180,44 @@ import { faIR } from "date-fns/locale";
         ]
       },
       {
+        id: "motion",
+        heading: "Motion & reduced motion",
+        blocks: [
+          {
+            kind: "p",
+            text: "Pass `motion` to `DateTimePicker`, `DateTimeRangePicker`, or any panel. It adds no runtime dependency; everything is CSS."
+          },
+          {
+            kind: "table",
+            headers: ["motion", "Duration", "Behavior"],
+            rows: [
+              ["default", "180ms", "Fade, scale, and slide with a smooth ease-out curve."],
+              ["spring", "260ms", "Physics-based `linear()` spring for overlay entry and day selection, with a `cubic-bezier` fallback."],
+              ["subtle", "130ms", "Shorter `ease-out` motion with less scale and no overlay slide."],
+              ["none", "0ms", "No animations or transitions inside the picker."]
+            ]
+          },
+          {
+            kind: "ul",
+            items: [
+              "Keyframe animations use only `opacity` and `transform`, so they stay on the compositor and never trigger layout.",
+              "Month navigation slides the grid in the direction of travel, mirrored in right-to-left layouts.",
+              "With `prefers-reduced-motion: reduce`, slide, scale, and spring are removed; only short fades and color changes remain, and time columns jump instead of scrolling smoothly.",
+              "Tune timing with `--dtp-motion-duration` and `--dtp-motion-ease` on the default preset. `spring` and `subtle` set their own values on each part, and the spring `linear()` curve ignores `--dtp-motion-ease`."
+            ]
+          },
+          {
+            kind: "code",
+            title: "MotionPicker.tsx",
+            code: `<DateTimePicker motion="spring" />
+
+<DateTimePicker
+  style={{ "--dtp-motion-duration": "360ms" } as React.CSSProperties}
+/>`
+          }
+        ]
+      },
+      {
         id: "keyboard",
         heading: "Keyboard & interaction",
         blocks: [
@@ -272,6 +311,8 @@ import { faIR } from "date-fns/locale";
               ["--dtp-cell-size", "2rem", "Calendar day button width and height."],
               ["--dtp-time-height", "13.5rem", "Scrollable height of hour and minute columns."],
               ["--dtp-shadow", "Elevation shadow", "Shadow on Popover and Dialog overlays."],
+              ["--dtp-motion-duration", "180ms", "Base animation and transition duration (`spring` 260ms, `subtle` 130ms)."],
+              ["--dtp-motion-ease", "cubic-bezier(0.22, 1, 0.36, 1)", "Easing for overlay entry, month transitions, and selection (`subtle` uses `ease-out`)."],
               ["--dtp-font-family", "inherit", "Font family override scoped to picker slots."]
             ]
           }
@@ -425,7 +466,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, and Japanese era with ISO week numbers."
+            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, Japanese era with ISO week numbers, motion presets with directional month transitions, and `prefers-reduced-motion`."
           }
         ]
       },
@@ -511,6 +552,7 @@ const koDocs: Record<DocSlug, DocContent> = {
               ["variant", '"default" | "minimal" | "soft" | "outline" | "glass"', '"default"', "Radix 포털까지 전달되는 5종 외형 variant."],
               ["headerVariant / dayShape / orientation", "design axes", "solid / rounded / horizontal", "헤더 스타일(`solid | subtle | none`), 날짜 셀 모양(`rounded | circle | square`), 배치 방향."],
               ["size / radius / density", "design axes", "md / md / default", "크기(`sm | md | lg`), 모서리 반경(`none..xl`), 컴팩트 밀도."],
+              ["motion", '"default" | "spring" | "subtle" | "none"', '"default"', "오버레이, 월 전환, 마이크로 인터랙션의 모션 프리셋. Radix 포털까지 전달됩니다."],
               ["style", "CSSProperties", "-", "`--dtp-*` 인라인 변수 포함(포털까지 자동 전달)."],
               ["classNames", "DateTimePickerClassNames", "-", "세부 슬롯 클래스(`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
             ]
@@ -614,6 +656,44 @@ import { faIR } from "date-fns/locale";
         ]
       },
       {
+        id: "motion",
+        heading: "모션과 동작 줄이기",
+        blocks: [
+          {
+            kind: "p",
+            text: "`DateTimePicker`, `DateTimeRangePicker`, 각 패널에 `motion`을 전달하세요. 모두 CSS로 구현해 런타임 의존성이 늘지 않습니다."
+          },
+          {
+            kind: "table",
+            headers: ["motion", "지속 시간", "동작"],
+            rows: [
+              ["default", "180ms", "부드러운 ease-out 곡선의 페이드·확대·슬라이드."],
+              ["spring", "260ms", "오버레이 등장과 날짜 선택에 물리 기반 `linear()` 스프링을 적용하며 `cubic-bezier`로 폴백합니다."],
+              ["subtle", "130ms", "확대를 줄이고 오버레이 슬라이드를 없앤 짧은 `ease-out` 모션."],
+              ["none", "0ms", "피커 내부의 애니메이션과 전환을 모두 끕니다."]
+            ]
+          },
+          {
+            kind: "ul",
+            items: [
+              "키프레임 애니메이션은 `opacity`와 `transform`만 사용하므로 컴포지터에서 처리되며 레이아웃을 다시 계산하지 않습니다.",
+              "월을 이동하면 달력 그리드가 이동 방향으로 슬라이드하며, RTL 배치에서는 좌우가 반전됩니다.",
+              "`prefers-reduced-motion: reduce`에서는 슬라이드·확대·스프링을 제거하고 짧은 페이드와 색상 변화만 남기며, 시간 컬럼은 부드러운 스크롤 없이 바로 이동합니다.",
+              "`--dtp-motion-duration`, `--dtp-motion-ease`는 기본 프리셋에서 조정하세요. `spring`과 `subtle`은 각 파트에 자체 값을 지정하며, 스프링 `linear()` 곡선에는 `--dtp-motion-ease`가 적용되지 않습니다."
+            ]
+          },
+          {
+            kind: "code",
+            title: "MotionPicker.tsx",
+            code: `<DateTimePicker motion="spring" />
+
+<DateTimePicker
+  style={{ "--dtp-motion-duration": "360ms" } as React.CSSProperties}
+/>`
+          }
+        ]
+      },
+      {
         id: "keyboard",
         heading: "키보드 및 경계값 동작",
         blocks: [
@@ -707,6 +787,8 @@ import { faIR } from "date-fns/locale";
               ["--dtp-cell-size", "2rem", "달력 날짜 버튼 가로·세로 크기."],
               ["--dtp-time-height", "13.5rem", "시·분 스크롤 목록 높이."],
               ["--dtp-shadow", "기본 그림자", "Popover·Dialog 오버레이 그림자."],
+              ["--dtp-motion-duration", "180ms", "애니메이션·전환 기본 지속 시간(`spring` 260ms, `subtle` 130ms)."],
+              ["--dtp-motion-ease", "cubic-bezier(0.22, 1, 0.36, 1)", "오버레이 등장, 월 전환, 선택 효과의 이징(`subtle`은 `ease-out`)."],
               ["--dtp-font-family", "inherit", "피커 슬롯 전용 글꼴 재정의."]
             ]
           }
@@ -860,7 +942,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차를 검증합니다."
+            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차, 모션 프리셋과 방향성 월 전환, `prefers-reduced-motion`을 검증합니다."
           }
         ]
       },

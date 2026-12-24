@@ -25,6 +25,7 @@ export type DateTimePickerDayShape = "rounded" | "circle" | "square";
 export type DateTimePickerSize = "sm" | "md" | "lg";
 export type DateTimePickerRadius = "none" | "sm" | "md" | "lg" | "xl";
 export type DateTimePickerOrientation = "horizontal" | "vertical";
+export type DateTimePickerMotion = "default" | "spring" | "subtle" | "none";
 
 export interface DateTimePickerDesignProps {
   theme?: DateTimePickerTheme;
@@ -35,6 +36,7 @@ export interface DateTimePickerDesignProps {
   size?: DateTimePickerSize;
   radius?: DateTimePickerRadius;
   orientation?: DateTimePickerOrientation;
+  motion?: DateTimePickerMotion;
 }
 
 export interface DateTimePickerClassNames {
@@ -116,6 +118,13 @@ export const dtpRadiusClassMap: Record<DateTimePickerRadius, string> = {
   xl: "dtp-radius-xl"
 };
 
+export const dtpMotionClassMap: Record<DateTimePickerMotion, string> = {
+  default: "",
+  spring: "dtp-motion-spring",
+  subtle: "dtp-motion-subtle",
+  none: "dtp-motion-none"
+};
+
 export function resolveDesignClasses(props: DateTimePickerDesignProps): string {
   return cn(
     props.theme ? dtpThemeClassMap[props.theme] : undefined,
@@ -126,7 +135,8 @@ export function resolveDesignClasses(props: DateTimePickerDesignProps): string {
       : undefined,
     props.dayShape ? dtpDayShapeClassMap[props.dayShape] : undefined,
     props.size ? dtpSizeClassMap[props.size] : undefined,
-    props.radius ? dtpRadiusClassMap[props.radius] : undefined
+    props.radius ? dtpRadiusClassMap[props.radius] : undefined,
+    props.motion ? dtpMotionClassMap[props.motion] : undefined
   );
 }
 
@@ -139,7 +149,8 @@ export function resolveDesignDataAttrs(props: DateTimePickerDesignProps) {
     "data-day-shape": props.dayShape,
     "data-size": props.size,
     "data-radius": props.radius,
-    "data-orientation": props.orientation
+    "data-orientation": props.orientation,
+    "data-motion": props.motion
   };
 }
 

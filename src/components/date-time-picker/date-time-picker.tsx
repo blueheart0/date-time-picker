@@ -215,6 +215,7 @@ export function DateTimePicker({
   size,
   radius,
   orientation,
+  motion,
   style,
   className,
   classNames
@@ -234,7 +235,8 @@ export function DateTimePicker({
     dayShape,
     size,
     radius,
-    orientation
+    orientation,
+    motion
   };
   const designClasses = resolveDesignClasses(designProps);
   const designAttrs = resolveDesignDataAttrs(designProps);
@@ -417,6 +419,7 @@ export function DateTimePicker({
       headerVariant={headerVariant}
       dayShape={dayShape}
       orientation={orientation}
+      motion={motion}
       classNames={classNames}
     />
   );

@@ -4,9 +4,9 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.4.1` (npm 배포 완료 — 글로벌 i18n, 15종 달력 체계, LTR/RTL, 아랍권·현지화 숫자 입력 지원)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.5.0` (npm 배포 완료 — 모션 시스템 `motion` prop, 글로벌 i18n, 15종 달력 체계, LTR/RTL, 아랍권·현지화 숫자 입력 지원)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
-- **릴리스 태그**: `v1.0.0` (`eecadce`) ~ `v1.4.1` (`024b014`, npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
+- **릴리스 태그**: `v1.0.0` (`eecadce`) ~ `v1.5.0` (npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
 - **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
 
@@ -27,14 +27,14 @@
 | `src/index.ts` | 라이브러리 공개 export 진입점 |
 | `src/lib/date-time.ts` | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터 |
 | `src/lib/calendar-systems.ts` | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음) |
-| `src/styles/globals.css`, `date-time-picker.css` | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]` |
+| `src/styles/globals.css`, `date-time-picker.css` | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]`, 모션 시스템(`motion` 4종, `--dtp-motion-*`, `prefers-reduced-motion`) |
 | `src/components/ui/calendar.tsx` | `react-day-picker` v10 래퍼 (`--dtp-cell-size`, `data-today`, `data-weekend`, `data-range-*`) |
 | `src/components/date-time-picker/` | `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeField`, `TimePickerPanel`, 정적 스타일 맵, 스토리 |
 | `registry.json`, `scripts/build-registry.mjs`, `public/r/` | `shadcn` CLI 커스텀 레지스트리 매니페스트·빌더 및 정적 JSON 산출물 |
 | `src/demo/` | 한/영 GitHub Pages 웹사이트·문서 앱 (`App.tsx`, `docs.ts`, `i18n.ts`, `intl.ts`, `site.css`) |
 | `scripts/assemble-pages.mjs` | 데모·문서·레지스트리·Storybook 통합 조립 및 `404.html`/`.nojekyll` 생성 |
 | `.storybook/` | Storybook 11 설정 (`main.ts` `remark-gfm`, `preview.tsx`, `preview.css` 표 격리) |
-| `src/stories/` | 한/영 MDX 가이드(`docs/`), 국제화/테마/커스터마이징/플레이그라운드 스토리 |
+| `src/stories/` | 한/영 MDX 가이드(`docs/`), 국제화/모션(`Motion.stories.tsx`)/테마/커스터마이징/플레이그라운드 스토리 |
 | `tests/features/`, `tests/specs/` | Gherkin `.feature`, Vitest BDD 스텝, `axe-core` a11y, 레지스트리 검증 |
 | `e2e/`, `playwright.config.ts` | Playwright Chromium 실브라우저 E2E 테스트 |
 | `.github/workflows/` | `ci.yml`, `deploy-pages.yml`, `release.yml` |

@@ -137,6 +137,28 @@ Calendars are rendered with the runtime's `Intl` (ICU) data and values stay nati
 - Layout uses logical CSS properties and calendar chevrons are mirrored.
 - Time inputs, time columns, and `DateTimeField` segments stay left-to-right.
 
+## Motion (v1.5.0)
+
+```tsx
+<DateTimePicker motion="spring" />
+
+// Custom timing on the default preset
+<DateTimePicker
+  style={{ "--dtp-motion-duration": "360ms", "--dtp-motion-ease": "ease-in-out" } as React.CSSProperties}
+/>
+```
+
+| `motion` | Duration | Behavior |
+| --- | --- | --- |
+| `"default"` | 180ms | Fade, scale, and slide with a smooth ease-out curve |
+| `"spring"` | 260ms | `linear()` spring for overlay entry and day selection, with a `cubic-bezier` fallback |
+| `"subtle"` | 130ms | Shorter `ease-out` motion with less scale and no overlay slide |
+| `"none"` | 0ms | No animations or transitions inside the picker |
+
+- Keyframe animations use only `opacity` and `transform`; calendar months slide in the direction of travel, mirrored in RTL.
+- `--dtp-motion-duration` and `--dtp-motion-ease` tune the default preset. `spring` and `subtle` set their own values on each part.
+- `prefers-reduced-motion: reduce` removes slide, scale, and spring, leaving short fades and color changes.
+
 ## Key features
 
 - **Popover · Dialog · Auto · Range · Field**: Floating `Popover`, modal `Dialog`, responsive `mode="auto"`, externally controlled `hideTrigger`, inline `DateTimeField` / `editableTrigger`, and dual-calendar `DateTimeRangePicker`.
@@ -144,14 +166,14 @@ Calendars are rendered with the runtime's `Intl` (ICU) data and values stay nati
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.
 - **Flexible constraints & form integration**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable` (plus `Backspace`/`Delete` clear), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, and injectable `nowProvider`.
 - **Customizable & accessible**: 10 built-in theme presets (`theme`), 5 appearance variants (`variant`), `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS variables, fine-grained `classNames`, public `[data-slot]` selectors, `components` slots (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), portal-safe `.dark` mode, automatic `locale` defaults for 18 languages, `labels` (including `am` / `pm` / `second`), and full `aria-*` semantics.
-- **Pure domain logic & full verification**: Minute/granularity normalization, noon/midnight 12-hour conversion, time constraints, IANA DST timezone conversion, and leap-year-safe date merging verified with Gherkin BDD + `axe-core` + registry tests, Playwright Chromium E2E (9 tests), and StrykerJS mutation testing (95.44% total / 96.07% covered, measured for v1.3.1).
+- **Pure domain logic & full verification**: Minute/granularity normalization, noon/midnight 12-hour conversion, time constraints, IANA DST timezone conversion, and leap-year-safe date merging verified with Gherkin BDD + `axe-core` + registry tests, Playwright Chromium E2E (11 tests), and StrykerJS mutation testing (95.44% total / 96.07% covered, measured for v1.3.1).
 
 ## Documentation
 
 - [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
 - [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 10 built-in presets (`theme`), 5 variants, layout axes, and portal-safe dark mode
 - [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
-- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (9 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
+- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (11 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [shadcn Registry](https://blueheart0.github.io/date-time-picker/r/registry.json) — Direct source install via `npx shadcn@latest add`
 - [Changelog](./CHANGELOG.md)

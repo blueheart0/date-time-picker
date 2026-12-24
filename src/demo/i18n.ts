@@ -1,3 +1,4 @@
+import type { DateTimePickerMotion } from "@/index";
 import type { DemoPresetId } from "./intl";
 import type { DocSlug, Lang } from "./router";
 
@@ -43,6 +44,8 @@ export interface SiteStrings {
     hintDialog: string;
     hintExternal: string;
     hintInline: string;
+    motionLabel: string;
+    motionOptions: Record<DateTimePickerMotion, string>;
   };
   intl: {
     title: string;
@@ -144,7 +147,14 @@ const en: SiteStrings = {
     hintExternal:
       "Trigger-less mode (hideTrigger) controlled by external open state.",
     hintInline:
-      "Standalone DateTimePickerPanel embedded directly without an overlay."
+      "Standalone DateTimePickerPanel embedded directly without an overlay.",
+    motionLabel: "Motion",
+    motionOptions: {
+      default: "Default",
+      spring: "Spring",
+      subtle: "Subtle",
+      none: "None"
+    }
   },
   intl: {
     title: "Internationalization",
@@ -294,7 +304,14 @@ const ko: SiteStrings = {
     hintExternal:
       "트리거를 숨긴 상태(hideTrigger)에서 외부 open 상태로 모달을 제어합니다.",
     hintInline:
-      "오버레이 없이 화면에 직접 임베딩하는 단독 DateTimePickerPanel입니다."
+      "오버레이 없이 화면에 직접 임베딩하는 단독 DateTimePickerPanel입니다.",
+    motionLabel: "모션",
+    motionOptions: {
+      default: "기본",
+      spring: "스프링",
+      subtle: "은은하게",
+      none: "끄기"
+    }
   },
   intl: {
     title: "국제화",

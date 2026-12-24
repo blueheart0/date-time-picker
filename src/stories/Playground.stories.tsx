@@ -15,8 +15,8 @@ function PlaygroundDemo(props: DateTimePickerProps) {
     <div className="flex max-w-md flex-col gap-3">
       <p className="sb-note">
         <Bi
-          en="Adjust mode, theme, density, hourCycle, minuteStep, clearable, disabled, dir, calendar, numerals, and week numbers in the Controls panel below."
-          ko="아래 Controls 패널에서 mode, theme, density, hourCycle, minuteStep, clearable, disabled, dir, calendar, numerals, 주차 번호 옵션을 조합해 실험해 보세요."
+          en="Adjust mode, theme, motion, density, hourCycle, minuteStep, clearable, disabled, dir, calendar, numerals, and week numbers in the Controls panel below."
+          ko="아래 Controls 패널에서 mode, theme, motion, density, hourCycle, minuteStep, clearable, disabled, dir, calendar, numerals, 주차 번호 옵션을 조합해 실험해 보세요."
         />
       </p>
       <DateTimePicker
@@ -50,6 +50,7 @@ export const Playground: Story = {
   args: {
     mode: "popover",
     theme: "ocean",
+    motion: "default",
     density: "default",
     hourCycle: 12,
     minuteStep: 5,

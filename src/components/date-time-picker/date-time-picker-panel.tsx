@@ -104,6 +104,25 @@ export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   classNames?: DateTimePickerClassNames;
 }
 
+/**
+ * Alternates `"0"` / `"1"` whenever the summary text changes, so CSS can replay
+ * the update cue without remounting. `undefined` until the first change.
+ */
+export function useSummaryTick(summary: string): "0" | "1" | undefined {
+  const previousRef = React.useRef(summary);
+  const [tick, setTick] = React.useState<"0" | "1">();
+
+  React.useLayoutEffect(() => {
+    if (previousRef.current === summary) {
+      return;
+    }
+    previousRef.current = summary;
+    setTick(current => (current === "0" ? "1" : "0"));
+  }, [summary]);
+
+  return tick;
+}
+
 export function DateTimePickerPanel({
   value,
   onChange,
@@ -146,6 +165,7 @@ export function DateTimePickerPanel({
   size,
   radius,
   orientation,
+  motion,
   style,
   className,
   classNames
@@ -160,7 +180,8 @@ export function DateTimePickerPanel({
     dayShape,
     size,
     radius,
-    orientation
+    orientation,
+    motion
   };
   const designClasses = resolveDesignClasses(designProps);
   const designAttrs = resolveDesignDataAttrs(designProps);
@@ -277,6 +298,8 @@ export function DateTimePickerPanel({
     numerals
   });
 
+  const summaryTick = useSummaryTick(summaryText);
+
   // DayPicker snaps these to month bounds in the active calendar.
   const startMonth = wallMinDate ?? new Date(draft.getFullYear() - 50, 0, 1);
   const endMonth = wallMaxDate ?? new Date(draft.getFullYear() + 50, 11, 1);
@@ -317,6 +340,7 @@ export function DateTimePickerPanel({
             </span>
             <span
               data-testid="datetime-summary"
+              data-summary-tick={summaryTick}
               className={cn(styles.panelHeaderValue, classNames?.headerValue)}
             >
               {summaryText}
@@ -381,6 +405,7 @@ export function DateTimePickerPanel({
             disabledTime={disabledTime}
             className={classNames?.timePanel}
             classNames={classNames}
+            motion={motion}
           />
         )}
       </div>

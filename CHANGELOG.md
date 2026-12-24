@@ -2,6 +2,20 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.5.0 — 2026-12-24
+
+### Added
+- Motion system with a `motion` prop (`"default" | "spring" | "subtle" | "none"`) on `DateTimePicker`, `DateTimeRangePicker`, and the panels, plus the `DateTimePickerMotion` type and `dtpMotionClassMap`.
+- Directional calendar month transitions, mirrored in right-to-left layouts.
+- Micro-interactions: press and hover feedback, day selection pop, range fill, time slot selection, header summary cue, and smooth time column scrolling.
+- `--dtp-motion-duration` and `--dtp-motion-ease` CSS custom properties.
+- `prefers-reduced-motion` support: spatial motion is removed and time columns jump without smooth scrolling.
+- `Motion` Storybook stories, a `motion` control, and a demo playground selector.
+- Two Playwright Chromium E2E tests for motion presets, month transition direction, and reduced motion.
+
+### Changed
+- Overlay, month, and selection animations use only `opacity` and `transform`. No new runtime dependencies.
+
 ## 1.4.1 — 2026-12-24
 
 ### Added

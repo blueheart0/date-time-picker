@@ -44,7 +44,10 @@ import {
   type DateTimePickerLabels,
   type DateTimePickerMode
 } from "./date-time-picker";
-import type { DateTimePickerComponents } from "./date-time-picker-panel";
+import {
+  useSummaryTick,
+  type DateTimePickerComponents
+} from "./date-time-picker-panel";
 import {
   dateTimePickerStyles as styles,
   resolveDefaultLabels,
@@ -149,6 +152,7 @@ export function DateTimeRangePickerPanel({
   size,
   radius,
   orientation,
+  motion,
   style,
   className,
   classNames
@@ -167,7 +171,8 @@ export function DateTimeRangePickerPanel({
     dayShape,
     size,
     radius,
-    orientation
+    orientation,
+    motion
   };
   const designClasses = resolveDesignClasses(designProps);
   const designAttrs = resolveDesignDataAttrs(designProps);
@@ -320,6 +325,9 @@ export function DateTimeRangePickerPanel({
         })
       : "-";
 
+  const summaryText = `${formatEdge(draft.from)}${rangeSeparator}${formatEdge(draft.to)}`;
+  const summaryTick = useSummaryTick(summaryText);
+
   // DayPicker snaps these to month bounds in the active calendar.
   const startMonth = wallMinDate ?? new Date(month.getFullYear() - 50, 0, 1);
   const endMonth = wallMaxDate ?? new Date(month.getFullYear() + 50, 11, 1);
@@ -349,11 +357,10 @@ export function DateTimeRangePickerPanel({
           </span>
           <span
             data-testid="datetime-range-summary"
+            data-summary-tick={summaryTick}
             className={cn(styles.panelHeaderValue, classNames?.headerValue)}
           >
-            {formatEdge(draft.from)}
-            {rangeSeparator}
-            {formatEdge(draft.to)}
+            {summaryText}
           </span>
         </div>
       )}
@@ -444,6 +451,7 @@ export function DateTimeRangePickerPanel({
               disabledTime={disabledTime}
               className={classNames?.timePanel}
               classNames={classNames}
+              motion={motion}
             />
           </div>
         )}
@@ -628,6 +636,7 @@ export function DateTimeRangePicker({
   size,
   radius,
   orientation,
+  motion,
   style,
   className,
   classNames
@@ -649,7 +658,8 @@ export function DateTimeRangePicker({
     dayShape,
     size,
     radius,
-    orientation
+    orientation,
+    motion
   };
   const designClasses = resolveDesignClasses(designProps);
   const designAttrs = resolveDesignDataAttrs(designProps);
@@ -783,6 +793,7 @@ export function DateTimeRangePicker({
       headerVariant={headerVariant}
       dayShape={dayShape}
       orientation={orientation}
+      motion={motion}
       classNames={classNames}
     />
   );

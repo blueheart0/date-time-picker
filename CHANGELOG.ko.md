@@ -2,6 +2,20 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.5.0 — 2026-12-24
+
+### 추가
+- 모션 시스템: `DateTimePicker`, `DateTimeRangePicker`, 각 패널의 `motion` prop(`"default" | "spring" | "subtle" | "none"`), `DateTimePickerMotion` 타입과 `dtpMotionClassMap`.
+- 방향성 달력 월 전환(RTL 배치에서는 좌우 반전).
+- 마이크로 인터랙션: 누름·호버 피드백, 날짜 선택 팝, 범위 채우기, 시간 선택 효과, 헤더 요약 갱신 표시, 시간 컬럼 부드러운 스크롤.
+- `--dtp-motion-duration`, `--dtp-motion-ease` CSS 커스텀 프로퍼티.
+- `prefers-reduced-motion` 지원: 공간 이동 효과를 제거하고 시간 컬럼은 부드러운 스크롤 없이 이동합니다.
+- `Motion` Storybook 스토리, `motion` 컨트롤, 데모 플레이그라운드 선택기.
+- 모션 프리셋, 월 전환 방향, 동작 줄이기를 검증하는 Playwright Chromium E2E 2건.
+
+### 변경
+- 오버레이·월 전환·선택 애니메이션은 `opacity`와 `transform`만 사용합니다. 신규 런타임 의존성은 없습니다.
+
 ## 1.4.1 — 2026-12-24
 
 ### 추가

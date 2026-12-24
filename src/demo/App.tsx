@@ -9,6 +9,7 @@ import {
   DateTimeRangePicker,
   type DateTimePickerDayShape,
   type DateTimePickerHeaderVariant,
+  type DateTimePickerMotion,
   type DateTimePickerOrientation,
   type DateTimePickerRadius,
   type DateTimePickerSize,
@@ -148,6 +149,13 @@ export function InlineSchedulePanel() {
 };
 
 const INSTALL_CMD = "npm install @blueheart0/date-time-picker";
+
+const MOTION_OPTIONS: readonly DateTimePickerMotion[] = [
+  "default",
+  "spring",
+  "subtle",
+  "none"
+];
 
 function CustomEventDayButton(
   props: React.ComponentProps<typeof CalendarDayButton>
@@ -361,6 +369,7 @@ function HomePage({
   const [useCustomDay, setUseCustomDay] = React.useState(false);
   const [showSeconds, setShowSeconds] = React.useState(false);
   const [editableTrigger, setEditableTrigger] = React.useState(false);
+  const [motion, setMotion] = React.useState<DateTimePickerMotion>("default");
   const [snippetTab, setSnippetTab] = React.useState<SnippetTab>("popover");
   const [intl, setIntl] = React.useState<DemoIntlSettings>(
     DEFAULT_INTL_SETTINGS
@@ -646,6 +655,14 @@ function HomePage({
                 {lang === "ko" ? "인라인 입력" : "Editable Field"}
               </label>
             )}
+            <DemoSelect<DateTimePickerMotion>
+              testId="demo-motion-select"
+              label={t.demo.motionLabel}
+              value={motion}
+              options={MOTION_OPTIONS}
+              optionLabel={option => t.demo.motionOptions[option]}
+              onChange={setMotion}
+            />
           </div>
 
           <div className="demo-intl">
@@ -721,6 +738,7 @@ function HomePage({
                 onChange={setPickerValue}
                 mode="popover"
                 theme={theme}
+                motion={motion}
                 density={density}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}
@@ -743,6 +761,7 @@ function HomePage({
                 onChange={setPickerValue}
                 mode="dialog"
                 theme={theme}
+                motion={motion}
                 density={density}
                 hourCycle={hourCycle}
                 minuteStep={minuteStep}
@@ -769,6 +788,7 @@ function HomePage({
                 <DateTimePicker
                   mode="dialog"
                   hideTrigger
+                  motion={motion}
                   theme={theme}
                   density={density}
                   open={externalOpen}
@@ -792,6 +812,7 @@ function HomePage({
                   value={inlineValue}
                   onChange={setInlineValue}
                   onConfirm={setInlineValue}
+                  motion={motion}
                   theme={theme}
                   density={density}
                   hourCycle={hourCycle}
@@ -810,6 +831,7 @@ function HomePage({
               <DateTimeRangePicker
                 value={rangeValue}
                 onChange={setRangeValue}
+                motion={motion}
                 theme={theme}
                 density={density}
                 hourCycle={hourCycle}

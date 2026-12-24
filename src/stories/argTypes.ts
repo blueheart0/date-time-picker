@@ -72,6 +72,19 @@ export const timePickerPanelArgTypes = {
     control: "object" as const,
     table: { category: "Localization", type: { summary: "TimePickerPanelLabels" } }
   },
+  motion: {
+    description: bi(
+      "Motion preset (`default`, `spring`, `subtle`, `none`). Spatial motion is disabled under `prefers-reduced-motion`.",
+      "모션 프리셋(`default`, `spring`, `subtle`, `none`)입니다. `prefers-reduced-motion`에서는 공간 이동 효과를 끕니다."
+    ),
+    control: "select" as const,
+    options: ["default", "spring", "subtle", "none"],
+    table: {
+      category: "Theming & Slots",
+      type: { summary: "DateTimePickerMotion" },
+      defaultValue: { summary: '"default"' }
+    }
+  },
   className: {
     description: bi(
       "Additional class name merged onto `[data-slot=\"time-picker-panel\"]`.",

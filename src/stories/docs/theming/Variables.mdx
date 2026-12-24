@@ -45,6 +45,15 @@ All public `--dtp-*` variables read their fallback from standard `shadcn/ui` tok
 | `--dtp-shadow` | Elevation shadow | Shadow applied to Popover and Dialog overlays |
 | `--dtp-font-family` | `inherit` | Font family override scoped to picker slots |
 
+## Motion tokens
+
+| Variable | Default | Role |
+| --- | --- | --- |
+| `--dtp-motion-duration` | `180ms` (`spring` `260ms`, `subtle` `130ms`) | Base duration for animations and transitions |
+| `--dtp-motion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` (`subtle` `ease-out`) | Easing for overlay entry, month transitions, and selection |
+
+Override them with the default preset; `spring` and `subtle` set their own values on each part. See <Go to="docs/motion--docs">Motion</Go>.
+
 </En>
 <Ko>
 
@@ -87,5 +96,14 @@ All public `--dtp-*` variables read their fallback from standard `shadcn/ui` tok
 | `--dtp-font-size` | `inherit` | 피커 슬롯 전용 글꼴 크기 |
 | `--dtp-shadow` | 기본 그림자 | Popover·Dialog 오버레이 그림자 |
 | `--dtp-font-family` | `inherit` | 피커 슬롯 전용 글꼴 재정의 |
+
+## 모션 토큰
+
+| 변수 | 기본값 | 역할 |
+| --- | --- | --- |
+| `--dtp-motion-duration` | `180ms` (`spring` `260ms`, `subtle` `130ms`) | 애니메이션·전환 기본 지속 시간 |
+| `--dtp-motion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` (`subtle` `ease-out`) | 오버레이 등장, 월 전환, 선택 효과의 이징 |
+
+기본 프리셋에서 재정의하세요. `spring`과 `subtle`은 각 파트에 자체 값을 지정합니다. <Go to="docs/motion--docs">Motion</Go>을 참고하세요.
 
 </Ko>

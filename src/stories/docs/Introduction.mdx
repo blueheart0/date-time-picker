@@ -25,6 +25,13 @@ Accessible date and time picker components for **React 18 / 19**, rebuilt on **s
 
 Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook toolbar to switch between English / Korean, Light / System / Dark (including Radix portals), and the 10 built-in `--dtp-*` presets.
 
+## New in v1.5.0
+
+- **Motion system**: `motion="default" | "spring" | "subtle" | "none"` for overlays, month transitions (mirrored in RTL), and micro-interactions.
+- **Accessible and lightweight**: CSS `opacity` / `transform` animations, `--dtp-motion-duration` / `--dtp-motion-ease` tokens, `prefers-reduced-motion` support, and no new runtime dependencies.
+
+See <Go to="docs/motion--docs">Motion</Go> for live examples.
+
 ## New in v1.4.0 – v1.4.1
 
 - **Global i18n**: built-in label dictionaries for 18 languages (including localized dialog close labels).
@@ -44,6 +51,7 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 | <Go to="docs/datetimepickerpanel--docs">DateTimePickerPanel</Go> | Embeddable calendar + time panel with and without footer controls |
 | <Go to="docs/timepickerpanel--docs">TimePickerPanel</Go> | Standalone time selector with 12h/24h cycles, `minuteStep`, and noon/midnight presets |
 | <Go to="docs/internationalization--docs">Internationalization</Go> | RTL layouts, non-Gregorian calendars, numerals, ISO weeks, and locale date order |
+| <Go to="docs/motion--docs">Motion</Go> | Four motion presets, RTL month slide, custom motion tokens, and reduced motion |
 | <Go to="docs/theming-overview--docs">Theming</Go> | `--dtp-*` CSS variables, 10 built-in presets, 5 variants, dark mode, `[data-slot]` selectors, and live recipes |
 | <Go to="story/playground--playground">Playground</Go> | Try every core prop together in the Controls panel |
 
@@ -65,6 +73,13 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 
 상단 Storybook 툴바의 **Language**, **Color scheme**, **Theme** 버튼으로 영문/국문, 라이트/시스템/다크 모드(Radix 포털 포함), 10종 내장 `--dtp-*` 프리셋을 즉시 전환할 수 있습니다.
 
+## v1.5.0 새 기능
+
+- **모션 시스템**: `motion="default" | "spring" | "subtle" | "none"`으로 오버레이, 월 전환(RTL 반전), 마이크로 인터랙션을 제어합니다.
+- **접근성과 경량성**: CSS `opacity` / `transform` 애니메이션, `--dtp-motion-duration` / `--dtp-motion-ease` 토큰, `prefers-reduced-motion`을 지원하며 신규 런타임 의존성은 없습니다.
+
+실제 예제는 <Go to="docs/motion--docs">Motion</Go>에서 확인하세요.
+
 ## v1.4.0 – v1.4.1 새 기능
 
 - **글로벌 i18n**: 18개 언어의 기본 라벨 사전(다이얼로그 닫기 라벨 포함)을 내장합니다.
@@ -84,6 +99,7 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 | <Go to="docs/datetimepickerpanel--docs">DateTimePickerPanel</Go> | 푸터 표시/숨김을 포함한 단독 임베딩 달력+시간 패널 |
 | <Go to="docs/timepickerpanel--docs">TimePickerPanel</Go> | 12/24시간제, `minuteStep`, 정오/자정 프리셋 단독 시간 패널 |
 | <Go to="docs/internationalization--docs">Internationalization</Go> | RTL 배치, 비그레고리력, 숫자 표기, ISO 주차, 로케일별 날짜 순서 |
+| <Go to="docs/motion--docs">Motion</Go> | 모션 프리셋 4종, RTL 월 슬라이드, 커스텀 모션 토큰, 동작 줄이기 |
 | <Go to="docs/theming-overview--docs">Theming</Go> | `--dtp-*` CSS 변수, 10종 내장 프리셋, 5종 외형 variant, 다크 모드, `[data-slot]` 선택자, 실전 레시피 |
 | <Go to="story/playground--playground">Playground</Go> | Controls 패널에서 주요 옵션을 조합해 즉시 실험 |
 

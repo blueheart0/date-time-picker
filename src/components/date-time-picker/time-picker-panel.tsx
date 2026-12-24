@@ -30,8 +30,10 @@ import {
 import { cn } from "@/lib/utils";
 import {
   dateTimePickerStyles as styles,
+  dtpMotionClassMap,
   resolveDefaultLabels,
-  type DateTimePickerClassNames
+  type DateTimePickerClassNames,
+  type DateTimePickerMotion
 } from "./date-time-picker.styles";
 
 export interface TimePickerPanelLabels {
@@ -63,6 +65,7 @@ export interface TimePickerPanelProps {
     "timeInput" | "meridiemGroup" | "meridiemButton" | "timeOption"
   >;
   style?: React.CSSProperties;
+  motion?: DateTimePickerMotion;
 }
 
 export function TimePickerPanel({
@@ -81,7 +84,8 @@ export function TimePickerPanel({
   disabledTime,
   className,
   classNames,
-  style
+  style,
+  motion
 }: TimePickerPanelProps) {
   const defaults = resolveDefaultLabels(locale);
   const hourLabel = labels?.hour ?? defaults.hour;
@@ -144,13 +148,27 @@ export function TimePickerPanel({
     }
   }, [currentSecond]);
 
+  // The first scroll (on open) is instant; later selection changes glide.
+  const hasMountedRef = React.useRef(false);
+
   React.useEffect(() => {
+    let behavior: ScrollBehavior | undefined;
+    if (hasMountedRef.current) {
+      const reduceMotion =
+        motion === "none" ||
+        window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      behavior = reduceMotion ? "auto" : "smooth";
+    }
+    hasMountedRef.current = true;
+
     const scrollSelected = (container: HTMLDivElement | null) => {
       const selected = container?.querySelector<HTMLElement>(
         '[data-selected="true"]'
       );
       if (selected && typeof selected.scrollIntoView === "function") {
-        selected.scrollIntoView({ block: "nearest" });
+        selected.scrollIntoView(
+          behavior ? { block: "nearest", behavior } : { block: "nearest" }
+        );
       }
     };
     scrollSelected(hourListRef.current);
@@ -160,6 +178,7 @@ export function TimePickerPanel({
     if (showSeconds) {
       scrollSelected(secondListRef.current);
     }
+    // `motion` is read at scroll time only; changing it must not scroll.
   }, [currentDisplayHour, currentMinute, currentSecond, hideMinutes, showSeconds]);
 
   const hourOptions = React.useMemo(
@@ -337,9 +356,11 @@ export function TimePickerPanel({
   return (
     <div
       data-slot="time-picker-panel"
+      data-motion={motion}
       dir={resolvedDir}
       className={cn(
         showSeconds ? styles.timePanelRootWide : styles.timePanelRoot,
+        motion ? dtpMotionClassMap[motion] : undefined,
         className
       )}
       style={style}
