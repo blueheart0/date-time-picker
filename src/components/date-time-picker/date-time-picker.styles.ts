@@ -773,7 +773,7 @@ export const dateTimePickerStyles = {
   timeColon:
     "mt-4 select-none text-lg font-bold text-[var(--dtp-muted-fg,var(--muted-foreground))]",
   meridiemGroup:
-    "grid w-full grid-cols-2 gap-1 rounded-md bg-[var(--dtp-muted,var(--muted))] p-1",
+    "relative grid w-full grid-cols-2 gap-1 rounded-md bg-[var(--dtp-muted,var(--muted))] p-1",
   meridiemItem: "h-8 w-full text-xs font-semibold",
   timeColumnsWrapper: "grid grid-cols-2 gap-2",
   timeColumnsWrapper3: "grid grid-cols-3 gap-1.5",
@@ -786,7 +786,7 @@ export const dateTimePickerStyles = {
   timeOptionButton:
     "h-8 w-full justify-center px-2 text-xs font-medium tabular-nums",
   rangeTabs:
-    "grid grid-cols-2 gap-1 border-b bg-[var(--dtp-muted,var(--muted))]/30 p-1.5",
+    "relative grid grid-cols-2 gap-1 border-b bg-[var(--dtp-muted,var(--muted))]/30 p-1.5",
   rangeTabButton: "h-8 w-full justify-between px-2.5 text-xs font-medium tabular-nums",
   fieldRoot:
     "inline-flex flex-wrap items-center gap-0.5 rounded-md border border-[var(--dtp-border,var(--input))] bg-[var(--dtp-surface,var(--background))] px-2 py-1 text-sm tabular-nums text-[var(--dtp-fg,var(--foreground))] focus-within:border-[var(--dtp-ring,var(--ring))] focus-within:ring-[3px] focus-within:ring-[var(--dtp-ring,var(--ring))]/40",

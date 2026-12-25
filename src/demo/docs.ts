@@ -200,10 +200,26 @@ import { faIR } from "date-fns/locale";
           {
             kind: "ul",
             items: [
-              "Keyframe animations use only `opacity` and `transform`, so they stay on the compositor and never trigger layout.",
+              "Keyframe animations move only opacity and transform properties (`transform`, `translate`, `scale`), so they never trigger layout.",
               "Month navigation slides the grid in the direction of travel, mirrored in right-to-left layouts.",
               "With `prefers-reduced-motion: reduce`, slide, scale, and spring are removed; only short fades and color changes remain, and time columns jump instead of scrolling smoothly.",
-              "Tune timing with `--dtp-motion-duration` and `--dtp-motion-ease` on the default preset. `spring` and `subtle` set their own values on each part, and the spring `linear()` curve ignores `--dtp-motion-ease`."
+              "Inline `--dtp-motion-duration` and `--dtp-motion-ease` override the built-in timing of `default`, `spring`, and `subtle`. The exception is the `spring` `linear()` curve, which ignores `--dtp-motion-ease`."
+            ]
+          },
+          {
+            kind: "p",
+            text: "v1.6.0 adds the following polish, all in pure CSS on top of a few `data-*` attributes."
+          },
+          {
+            kind: "ul",
+            items: [
+              "Sliding pill indicators (`::before` + `data-active-index`) on the AM/PM toggle and the `DateTimeRangePicker` Start/End tabs, mirrored in RTL.",
+              "Live range hover preview band while choosing the end date, both forward and backward (`data-range-preview`, `data-range-preview-end`).",
+              "Time scroll columns fade at the top and bottom edges (`mask-image` + `scroll-padding-block`) and use proximity scroll snap.",
+              "Calendar chevrons nudge on hover with the individual `translate` property, so it composes with `rtl:rotate-180`.",
+              "The clear button animates in (`dtp-clear-in`), an open trigger highlights its border, and overlay content staggers subtly (`0 / 20 / 40ms`; not with `subtle` or `none`).",
+              "Rejected or clamped time input shakes `TimePickerPanel` and `DateTimeField` (`data-invalid-shake`).",
+              "Below `640px`, dialogs enter and leave with a bottom-sheet motion."
             ]
           },
           {
@@ -466,7 +482,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, Japanese era with ISO week numbers, motion presets with directional month transitions, and `prefers-reduced-motion`."
+            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` spinbuttons, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, Japanese era with ISO week numbers, motion presets with directional month transitions, `prefers-reduced-motion`, sliding pill indicators with the range hover preview, and the mobile sheet dialog with an inline duration override (13 tests)."
           }
         ]
       },
@@ -676,10 +692,26 @@ import { faIR } from "date-fns/locale";
           {
             kind: "ul",
             items: [
-              "키프레임 애니메이션은 `opacity`와 `transform`만 사용하므로 컴포지터에서 처리되며 레이아웃을 다시 계산하지 않습니다.",
+              "키프레임 애니메이션은 불투명도와 변형 속성(`transform`, `translate`, `scale`)만 움직이므로 레이아웃을 다시 계산하지 않습니다.",
               "월을 이동하면 달력 그리드가 이동 방향으로 슬라이드하며, RTL 배치에서는 좌우가 반전됩니다.",
               "`prefers-reduced-motion: reduce`에서는 슬라이드·확대·스프링을 제거하고 짧은 페이드와 색상 변화만 남기며, 시간 컬럼은 부드러운 스크롤 없이 바로 이동합니다.",
-              "`--dtp-motion-duration`, `--dtp-motion-ease`는 기본 프리셋에서 조정하세요. `spring`과 `subtle`은 각 파트에 자체 값을 지정하며, 스프링 `linear()` 곡선에는 `--dtp-motion-ease`가 적용되지 않습니다."
+              "인라인 `--dtp-motion-duration`, `--dtp-motion-ease`는 `default`, `spring`, `subtle`의 기본 타이밍보다 우선합니다. 단, `spring`의 `linear()` 곡선에는 `--dtp-motion-ease`가 적용되지 않습니다."
+            ]
+          },
+          {
+            kind: "p",
+            text: "v1.6.0에서는 몇 개의 `data-*` 속성 위에 순수 CSS로 다음 마감 효과를 추가했습니다."
+          },
+          {
+            kind: "ul",
+            items: [
+              "오전/오후 토글과 `DateTimeRangePicker` 시작/종료 탭의 슬라이딩 알약 표시(`::before` + `data-active-index`, RTL 반전).",
+              "종료일을 고르는 동안 앞뒤 방향 모두 표시되는 범위 호버 미리보기 띠(`data-range-preview`, `data-range-preview-end`).",
+              "시간 스크롤 컬럼의 위·아래 가장자리 페이드(`mask-image` + `scroll-padding-block`)와 근접 스크롤 스냅.",
+              "달력 화살표는 호버 시 개별 `translate` 속성으로 살짝 움직여 `rtl:rotate-180`과 함께 동작합니다.",
+              "초기화 버튼 등장(`dtp-clear-in`), 열린 트리거의 테두리 강조, 오버레이 내부의 은은한 순차 등장(`0 / 20 / 40ms`, `subtle`·`none` 제외).",
+              "거부되거나 범위로 보정된 시간 입력은 `TimePickerPanel`과 `DateTimeField`가 살짝 흔들립니다(`data-invalid-shake`).",
+              "`640px` 미만에서는 다이얼로그가 하단 시트 모션으로 열리고 닫힙니다."
             ]
           },
           {
@@ -942,7 +974,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차, 모션 프리셋과 방향성 월 전환, `prefers-reduced-motion`을 검증합니다."
+            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 스핀버튼, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차, 모션 프리셋과 방향성 월 전환, `prefers-reduced-motion`, 슬라이딩 알약 표시와 범위 호버 미리보기, 인라인 지속 시간 재정의를 포함한 모바일 시트 다이얼로그를 검증합니다(13건)."
           }
         ]
       },

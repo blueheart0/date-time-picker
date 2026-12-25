@@ -25,10 +25,13 @@ Accessible date and time picker components for **React 18 / 19**, rebuilt on **s
 
 Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook toolbar to switch between English / Korean, Light / System / Dark (including Radix portals), and the 10 built-in `--dtp-*` presets.
 
-## New in v1.5.0
+## New in v1.5.0 – v1.6.0
 
 - **Motion system**: `motion="default" | "spring" | "subtle" | "none"` for overlays, month transitions (mirrored in RTL), and micro-interactions.
-- **Accessible and lightweight**: CSS `opacity` / `transform` animations, `--dtp-motion-duration` / `--dtp-motion-ease` tokens, `prefers-reduced-motion` support, and no new runtime dependencies.
+- **Sliding pill indicators** on the AM/PM toggle and the range Start/End tabs, plus a **live range hover preview** band.
+- **Time columns** with edge fade and proximity scroll snap, and a **boundary rejection shake** for out-of-range time input.
+- **Mobile sheet motion** for dialogs below `640px`.
+- **Accessible and lightweight**: CSS-only animation, inline `--dtp-motion-duration` / `--dtp-motion-ease` overrides on every preset, `prefers-reduced-motion` support, and no new runtime dependencies.
 
 See <Go to="docs/motion--docs">Motion</Go> for live examples.
 
@@ -73,10 +76,13 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 
 상단 Storybook 툴바의 **Language**, **Color scheme**, **Theme** 버튼으로 영문/국문, 라이트/시스템/다크 모드(Radix 포털 포함), 10종 내장 `--dtp-*` 프리셋을 즉시 전환할 수 있습니다.
 
-## v1.5.0 새 기능
+## v1.5.0 – v1.6.0 새 기능
 
 - **모션 시스템**: `motion="default" | "spring" | "subtle" | "none"`으로 오버레이, 월 전환(RTL 반전), 마이크로 인터랙션을 제어합니다.
-- **접근성과 경량성**: CSS `opacity` / `transform` 애니메이션, `--dtp-motion-duration` / `--dtp-motion-ease` 토큰, `prefers-reduced-motion`을 지원하며 신규 런타임 의존성은 없습니다.
+- **슬라이딩 알약 표시**(오전/오후 토글, 범위 시작/종료 탭)와 **범위 호버 미리보기** 띠를 제공합니다.
+- **시간 컬럼**의 가장자리 페이드와 근접 스크롤 스냅, 범위를 벗어난 시간 입력에 대한 **경계 거부 흔들림**을 추가했습니다.
+- **모바일 시트 모션**: `640px` 미만에서 다이얼로그가 아래에서 올라옵니다.
+- **접근성과 경량성**: CSS 전용 애니메이션, 모든 프리셋에 적용되는 인라인 `--dtp-motion-duration` / `--dtp-motion-ease` 재정의, `prefers-reduced-motion`을 지원하며 신규 런타임 의존성은 없습니다.
 
 실제 예제는 <Go to="docs/motion--docs">Motion</Go>에서 확인하세요.
 

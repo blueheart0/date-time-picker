@@ -33,12 +33,29 @@ type MonthTransition = {
 
 const MonthTransitionContext = React.createContext<MonthTransition | null>(null);
 
+type RangePreview = { from: Date; to: Date };
+
+const RangePreviewContext = React.createContext<{
+  preview?: RangePreview;
+  onDayHover?: (date: Date | null) => void;
+}>({});
+
+function toDayTime(date: Date) {
+  return new Date(
+    date.getFullYear(),
+    date.getMonth(),
+    date.getDate()
+  ).getTime();
+}
+
 // Module level on purpose: a stable component type keeps the grid mounted.
 function CalendarMonthGrid({
   className,
+  onMouseLeave,
   ...gridProps
 }: React.ComponentProps<"table">) {
   const transition = React.useContext(MonthTransitionContext);
+  const { onDayHover } = React.useContext(RangePreviewContext);
   return (
     <table
       data-slot="calendar-month-grid"
@@ -47,6 +64,10 @@ function CalendarMonthGrid({
       }
       className={className}
       {...gridProps}
+      onMouseLeave={event => {
+        onMouseLeave?.(event);
+        onDayHover?.(null);
+      }}
     />
   );
 }
@@ -78,8 +99,12 @@ function Calendar({
   dateLib,
   labels,
   numerals,
+  rangePreview,
+  onDayHover,
   ...props
 }: DistributiveOmit<React.ComponentProps<typeof DayPicker>, "numerals"> & {
+  rangePreview?: RangePreview;
+  onDayHover?: (date: Date | null) => void;
   buttonVariant?: React.ComponentProps<typeof Button>["variant"];
   calendar?: CalendarSystem;
   numerals?: CalendarNumerals;
@@ -181,6 +206,9 @@ function Calendar({
       value={weekendDays ?? getLocaleWeekendDays(props.locale)}
     >
     <MonthTransitionContext.Provider value={monthTransition}>
+    <RangePreviewContext.Provider
+      value={{ preview: rangePreview, onDayHover }}
+    >
     <DayPicker
       showOutsideDays={showOutsideDays}
       className={cn(
@@ -212,12 +240,14 @@ function Calendar({
         button_previous: cn(
           buttonVariants({ variant: buttonVariant }),
           "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_previous
+          defaultClassNames.button_previous,
+          "dtp-nav-prev"
         ),
         button_next: cn(
           buttonVariants({ variant: buttonVariant }),
           "size-(--cell-size) p-0 select-none aria-disabled:opacity-50",
-          defaultClassNames.button_next
+          defaultClassNames.button_next,
+          "dtp-nav-next"
         ),
         month_caption: cn(
           "flex h-(--cell-size) w-full items-center justify-center px-(--cell-size)",
@@ -327,6 +357,7 @@ function Calendar({
       labels={{ ...calendarLabels, ...labels }}
       onMonthChange={handleMonthChange}
     />
+    </RangePreviewContext.Provider>
     </MonthTransitionContext.Provider>
     </WeekendDaysContext.Provider>
   );
@@ -336,6 +367,8 @@ function CalendarDayButton({
   className,
   day,
   modifiers,
+  onMouseEnter,
+  onFocus,
   ...props
 }: React.ComponentProps<typeof DayButton>) {
   const ref = React.useRef<HTMLButtonElement>(null);
@@ -350,6 +383,21 @@ function CalendarDayButton({
   const weekendDays = React.useContext(WeekendDaysContext);
   const isWeekendDay = weekendDays.includes(day.date.getDay());
 
+  const { preview, onDayHover } = React.useContext(RangePreviewContext);
+  let isPreviewMiddle = false;
+  let previewEndDir: "forward" | "backward" | undefined;
+  if (preview) {
+    const dayTime = toDayTime(day.date);
+    const fromTime = toDayTime(preview.from);
+    const toTime = toDayTime(preview.to);
+    isPreviewMiddle =
+      dayTime > Math.min(fromTime, toTime) &&
+      dayTime < Math.max(fromTime, toTime);
+    if (dayTime === toTime && toTime !== fromTime) {
+      previewEndDir = toTime < fromTime ? "backward" : "forward";
+    }
+  }
+
   return (
     <Button
       ref={ref}
@@ -363,6 +411,9 @@ function CalendarDayButton({
       data-range-middle={modifiers.range_middle ? "true" : undefined}
       data-range-end={modifiers.range_end ? "true" : undefined}
       data-weekend={isWeekendDay ? "true" : undefined}
+      data-range-preview={isPreviewMiddle ? "true" : undefined}
+      data-range-preview-end={previewEndDir ? "true" : undefined}
+      data-range-preview-dir={previewEndDir}
       className={cn(
         "size-(--cell-size) rounded-[var(--dtp-day-radius,var(--dtp-radius,0.375rem))] p-0 text-sm font-normal transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:ring-2 data-[selected=true]:bg-primary data-[selected=true]:text-primary-foreground data-[selected=true]:hover:bg-primary data-[selected=true]:hover:text-primary-foreground",
         modifiers.outside && "text-muted-foreground opacity-50",
@@ -370,6 +421,14 @@ function CalendarDayButton({
         className
       )}
       {...props}
+      onMouseEnter={event => {
+        onMouseEnter?.(event);
+        onDayHover?.(day.date);
+      }}
+      onFocus={event => {
+        onFocus?.(event);
+        onDayHover?.(day.date);
+      }}
     />
   );
 }

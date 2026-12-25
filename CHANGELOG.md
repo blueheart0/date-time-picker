@@ -2,6 +2,20 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.6.0 — 2026-12-25
+
+### Added
+- Sliding pill indicators on the AM/PM toggle and the `DateTimeRangePicker` Start/End tabs (`data-active-index`), mirrored in RTL.
+- Live range hover preview band, forward and backward (`data-range-preview`, `data-range-preview-end`).
+- Top and bottom edge fade and proximity scroll snap on time columns.
+- Chevron nudge, clear button entrance, open-trigger border highlight, boundary rejection shake (`data-invalid-shake`), and a subtle overlay content stagger.
+- Bottom-sheet dialog motion below `640px`.
+- `FlagshipInteractions` Storybook story and two Playwright Chromium E2E tests (13 in total).
+
+### Changed
+- Inline `--dtp-motion-duration` and `--dtp-motion-ease` now override the `spring` and `subtle` presets too. The `spring` `linear()` curve still ignores `--dtp-motion-ease`.
+- No new runtime dependencies.
+
 ## 1.5.0 — 2026-12-24
 
 ### Added

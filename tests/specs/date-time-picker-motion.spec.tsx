@@ -1,11 +1,14 @@
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import axe from "axe-core";
+import { enUS } from "date-fns/locale";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Calendar } from "@/components/ui/calendar";
 import {
+  DateTimeField,
   DateTimePicker,
   DateTimePickerPanel,
   DateTimeRangePicker,
+  DateTimeRangePickerPanel,
   TimePickerPanel,
   dtpMotionClassMap,
   type DateTimePickerMotion
@@ -183,7 +186,174 @@ describe("TimePickerPanel scroll behavior", () => {
   });
 });
 
+describe("sliding pill index", () => {
+  it("follows AM/PM", () => {
+    const onChange = () => {};
+    const { rerender } = render(
+      <TimePickerPanel value={VALUE} onChange={onChange} />
+    );
+    const meridiem = query('[data-slot="time-picker-meridiem"]');
+    expect(meridiem).toHaveAttribute("data-active-index", "0");
+
+    rerender(
+      <TimePickerPanel
+        value={new Date(2026, 4, 15, 21, 30)}
+        onChange={onChange}
+      />
+    );
+    expect(meridiem).toHaveAttribute("data-active-index", "1");
+  });
+
+  it("follows the active range edge", () => {
+    render(<DateTimeRangePickerPanel value={{ from: VALUE, to: VALUE }} />);
+    const tabs = query('[data-slot="range-tabs"]');
+    const [start, end] = tabs.querySelectorAll('[role="tab"]');
+    expect(tabs).toHaveAttribute("data-active-index", "0");
+
+    fireEvent.click(end!);
+    expect(tabs).toHaveAttribute("data-active-index", "1");
+    fireEvent.click(start!);
+    expect(tabs).toHaveAttribute("data-active-index", "0");
+  });
+});
+
+describe("range hover preview", () => {
+  const day = (date: number) => query(`button[data-day="2026-05-${date}"]`);
+  const previewCount = () =>
+    document.querySelectorAll("[data-range-preview], [data-range-preview-end]")
+      .length;
+
+  function renderPanel(from: Date | null) {
+    render(
+      <DateTimeRangePickerPanel
+        locale={enUS}
+        numberOfMonths={1}
+        value={{ from, to: null }}
+        nowProvider={() => VALUE}
+      />
+    );
+  }
+
+  it.each([
+    { hovered: 18, middle: [16, 17], direction: "forward" },
+    { hovered: 12, middle: [13, 14], direction: "backward" }
+  ])("previews $direction", ({ hovered, middle, direction }) => {
+    renderPanel(VALUE);
+    fireEvent.mouseEnter(day(hovered));
+
+    for (const date of middle) {
+      expect(day(date)).toHaveAttribute("data-range-preview", "true");
+    }
+    expect(day(hovered)).toHaveAttribute("data-range-preview-end", "true");
+    expect(day(hovered)).toHaveAttribute("data-range-preview-dir", direction);
+
+    fireEvent.mouseLeave(query('[data-slot="calendar-month-grid"]'));
+    expect(previewCount()).toBe(0);
+  });
+
+  it("previews after the first click and clears once the end is picked", () => {
+    renderPanel(null);
+    fireEvent.click(day(15));
+    fireEvent.mouseEnter(day(18));
+    expect(day(16)).toHaveAttribute("data-range-preview", "true");
+
+    fireEvent.click(day(18));
+    expect(day(18)).toHaveAttribute("data-range-end", "true");
+    expect(previewCount()).toBe(0);
+  });
+});
+
+describe("rejected input shake", () => {
+  it.each([
+    { name: "minDate", props: { minDate: VALUE }, hour: "08" },
+    {
+      name: "maxDate",
+      props: { maxDate: new Date(2026, 4, 15, 10, 0) },
+      hour: "11"
+    }
+  ])("shakes when $name rejects a typed hour", ({ props, hour }) => {
+    render(
+      <TimePickerPanel
+        locale={enUS}
+        value={VALUE}
+        onChange={() => {}}
+        {...props}
+      />
+    );
+    const inputs = query('[data-slot="time-picker-inputs"]');
+    expect(inputs).not.toHaveAttribute("data-invalid-shake");
+
+    fireEvent.change(query('input[aria-label="Hour"]'), {
+      target: { value: hour }
+    });
+    expect(inputs).toHaveAttribute("data-invalid-shake", "0");
+  });
+
+  it("shakes on every disabledTime rejection", () => {
+    const onChange = vi.fn();
+    render(
+      <TimePickerPanel
+        locale={enUS}
+        value={VALUE}
+        onChange={onChange}
+        disabledTime={date => date.getMinutes() === 45}
+      />
+    );
+    const inputs = query('[data-slot="time-picker-inputs"]');
+    const minute = query('input[aria-label="Min"]');
+
+    fireEvent.change(minute, { target: { value: "45" } });
+    expect(inputs).toHaveAttribute("data-invalid-shake", "0");
+    fireEvent.change(minute, { target: { value: "30" } });
+    fireEvent.change(minute, { target: { value: "45" } });
+    expect(inputs).toHaveAttribute("data-invalid-shake", "1");
+  });
+
+  it.each([
+    { label: "Hour", value: "13" },
+    { label: "Min", value: "75" },
+    { label: "Min", value: "ab" }
+  ])("shakes DateTimeField on $label=$value", ({ label, value }) => {
+    render(<DateTimeField locale={enUS} value={VALUE} onChange={() => {}} />);
+    const field = query('[data-slot="date-time-field"]');
+    expect(field).not.toHaveAttribute("data-invalid-shake");
+
+    fireEvent.change(query(`input[aria-label="${label}"]`), {
+      target: { value }
+    });
+    expect(field).toHaveAttribute("data-invalid-shake", "0");
+  });
+});
+
+describe("motion styling hooks", () => {
+  it("renders the scroll and calendar nav hooks", () => {
+    render(<DateTimePickerPanel value={VALUE} />);
+
+    expect(
+      document.querySelectorAll('[data-slot="time-picker-scroll"]')
+    ).toHaveLength(2);
+    expect(query(".dtp-nav-prev")).toBeInTheDocument();
+    expect(query(".dtp-nav-next")).toBeInTheDocument();
+  });
+});
+
 describe("motion accessibility", () => {
+  it("has no axe violations on the open spring range picker", async () => {
+    render(
+      <DateTimeRangePicker
+        motion="spring"
+        value={{ from: VALUE, to: VALUE }}
+        defaultOpen
+      />
+    );
+
+    const results = await axe.run(query('[data-slot="popover-content"]'), {
+      rules: { "color-contrast": { enabled: false } }
+    });
+
+    expect(results.violations).toEqual([]);
+  });
+
   it.each(["spring", "none"] as const)(
     "has no axe violations with motion=%s",
     async motion => {

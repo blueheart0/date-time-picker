@@ -52,7 +52,7 @@ All public `--dtp-*` variables read their fallback from standard `shadcn/ui` tok
 | `--dtp-motion-duration` | `180ms` (`spring` `260ms`, `subtle` `130ms`) | Base duration for animations and transitions |
 | `--dtp-motion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` (`subtle` `ease-out`) | Easing for overlay entry, month transitions, and selection |
 
-Override them with the default preset; `spring` and `subtle` set their own values on each part. See <Go to="docs/motion--docs">Motion</Go>.
+Inline values take precedence over the built-in timing of the `default`, `spring`, and `subtle` presets. The one exception is the `spring` `linear()` curve (overlay entry, day selection, sliding pill), which ignores `--dtp-motion-ease`. See <Go to="docs/motion--docs">Motion</Go>.
 
 </En>
 <Ko>
@@ -104,6 +104,6 @@ Override them with the default preset; `spring` and `subtle` set their own value
 | `--dtp-motion-duration` | `180ms` (`spring` `260ms`, `subtle` `130ms`) | 애니메이션·전환 기본 지속 시간 |
 | `--dtp-motion-ease` | `cubic-bezier(0.22, 1, 0.36, 1)` (`subtle` `ease-out`) | 오버레이 등장, 월 전환, 선택 효과의 이징 |
 
-기본 프리셋에서 재정의하세요. `spring`과 `subtle`은 각 파트에 자체 값을 지정합니다. <Go to="docs/motion--docs">Motion</Go>을 참고하세요.
+인라인 값은 `default`, `spring`, `subtle` 프리셋의 기본 타이밍보다 우선합니다. 단, `spring`의 `linear()` 곡선(오버레이 등장, 날짜 선택, 슬라이딩 알약)에는 `--dtp-motion-ease`가 적용되지 않습니다. <Go to="docs/motion--docs">Motion</Go>을 참고하세요.
 
 </Ko>

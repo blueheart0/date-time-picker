@@ -6,6 +6,7 @@ import {
   DateTimePicker,
   DateTimePickerPanel,
   DateTimeRangePicker,
+  TimePickerPanel,
   type DateTimePickerMotion,
   type DateTimePickerProps
 } from "@/components/date-time-picker";
@@ -186,16 +187,67 @@ export const RtlDirectionalMonthSlide: Story = {
 
 export const CustomMotionTokens: Story = {
   args: {
-    style: {
-      "--dtp-motion-duration": "360ms",
-      "--dtp-motion-ease": "cubic-bezier(0.34, 1.56, 0.64, 1)"
-    } as React.CSSProperties
+    motion: "spring",
+    style: { "--dtp-motion-duration": "360ms" } as React.CSSProperties
   },
   parameters: docsStory(
-    "Inline `--dtp-motion-duration: 360ms` with an overshooting `--dtp-motion-ease` on the default preset. `spring` and `subtle` set their own values.",
-    "기본 프리셋에 `--dtp-motion-duration: 360ms`와 살짝 튕기는 `--dtp-motion-ease`를 인라인으로 지정합니다. `spring`과 `subtle`은 자체 값을 사용합니다."
+    "`motion=\"spring\"` with an inline `--dtp-motion-duration: 360ms`, applied to both the overlay and the inline panel. The inline value replaces the preset's 260ms while the spring curve is kept.",
+    "`motion=\"spring\"`에 인라인 `--dtp-motion-duration: 360ms`를 오버레이와 인라인 패널에 함께 적용합니다. 스프링 곡선은 유지한 채 프리셋의 260ms만 인라인 값으로 바뀝니다."
   ),
   render: args => <MotionDemo {...args} />
+};
+
+function FlagshipDemo(props: DateTimePickerProps) {
+  const activeLocale = useStoryDateFnsLocale();
+  const [range, setRange] = React.useState<DateTimeRange>(() => ({
+    from: new Date(2026, 4, 11, 9, 0),
+    // A single-day range previews the band while hovering other days.
+    to: new Date(2026, 4, 11, 18, 0)
+  }));
+  const [time, setTime] = React.useState<Date>(SAMPLE_DATE);
+
+  return (
+    <div className="flex max-w-xl flex-col items-start gap-4">
+      <p className="sb-note">
+        <Bi
+          en="Range: open the picker, hover days before or after the start, then switch the Start/End tabs and AM/PM."
+          ko="범위: 피커를 열고 시작일 앞뒤의 날짜에 마우스를 올린 뒤 시작/종료 탭과 오전/오후를 전환해 보세요."
+        />
+      </p>
+      <DateTimeRangePicker
+        value={range}
+        onChange={setRange}
+        locale={activeLocale}
+        motion={props.motion}
+      />
+      <p className="sb-note">
+        <Bi
+          en="Time: the allowed window is 09:30–17:45. Type an hour outside it to see the rejection shake, and scroll the columns to see the edge fade and snap."
+          ko="시간: 허용 범위는 09:30–17:45입니다. 범위를 벗어난 시를 입력하면 흔들림이, 컬럼을 스크롤하면 가장자리 페이드와 스냅이 나타납니다."
+        />
+      </p>
+      <div className="w-fit overflow-hidden rounded-lg border">
+        <TimePickerPanel
+          value={time}
+          onChange={setTime}
+          locale={activeLocale}
+          motion={props.motion}
+          minDate={new Date(2026, 4, 15, 9, 30)}
+          maxDate={new Date(2026, 4, 15, 17, 45)}
+        />
+      </div>
+      <p className="sb-result">{format(time, "yyyy-MM-dd HH:mm")}</p>
+    </div>
+  );
+}
+
+export const FlagshipInteractions: Story = {
+  args: { motion: "spring" },
+  parameters: docsStory(
+    "Sliding Start/End and AM/PM pills, live range hover preview, time column fade and snap, and the boundary rejection shake.",
+    "시작/종료·오전/오후 슬라이딩 알약 표시, 범위 호버 미리보기, 시간 컬럼 페이드와 스냅, 경계 거부 흔들림입니다."
+  ),
+  render: args => <FlagshipDemo {...args} />
 };
 
 export const ReducedMotionDisabled: Story = {

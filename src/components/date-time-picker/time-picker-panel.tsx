@@ -4,7 +4,11 @@ import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { getLocaleDirection, type TextDirection } from "@/lib/calendar-systems";
+import {
+  getLocaleDirection,
+  normalizeLocalizedDigits,
+  type TextDirection
+} from "@/lib/calendar-systems";
 import {
   clampDateTime,
   generateHourOptions,
@@ -16,6 +20,7 @@ import {
   isMeridiemDisabled,
   isMinuteDisabled,
   isTimeDisabled,
+  normalizeToGranularity,
   padTwoDigits,
   parseTimeSegmentInput,
   setHourInCycle,
@@ -203,14 +208,35 @@ export function TimePickerPanel({
     minuteStep
   });
 
-  const emitIfAllowed = (candidate: Date): Date | null => {
+  // Alternates so CSS restarts the shake on consecutive rejections.
+  const [shakeTick, setShakeTick] = React.useState<0 | 1>();
+  const shake = () => setShakeTick(previous => (previous === 0 ? 1 : 0));
+
+  // `reportClamp`: also shake when min/max replaces a typed or stepped value.
+  const emitIfAllowed = (
+    candidate: Date,
+    reportClamp = false
+  ): Date | null => {
     const clamped = clampDateTime(candidate, minDate, maxDate, granularity);
     if (isTimeDisabled(clamped, constraintOptions)) {
+      shake();
       return null;
+    }
+    if (
+      reportClamp &&
+      clamped.getTime() !==
+        normalizeToGranularity(candidate, granularity).getTime()
+    ) {
+      shake();
     }
     onChange(clamped);
     return clamped;
   };
+
+  // A first digit that can still grow ("1" of "10") is not a finished entry.
+  const isCompleteEntry = (raw: string, max: number) =>
+    raw.trim().length >= 2 ||
+    Number(normalizeLocalizedDigits(raw)) * 10 > max;
 
   const handleHourInputChange = (
     event: React.ChangeEvent<HTMLInputElement>
@@ -226,7 +252,8 @@ export function TimePickerPanel({
           hourCycle,
           currentMeridiem,
           preserveSeconds
-        )
+        ),
+        isCompleteEntry(raw, hourCycle === 24 ? 23 : 12)
       );
       if (raw.trim().length >= 2 && !hideMinutes) {
         minuteInputRef.current?.focus();
@@ -242,7 +269,10 @@ export function TimePickerPanel({
     setMinuteDraft(raw);
     const parsed = parseTimeSegmentInput(raw, "minute", hourCycle);
     if (parsed !== null) {
-      emitIfAllowed(setMinutesValue(value, parsed, preserveSeconds));
+      emitIfAllowed(
+        setMinutesValue(value, parsed, preserveSeconds),
+        isCompleteEntry(raw, 59)
+      );
       if (raw.trim().length >= 2 && showSeconds) {
         secondInputRef.current?.focus();
         secondInputRef.current?.select();
@@ -257,7 +287,10 @@ export function TimePickerPanel({
     setSecondDraft(raw);
     const parsed = parseTimeSegmentInput(raw, "second", hourCycle);
     if (parsed !== null) {
-      emitIfAllowed(setSecondsValue(value, parsed));
+      emitIfAllowed(
+        setSecondsValue(value, parsed),
+        isCompleteEntry(raw, 59)
+      );
     }
   };
 
@@ -273,7 +306,8 @@ export function TimePickerPanel({
     if (event.key === "ArrowUp") {
       event.preventDefault();
       const next = emitIfAllowed(
-        stepTimeSegment(value, segment, 1, step, preserveSeconds)
+        stepTimeSegment(value, segment, 1, step, preserveSeconds),
+        true
       );
       if (next) {
         if (segment === "hour") {
@@ -290,7 +324,8 @@ export function TimePickerPanel({
     if (event.key === "ArrowDown") {
       event.preventDefault();
       const next = emitIfAllowed(
-        stepTimeSegment(value, segment, -1, step, preserveSeconds)
+        stepTimeSegment(value, segment, -1, step, preserveSeconds),
+        true
       );
       if (next) {
         if (segment === "hour") {
@@ -367,6 +402,7 @@ export function TimePickerPanel({
     >
       <div
         data-slot="time-picker-inputs"
+        data-invalid-shake={shakeTick}
         className={styles.timeInputsSection}
       >
         <div dir="ltr" className={styles.timeInputsRow}>
@@ -452,6 +488,7 @@ export function TimePickerPanel({
           <div
             role="group"
             data-slot="time-picker-meridiem"
+            data-active-index={currentMeridiem === "PM" ? "1" : "0"}
             aria-label={meridiemLabel}
             className={cn(styles.meridiemGroup, classNames?.meridiemGroup)}
           >
@@ -494,8 +531,13 @@ export function TimePickerPanel({
       >
         <div className={styles.timeColumn}>
           <span className={styles.timeColumnHeader}>{hourLabel}</span>
-          <ScrollArea dir={resolvedDir} className={styles.timeScrollArea}>
+          <ScrollArea
+            data-slot="time-picker-scroll"
+            dir={resolvedDir}
+            className={styles.timeScrollArea}
+          >
             <div
+              data-slot="time-picker-list"
               ref={hourListRef}
               role="group"
               aria-label={`${hourLabel} ${listSuffix}`}
@@ -544,8 +586,13 @@ export function TimePickerPanel({
         {!hideMinutes && (
           <div className={styles.timeColumn}>
             <span className={styles.timeColumnHeader}>{minuteLabel}</span>
-            <ScrollArea dir={resolvedDir} className={styles.timeScrollArea}>
+            <ScrollArea
+              data-slot="time-picker-scroll"
+              dir={resolvedDir}
+              className={styles.timeScrollArea}
+            >
               <div
+                data-slot="time-picker-list"
                 ref={minuteListRef}
                 role="group"
                 aria-label={`${minuteLabel} ${listSuffix}`}
@@ -590,8 +637,13 @@ export function TimePickerPanel({
         {showSeconds && (
           <div className={styles.timeColumn}>
             <span className={styles.timeColumnHeader}>{secondLabel}</span>
-            <ScrollArea dir={resolvedDir} className={styles.timeScrollArea}>
+            <ScrollArea
+              data-slot="time-picker-scroll"
+              dir={resolvedDir}
+              className={styles.timeScrollArea}
+            >
               <div
+                data-slot="time-picker-list"
                 ref={secondListRef}
                 role="group"
                 aria-label={`${secondLabel} ${listSuffix}`}

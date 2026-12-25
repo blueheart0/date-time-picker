@@ -440,4 +440,100 @@ test.describe("DateTimePicker real-browser E2E", () => {
     );
     expect(errors).toEqual([]);
   });
+
+  test("sliding pill indicators and live range hover preview band", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+    page.on("console", msg => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    // A cleared range opens on the current month at the current time.
+    await page.clock.setFixedTime(new Date(2026, 4, 15, 10, 0));
+    await page.goto("/");
+
+    await page.getByTestId("demo-motion-select").selectOption("spring");
+    await page
+      .getByRole("group", { name: "Mode" })
+      .getByRole("button", { name: /^range$/i })
+      .click();
+
+    const preview = page.locator(".hero-demo-preview");
+    await preview.locator('[data-slot="date-time-picker-clear"]').click();
+    await preview
+      .locator('[data-slot="date-time-range-picker-trigger"]')
+      .click();
+
+    const popover = page.locator('[data-slot="popover-content"]');
+    await expect(popover).toBeVisible();
+
+    await dayButton(popover, "2026-05-11").click();
+    await dayButton(popover, "2026-05-20").hover();
+
+    await expect(dayButton(popover, "2026-05-15")).toHaveAttribute(
+      "data-range-preview",
+      "true"
+    );
+    await expect(dayButton(popover, "2026-05-20")).toHaveAttribute(
+      "data-range-preview-end",
+      "true"
+    );
+
+    const tabs = popover.locator('[data-slot="range-tabs"]');
+    await expect(tabs).toHaveAttribute("data-active-index", "0");
+    await tabs.getByRole("tab").nth(1).click();
+    await expect(tabs).toHaveAttribute("data-active-index", "1");
+
+    const meridiem = popover.locator('[data-slot="time-picker-meridiem"]');
+    await expect(meridiem).toHaveAttribute("data-active-index", "0");
+    await meridiem.getByRole("button").nth(1).click();
+    await expect(meridiem).toHaveAttribute("data-active-index", "1");
+    await meridiem.getByRole("button").nth(0).click();
+    await expect(meridiem).toHaveAttribute("data-active-index", "0");
+
+    expect(errors).toEqual([]);
+  });
+
+  test("mobile dialog uses sheet motion and honors an inline duration override", async ({
+    page
+  }) => {
+    const errors: string[] = [];
+    page.on("pageerror", err => errors.push(err.message));
+    page.on("console", msg => {
+      if (msg.type() === "error") errors.push(msg.text());
+    });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto("/");
+
+    await page
+      .getByRole("group", { name: "Mode" })
+      .getByRole("button", { name: /^dialog$/i })
+      .click();
+    await page.getByTestId("demo-motion-select").selectOption("spring");
+    await playground(page).trigger.click();
+
+    const dialog = page.locator('[data-slot="dialog-content"]');
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toHaveAttribute("data-motion", "spring");
+    await expect(dialog).toHaveCSS("animation-name", /dtp-sheet-in/);
+    await expect(dialog).toHaveCSS("animation-duration", "0.26s, 0.26s");
+
+    // The playground has no duration control, so set the inline token directly.
+    await dialog.evaluate(el =>
+      el.style.setProperty("--dtp-motion-duration", "360ms")
+    );
+    await expect(dialog).toHaveCSS("animation-duration", "0.36s, 0.36s");
+
+    await dayButton(dialog, "2026-05-20").click();
+    await confirmButton(dialog).click();
+    await expect(dialog).toBeHidden();
+
+    await expect(page.locator(".hero-demo-meta strong")).toContainText(
+      "2026-05-20"
+    );
+    expect(errors).toEqual([]);
+  });
 });

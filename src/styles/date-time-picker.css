@@ -445,9 +445,11 @@
    - Slide, scale and spring run only under `prefers-reduced-motion:
      no-preference`; otherwise overlays just fade.
    ===================================================================== */
+/* `--_dtp-*` are internal preset defaults. The public `--dtp-motion-duration`
+   and `--dtp-motion-ease` are never declared here, so user values always win. */
 :root {
-  --dtp-motion-duration: 180ms;
-  --dtp-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --_dtp-motion-duration: 180ms;
+  --_dtp-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --dtp-dir-sign: 1;
 }
 
@@ -460,13 +462,13 @@
 
 .dtp-motion-spring,
 [data-slot="dialog-overlay"]:has(+ .dtp-overlay.dtp-motion-spring) {
-  --dtp-motion-duration: 260ms;
+  --_dtp-motion-duration: 260ms;
 }
 
 .dtp-motion-subtle,
 [data-slot="dialog-overlay"]:has(+ .dtp-overlay.dtp-motion-subtle) {
-  --dtp-motion-duration: 130ms;
-  --dtp-motion-ease: ease-out;
+  --_dtp-motion-duration: 130ms;
+  --_dtp-motion-ease: ease-out;
 }
 
 .dtp-motion-subtle {
@@ -569,6 +571,37 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
+@keyframes dtp-clear-in {
+  from { opacity: 0; scale: 0.75; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes dtp-shake-0 {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -3px 0; }
+  40% { translate: 3px 0; }
+  60% { translate: -2px 0; }
+  80% { translate: 2px 0; }
+}
+@keyframes dtp-shake-1 {
+  0%, 100% { translate: 0 0; }
+  20% { translate: -3px 0; }
+  40% { translate: 3px 0; }
+  60% { translate: -2px 0; }
+  80% { translate: 2px 0; }
+}
+@keyframes dtp-stagger-in {
+  from { opacity: 0.65; translate: 0 3px; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes dtp-sheet-in {
+  from { transform: translateY(24px) scale(0.985); }
+  to { transform: translateY(0) scale(1); }
+}
+@keyframes dtp-sheet-out {
+  from { transform: translateY(0) scale(1); }
+  to { transform: translateY(24px) scale(0.985); }
+}
+
 /* ---- Baseline (also reduced motion): opacity fades and colors ----- */
 [data-slot="popover-content"].dtp-overlay[data-state="open"],
 [data-slot="dialog-content"].dtp-overlay[data-state="open"] {
@@ -595,8 +628,80 @@
 [data-slot="date-time-picker-footer"] button,
 [data-slot="date-time-range-picker-panel"] [role="tab"] {
   transition-property: color, background-color, border-color, box-shadow, opacity;
-  transition-duration: var(--dtp-motion-duration, 180ms);
+  transition-duration: var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms));
   transition-timing-function: ease-out;
+}
+
+/* ---- Sliding pill indicator (AM/PM, range Start/End) --------------- */
+[data-slot="time-picker-meridiem"]::before,
+[data-slot="range-tabs"]::before {
+  content: "";
+  position: absolute;
+  inset-block: 4px;
+  inset-inline-start: 4px;
+  width: calc(50% - 6px);
+  border-radius: calc(var(--dtp-radius, var(--radius)) - 2px);
+  background-color: var(--dtp-accent, var(--primary));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  pointer-events: none;
+  z-index: 0;
+}
+/* The tab list has 6px padding instead of 4px. */
+[data-slot="range-tabs"]::before {
+  inset-block: 6px;
+  inset-inline-start: 6px;
+  width: calc(50% - 8px);
+}
+[data-slot="time-picker-meridiem"][data-active-index="1"]::before,
+[data-slot="range-tabs"][data-active-index="1"]::before {
+  transform: translateX(calc(var(--dtp-dir-sign, 1) * (100% + 4px)));
+}
+[data-slot="time-picker-meridiem"] button,
+[data-slot="range-tabs"] button {
+  position: relative;
+  z-index: 1;
+}
+[data-slot="time-picker-meridiem"] button[aria-pressed="true"],
+[data-slot="time-picker-meridiem"] button[aria-pressed="true"]:hover,
+[data-slot="range-tabs"] button[aria-selected="true"],
+[data-slot="range-tabs"] button[aria-selected="true"]:hover {
+  background-color: transparent !important;
+  color: var(--dtp-accent-fg, var(--primary-foreground));
+}
+
+/* ---- Range hover preview ------------------------------------------- */
+[data-slot="calendar-day-button"][data-range-preview="true"]:not([data-selected="true"]),
+[data-slot="calendar-day-button"][data-range-preview="true"]:not([data-selected="true"]):hover {
+  border-radius: 0;
+  background-color: var(--dtp-range-bg, color-mix(in oklch, var(--dtp-accent, var(--primary)) 12%, transparent));
+  color: var(--dtp-range-fg, var(--dtp-fg, var(--foreground)));
+}
+[data-slot="calendar-day-button"][data-range-preview-end="true"]:not([data-selected="true"]),
+[data-slot="calendar-day-button"][data-range-preview-end="true"]:not([data-selected="true"]):hover {
+  background-color: color-mix(in oklch, var(--dtp-accent, var(--primary)) 18%, transparent);
+  color: var(--dtp-range-fg, var(--dtp-fg, var(--foreground)));
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--dtp-accent, var(--primary)) 45%, transparent);
+}
+[data-slot="calendar-day-button"][data-range-preview-end="true"][data-range-preview-dir="forward"]:not([data-selected="true"]) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+[data-slot="calendar-day-button"][data-range-preview-end="true"][data-range-preview-dir="backward"]:not([data-selected="true"]) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* ---- Time column edge fade ----------------------------------------- */
+[data-slot="time-picker-scroll"] [data-slot="scroll-area-viewport"] {
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, black 12px, black calc(100% - 12px), transparent 100%);
+  scroll-padding-block: 12px;
+}
+
+/* ---- Open trigger highlight ---------------------------------------- */
+[data-slot="date-time-picker-trigger"][data-state="open"]:not([aria-invalid="true"]),
+[data-slot="date-time-range-picker-trigger"][data-state="open"]:not([aria-invalid="true"]) {
+  border-color: color-mix(in oklch, var(--dtp-ring, var(--ring)) 65%, var(--dtp-border, var(--border)));
 }
 
 /* ---- Spatial motion ------------------------------------------------ */
@@ -625,29 +730,29 @@
   /* Transform and opacity are separate so opacity never overshoots. */
   [data-slot="popover-content"].dtp-overlay[data-state="open"] {
     animation:
-      dtp-popover-in var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-      dtp-fade-in var(--dtp-motion-duration, 180ms) ease-out;
+      dtp-popover-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1))),
+      dtp-fade-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) ease-out;
   }
   [data-slot="popover-content"].dtp-overlay[data-state="closed"] {
     animation:
-      dtp-popover-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards,
-      dtp-fade-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards;
+      dtp-popover-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards,
+      dtp-fade-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards;
   }
   [data-slot="dialog-content"].dtp-overlay[data-state="open"] {
     animation:
-      dtp-dialog-in var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)),
-      dtp-fade-in var(--dtp-motion-duration, 180ms) ease-out;
+      dtp-dialog-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1))),
+      dtp-fade-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) ease-out;
   }
   [data-slot="dialog-content"].dtp-overlay[data-state="closed"] {
     animation:
-      dtp-dialog-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards,
-      dtp-fade-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards;
+      dtp-dialog-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards,
+      dtp-fade-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards;
   }
   [data-slot="dialog-overlay"]:has(+ .dtp-overlay)[data-state="open"] {
-    animation: dtp-overlay-fade-in var(--dtp-motion-duration, 180ms) ease-out;
+    animation: dtp-overlay-fade-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) ease-out;
   }
   [data-slot="dialog-overlay"]:has(+ .dtp-overlay)[data-state="closed"] {
-    animation: dtp-overlay-fade-out calc(var(--dtp-motion-duration, 180ms) * 0.75) ease-in forwards;
+    animation: dtp-overlay-fade-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards;
   }
 
   /* Spring: cubic-bezier fallback, upgraded to linear() where supported. */
@@ -666,16 +771,16 @@
 
   /* Calendar month transition */
   [data-slot="calendar-month-grid"][data-month-transition="forward-0"] {
-    animation: dtp-month-forward-0 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+    animation: dtp-month-forward-0 var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
   }
   [data-slot="calendar-month-grid"][data-month-transition="forward-1"] {
-    animation: dtp-month-forward-1 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+    animation: dtp-month-forward-1 var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
   }
   [data-slot="calendar-month-grid"][data-month-transition="backward-0"] {
-    animation: dtp-month-backward-0 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+    animation: dtp-month-backward-0 var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
   }
   [data-slot="calendar-month-grid"][data-month-transition="backward-1"] {
-    animation: dtp-month-backward-1 var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+    animation: dtp-month-backward-1 var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
   }
 
   /* Tactile press and hover */
@@ -713,7 +818,7 @@
   [data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]),
   [data-slot="calendar-day-button"][data-range-start="true"],
   [data-slot="calendar-day-button"][data-range-end="true"] {
-    animation: dtp-day-pop var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+    animation: dtp-day-pop var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
   }
   .dtp-motion-spring [data-slot="calendar-day-button"][data-selected="true"]:not([data-range-middle="true"]),
   .dtp-motion-spring [data-slot="calendar-day-button"][data-range-start="true"],
@@ -728,12 +833,12 @@
     }
   }
   [data-slot="calendar-day-button"][data-range-middle="true"] {
-    animation: dtp-range-fill var(--dtp-motion-duration, 180ms) ease-out;
+    animation: dtp-range-fill var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) ease-out;
   }
   [data-slot="time-picker-columns"] [data-selected="true"],
   [data-slot="time-picker-meridiem"] [aria-pressed="true"],
   [data-slot="date-time-range-picker-panel"] [role="tab"][aria-selected="true"] {
-    animation: dtp-select-pop var(--dtp-motion-duration, 180ms) var(--dtp-motion-ease, ease-out);
+    animation: dtp-select-pop var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
   }
 
   /* Header summary update cue */
@@ -745,6 +850,83 @@
   }
   [data-slot="date-time-picker-header"] [data-summary-tick="1"] {
     animation: dtp-summary-tick-1 150ms ease-out;
+  }
+
+  /* Sliding pill */
+  [data-slot="time-picker-meridiem"]::before,
+  [data-slot="range-tabs"]::before {
+    transition: transform var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1)));
+  }
+  .dtp-motion-spring [data-slot="time-picker-meridiem"]::before,
+  .dtp-motion-spring [data-slot="range-tabs"]::before {
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @supports (animation-timing-function: linear(0, 1)) {
+    .dtp-motion-spring [data-slot="time-picker-meridiem"]::before,
+    .dtp-motion-spring [data-slot="range-tabs"]::before {
+      transition-timing-function: linear(0, 0.38 14%, 0.89 32%, 1.045 48%, 1.015 66%, 0.996 82%, 1);
+    }
+  }
+
+  /* Time column snapping */
+  [data-slot="time-picker-scroll"] [data-slot="scroll-area-viewport"] {
+    scroll-snap-type: y proximity;
+  }
+  [data-slot="time-picker-columns"] button {
+    scroll-snap-align: center;
+  }
+
+  /* Chevron nudge. `translate` composes with Tailwind's `rtl:rotate-180`. */
+  .dtp-nav-prev svg,
+  .dtp-nav-next svg {
+    transition: translate var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) ease-out;
+  }
+  .dtp-nav-prev:hover:not(:disabled):not([aria-disabled="true"]) svg {
+    translate: calc(var(--dtp-dir-sign, 1) * -2px) 0;
+  }
+  .dtp-nav-next:hover:not(:disabled):not([aria-disabled="true"]) svg {
+    translate: calc(var(--dtp-dir-sign, 1) * 2px) 0;
+  }
+
+  /* Clear button entrance */
+  [data-slot="date-time-picker-clear"] {
+    animation: dtp-clear-in 140ms ease-out;
+  }
+
+  /* Rejected input. Two identical names so consecutive shakes restart. */
+  [data-slot="time-picker-inputs"][data-invalid-shake="0"],
+  [data-slot="date-time-field"][data-invalid-shake="0"] {
+    animation: dtp-shake-0 220ms ease-in-out;
+  }
+  [data-slot="time-picker-inputs"][data-invalid-shake="1"],
+  [data-slot="date-time-field"][data-invalid-shake="1"] {
+    animation: dtp-shake-1 220ms ease-in-out;
+  }
+
+  /* Overlay inner stagger */
+  .dtp-overlay[data-state="open"]:not(.dtp-motion-subtle):not(.dtp-motion-none) [data-slot="date-time-picker-calendar"],
+  .dtp-overlay[data-state="open"]:not(.dtp-motion-subtle):not(.dtp-motion-none) [data-slot="time-picker-panel"] {
+    animation: dtp-stagger-in 160ms ease-out 20ms both;
+  }
+  .dtp-overlay[data-state="open"]:not(.dtp-motion-subtle):not(.dtp-motion-none) [data-slot="date-time-picker-presets"],
+  .dtp-overlay[data-state="open"]:not(.dtp-motion-subtle):not(.dtp-motion-none) [data-slot="date-time-picker-footer"] {
+    animation: dtp-stagger-in 160ms ease-out 40ms both;
+  }
+}
+
+/* ---- Mobile bottom-sheet dialog ------------------------------------ */
+@media (max-width: 639px) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-slot="dialog-content"].dtp-overlay[data-state="open"] {
+      animation:
+        dtp-sheet-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) var(--dtp-motion-ease, var(--_dtp-motion-ease, cubic-bezier(0.22, 1, 0.36, 1))),
+        dtp-fade-in var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) ease-out;
+    }
+    [data-slot="dialog-content"].dtp-overlay[data-state="closed"] {
+      animation:
+        dtp-sheet-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards,
+        dtp-fade-out calc(var(--dtp-motion-duration, var(--_dtp-motion-duration, 180ms)) * 0.75) ease-in forwards;
+    }
   }
 }
 
@@ -765,4 +947,23 @@
 .dtp-motion-none [data-slot]:is(:hover, :active),
 [data-motion="none"] [data-slot]:is(:hover, :active) {
   transform: none !important;
+}
+/* Pseudo-elements and calendar nav icons are not matched by `[data-slot]`. */
+.dtp-motion-none [data-slot]::before,
+[data-motion="none"] [data-slot]::before,
+.dtp-motion-none .dtp-nav-prev svg,
+.dtp-motion-none .dtp-nav-next svg,
+[data-motion="none"] .dtp-nav-prev svg,
+[data-motion="none"] .dtp-nav-next svg {
+  transition: none !important;
+}
+.dtp-motion-none .dtp-nav-prev svg,
+.dtp-motion-none .dtp-nav-next svg,
+[data-motion="none"] .dtp-nav-prev svg,
+[data-motion="none"] .dtp-nav-next svg {
+  translate: none !important;
+}
+.dtp-motion-none [data-slot="time-picker-scroll"] [data-slot="scroll-area-viewport"],
+[data-motion="none"] [data-slot="time-picker-scroll"] [data-slot="scroll-area-viewport"] {
+  scroll-snap-type: none;
 }

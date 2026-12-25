@@ -235,6 +235,14 @@ export function DateTimeRangePickerPanel({
     draft.from ?? draft.to ?? toWall(nowProvider())
   );
 
+  const [hoveredDay, setHoveredDay] = React.useState<Date | null>(null);
+  // The first click yields `to === from`, and a later click still extends a
+  // single-day range, so preview both that and a missing end.
+  const awaitsEnd =
+    draft.from !== null &&
+    (draft.to === null ||
+      draft.from.toDateString() === draft.to.toDateString());
+
   const fromTs = isValidDate(value.from) ? value.from.getTime() : null;
   const toTs = isValidDate(value.to) ? value.to.getTime() : null;
 
@@ -255,6 +263,7 @@ export function DateTimeRangePickerPanel({
   };
 
   const handleRangeSelect = (selected: DateRange | undefined) => {
+    setHoveredDay(null);
     const fallbackTime = draft[activeEdge] ?? toWall(nowProvider());
     const nextFrom = selected?.from
       ? clampDateTime(
@@ -398,6 +407,12 @@ export function DateTimeRangePickerPanel({
                 : undefined
             }
             onSelect={handleRangeSelect}
+            rangePreview={
+              awaitsEnd && draft.from && hoveredDay
+                ? { from: draft.from, to: hoveredDay }
+                : undefined
+            }
+            onDayHover={setHoveredDay}
             disabled={day =>
               isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate)
             }
@@ -411,7 +426,12 @@ export function DateTimeRangePickerPanel({
 
         {resolvedGranularity !== "day" && (
           <div className="flex flex-col">
-            <div role="tablist" className={styles.rangeTabs}>
+            <div
+              role="tablist"
+              data-slot="range-tabs"
+              data-active-index={activeEdge === "to" ? "1" : "0"}
+              className={styles.rangeTabs}
+            >
               <Button
                 type="button"
                 role="tab"

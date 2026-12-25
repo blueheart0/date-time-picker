@@ -153,9 +153,14 @@ export function DateTimeField({
     }
   };
 
+  // Alternates so CSS restarts the shake on consecutive rejections.
+  const [shakeTick, setShakeTick] = React.useState<0 | 1>();
+  const shake = () => setShakeTick(previous => (previous === 0 ? 1 : 0));
+
   const handleSegmentChange = (segment: SegmentKey, input: string) => {
     const raw = normalizeLocalizedDigits(input);
     if (!/^\d*$/.test(raw)) {
+      shake();
       return;
     }
     if (raw === "") {
@@ -163,6 +168,18 @@ export function DateTimeField({
     }
     const numeric = Number.parseInt(raw, 10);
     const next = new Date(wallValue.getTime());
+    const segmentMax: Record<SegmentKey, number> = {
+      year: 9999,
+      month: 12,
+      day: new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate(),
+      hour: hourCycle === 24 ? 23 : 12,
+      minute: 59,
+      second: 59
+    };
+    // Out-of-range values are still clamped below; the shake only signals it.
+    if (numeric > segmentMax[segment]) {
+      shake();
+    }
 
     if (segment === "year") {
       if (raw.length < 4) {
@@ -290,6 +307,7 @@ export function DateTimeField({
       id={id}
       role="group"
       data-slot="date-time-field"
+      data-invalid-shake={shakeTick}
       dir={resolvedDir}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}

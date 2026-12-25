@@ -2,6 +2,20 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.6.0 — 2026-12-25
+
+### 추가
+- 오전/오후 토글과 `DateTimeRangePicker` 시작/종료 탭의 슬라이딩 알약 표시(`data-active-index`, RTL 반전).
+- 앞뒤 방향을 모두 지원하는 범위 호버 미리보기 띠(`data-range-preview`, `data-range-preview-end`).
+- 시간 컬럼의 위·아래 가장자리 페이드와 근접 스크롤 스냅.
+- 화살표 넛지, 초기화 버튼 등장, 열린 트리거 테두리 강조, 경계 거부 흔들림(`data-invalid-shake`), 오버레이 내부의 은은한 순차 등장.
+- `640px` 미만의 하단 시트 다이얼로그 모션.
+- `FlagshipInteractions` Storybook 스토리와 Playwright Chromium E2E 2건(총 13건).
+
+### 변경
+- 인라인 `--dtp-motion-duration`, `--dtp-motion-ease`가 `spring`·`subtle` 프리셋에서도 우선합니다. 단, `spring`의 `linear()` 곡선에는 `--dtp-motion-ease`가 적용되지 않습니다.
+- 신규 런타임 의존성은 없습니다.
+
 ## 1.5.0 — 2026-12-24
 
 ### 추가
