@@ -4,9 +4,9 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.6.0` (v1.6.0 모션 마감: 슬라이딩 알약 표시, 범위 호버 미리보기, 시간 컬럼 페이드·스냅, 경계 거부 흔들림, 모바일 시트 모션, 모든 프리셋의 인라인 모션 토큰 재정의 — 모션 시스템 `motion` prop, 글로벌 i18n, 15종 달력 체계, LTR/RTL, 아랍권·현지화 숫자 입력 지원)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.7.0` (`DateTimeField`와 `editableTrigger`의 15종 달력 입력, 일본 연호 배지, 달력 날짜 연산 헬퍼 5종. 모션 프리셋, 글로벌 i18n, LTR/RTL, 현지 숫자 입력 지원)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
-- **릴리스 태그**: `v1.0.0` (`eecadce`) ~ `v1.6.0` (npm provenance 서명 대상 — **삭제·이동·force-push 금지**)
+- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.7.0` (`v1.7.0`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
 - **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
 
@@ -74,3 +74,4 @@ pnpm run test:mutation         # 도메인 + UI 전체 뮤테이션 테스트
      ```bash
      gh workflow run release.yml -R blueheart0/date-time-picker --ref master -f publish=true
      ```
+8. **버전 변경 시 공개 자료 동기화**: 버전을 올릴 때마다 커밋과 배포 전에 공개 문서와 예제 전체, Storybook MDX·스토리, GitHub Pages 데모·문서, shadcn 레지스트리 원본·생성물, 한·영 CHANGELOG를 점검하고 해당 버전의 실제 동작과 일치하도록 갱신합니다.

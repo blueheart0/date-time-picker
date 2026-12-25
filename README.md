@@ -122,13 +122,18 @@ Other locales fall back to English labels. Any string can be overridden with `la
 
 | Prop | Default | Description |
 | --- | --- | --- |
+| `calendar` | `"gregory"` | Calendar system for the picker and the date segments of `DateTimeField` / `editableTrigger` |
 | `numerals` | unset | Digit system (`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec`, ...) |
 | `showWeekNumber` / `ISOWeek` | `false` | Week number column; ISO 8601 (Monday start) weeks |
 | `weekendDays` | from locale | Days (`0` = Sunday) marked with `data-weekend` |
 | `dir` | from locale | `"ltr"` or `"rtl"` |
 | `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` order; `"auto"` follows the locale |
 
-Calendars are rendered with the runtime's `Intl` (ICU) data and values stay native `Date`s. `displayFormat`, time inputs, and `DateTimeField` segments remain Gregorian and display Latin digits.
+Since v1.7.0, `DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `"gregory"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Values are native `Date` objects. Calendars use the runtime's `Intl` (ICU) data.
+
+Custom `displayFormat` strings format Gregorian dates with Latin digits. Numeric time inputs and time columns also display Latin digits.
+
+The package root exports `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, and `stepCalendarDatePart` to inspect calendar limits and month numbers and to edit or step year, month, or day.
 
 ### LTR / RTL
 
@@ -176,7 +181,7 @@ v1.6.0 polish:
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.
 - **Flexible constraints & form integration**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable` (plus `Backspace`/`Delete` clear), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, and injectable `nowProvider`.
 - **Customizable & accessible**: 10 built-in theme presets (`theme`), 5 appearance variants (`variant`), `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS variables, fine-grained `classNames`, public `[data-slot]` selectors, `components` slots (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), portal-safe `.dark` mode, automatic `locale` defaults for 18 languages, `labels` (including `am` / `pm` / `second`), and full `aria-*` semantics.
-- **Pure domain logic & full verification**: Minute/granularity normalization, noon/midnight 12-hour conversion, time constraints, IANA DST timezone conversion, and leap-year-safe date merging verified with Gherkin BDD + `axe-core` + registry tests, Playwright Chromium E2E (13 tests), and StrykerJS mutation testing (95.44% total / 96.07% covered, measured for v1.3.1).
+- **Verification**. The 387 Vitest tests cover `DateTimeField` (54 tests), Gherkin BDD scenarios, `axe-core` accessibility, and registry synchronization. Playwright runs 13 Chromium E2E tests. StrykerJS mutation scores are 91.52% for the domain and 89.25% for `DateTimeField`.
 
 ## Documentation
 

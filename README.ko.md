@@ -122,13 +122,18 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 
 | Prop | 기본값 | 설명 |
 | --- | --- | --- |
+| `calendar` | `"gregory"` | 피커 및 `DateTimeField` / `editableTrigger` 날짜 입력 칸에 적용할 달력 체계 |
 | `numerals` | 미지정 | 숫자 표기(`latn`, `arab`, `arabext`, `thai`, `deva`, `hanidec` 등) |
 | `showWeekNumber` / `ISOWeek` | `false` | 주차 열 표시, ISO 8601(월요일 시작) 주차 |
 | `weekendDays` | 로케일 자동 | `data-weekend`를 붙일 요일(`0` = 일요일) |
 | `dir` | 로케일 자동 | `"ltr"` 또는 `"rtl"` |
 | `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` 순서. `"auto"`는 로케일을 따름 |
 
-달력은 런타임의 `Intl`(ICU) 데이터로 표시하며 값은 표준 `Date`입니다. `displayFormat`, 시간 입력란, `DateTimeField` 세그먼트는 그레고리력을 유지하며 라틴 숫자로 표시합니다.
+v1.7.0부터 `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `"gregory"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시하며, 값은 표준 `Date`입니다. 달력은 런타임의 `Intl`(ICU) 데이터를 사용합니다.
+
+사용자 지정 `displayFormat`은 그레고리력 날짜를 라틴 숫자로 출력합니다. 숫자 시간 입력란과 시간 컬럼도 라틴 숫자로 표시합니다.
+
+패키지 루트에서 달력별 날짜 범위와 월 번호를 조회하고 연·월·일을 설정하거나 증감할 수 있는 `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`를 제공합니다.
 
 ### LTR / RTL
 
@@ -176,7 +181,7 @@ v1.6.0 마감 효과:
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.
 - **유연한 제약 조건 및 폼 통합**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable`(`Backspace`/`Delete` 초기화 포함), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, 주입 가능한 `nowProvider`.
 - **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 18개 언어 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
-- **검증된 도메인 로직 및 전방위 품질 게이트**: 단위 정규화, 정오/자정 12시간제 변환, 시간 제약, IANA 서머타임(DST) 타임존 변환, 윤년 안전 날짜 병합 로직을 BDD + `axe-core` + 레지스트리 테스트, Playwright Chromium 실브라우저 E2E(13건), StrykerJS 뮤테이션 테스트(v1.3.1 측정 95.44% total / 96.07% covered)로 검증.
+- **품질 검증**. Vitest 테스트 387건에 `DateTimeField` 54건, Gherkin BDD 시나리오, `axe-core` 접근성 검사, 레지스트리 동기화 검증이 포함됩니다. Playwright Chromium E2E는 13건이며 StrykerJS 뮤테이션 점수는 도메인 91.52%, `DateTimeField` 89.25%입니다.
 
 ## 문서
 

@@ -556,8 +556,8 @@ export const dateTimePickerArgTypes = {
   },
   editableTrigger: {
     description: bi(
-      "Uses inline segmented `DateTimeField` inside the trigger area.",
-      "트리거 영역을 인라인 세그먼트 `DateTimeField`로 렌더링합니다."
+      "Uses an inline segmented `DateTimeField` that follows the picker's `calendar` across all 15 calendar systems.",
+      "트리거를 인라인 세그먼트 `DateTimeField`로 렌더링하며 피커의 `calendar`에 지정된 15종 달력 체계를 지원합니다."
     ),
     control: "boolean" as const,
     table: {

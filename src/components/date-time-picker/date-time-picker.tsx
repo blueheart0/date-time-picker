@@ -459,6 +459,7 @@ export function DateTimePicker({
             locale={locale}
             dir={resolvedDir}
             dateOrder={dateOrder}
+            calendar={calendar}
             labels={labels}
             timeZone={timeZone}
             showTimeZone={showTimeZone}

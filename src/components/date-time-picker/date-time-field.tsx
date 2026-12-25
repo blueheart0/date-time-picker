@@ -2,9 +2,16 @@ import * as React from "react";
 import type { Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
+  getCalendarDateParts,
+  getCalendarDaysInMonth,
+  getCalendarMonthNumber,
+  getCalendarMonthsInYear,
   getLocaleDateSegmentOrder,
   getLocaleDirection,
   normalizeLocalizedDigits,
+  setCalendarDatePart,
+  stepCalendarDatePart,
+  type CalendarSystem,
   type DateSegmentOrder,
   type TextDirection
 } from "@/lib/calendar-systems";
@@ -51,6 +58,7 @@ export interface DateTimeFieldProps {
   className?: string;
   dir?: TextDirection;
   dateOrder?: DateSegmentOrder | "auto";
+  calendar?: CalendarSystem;
   labels?: {
     year?: string;
     month?: string;
@@ -73,11 +81,6 @@ const DATE_SEGMENTS: Record<DateSegmentOrder, DateSegmentKey[]> = {
   dmy: ["day", "month", "year"]
 };
 
-function clampDaysInMonth(year: number, monthIndex: number, day: number): number {
-  const maxDay = new Date(year, monthIndex + 1, 0).getDate();
-  return Math.min(maxDay, Math.max(1, day));
-}
-
 export function DateTimeField({
   id,
   value,
@@ -98,12 +101,15 @@ export function DateTimeField({
   className,
   dir,
   dateOrder = "ymd",
+  calendar = "gregory",
   labels
 }: DateTimeFieldProps) {
   const defaults = resolveDefaultLabels(locale);
   const resolvedDir = dir ?? getLocaleDirection(locale);
   const resolvedOrder =
     dateOrder === "auto" ? getLocaleDateSegmentOrder(locale) : dateOrder;
+  const yearMaxLength = calendar === "japanese" ? 2 : calendar === "roc" ? 3 : 4;
+  const yearMinDigits = calendar === "japanese" ? 1 : yearMaxLength;
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
     : granularity;
@@ -170,8 +176,8 @@ export function DateTimeField({
     const next = new Date(wallValue.getTime());
     const segmentMax: Record<SegmentKey, number> = {
       year: 9999,
-      month: 12,
-      day: new Date(next.getFullYear(), next.getMonth() + 1, 0).getDate(),
+      month: getCalendarMonthsInYear(next, calendar),
+      day: getCalendarDaysInMonth(next, calendar),
       hour: hourCycle === 24 ? 23 : 12,
       minute: 59,
       second: 59
@@ -182,30 +188,22 @@ export function DateTimeField({
     }
 
     if (segment === "year") {
-      if (raw.length < 4) {
+      if (raw.length < yearMinDigits) {
         return;
       }
-      const year = Math.min(9999, Math.max(1900, numeric));
-      const day = clampDaysInMonth(year, next.getMonth(), next.getDate());
-      next.setFullYear(year, next.getMonth(), day);
-      emitWall(next);
-      focusAdjacent(segment, 1);
+      emitWall(setCalendarDatePart(next, calendar, "year", numeric));
+      if (raw.length >= yearMaxLength) focusAdjacent(segment, 1);
       return;
     }
 
     if (segment === "month") {
-      const month = Math.min(12, Math.max(1, numeric));
-      const day = clampDaysInMonth(next.getFullYear(), month - 1, next.getDate());
-      next.setMonth(month - 1, day);
-      emitWall(next);
+      emitWall(setCalendarDatePart(next, calendar, "month", numeric));
       if (raw.length >= 2) focusAdjacent(segment, 1);
       return;
     }
 
     if (segment === "day") {
-      const day = clampDaysInMonth(next.getFullYear(), next.getMonth(), numeric);
-      next.setDate(day);
-      emitWall(next);
+      emitWall(setCalendarDatePart(next, calendar, "day", numeric));
       if (raw.length >= 2) focusAdjacent(segment, 1);
       return;
     }
@@ -256,19 +254,12 @@ export function DateTimeField({
       const delta: 1 | -1 = event.key === "ArrowUp" ? 1 : -1;
       const next = new Date(wallValue.getTime());
 
-      if (segment === "year") {
-        const year = next.getFullYear() + delta;
-        const day = clampDaysInMonth(year, next.getMonth(), next.getDate());
-        next.setFullYear(year, next.getMonth(), day);
-        emitWall(next);
-      } else if (segment === "month") {
-        const month = (next.getMonth() + delta + 12) % 12;
-        const day = clampDaysInMonth(next.getFullYear(), month, next.getDate());
-        next.setMonth(month, day);
-        emitWall(next);
-      } else if (segment === "day") {
-        next.setDate(next.getDate() + delta);
-        emitWall(next);
+      if (
+        segment === "year" ||
+        segment === "month" ||
+        segment === "day"
+      ) {
+        emitWall(stepCalendarDatePart(next, calendar, segment, delta));
       } else {
         const step = segment === "second" ? secondStep : minuteStep;
         emitWall(stepTimeSegment(next, segment, delta, step, hasSecond));
@@ -296,10 +287,29 @@ export function DateTimeField({
   const displayMinute = padTwoDigits(wallValue.getMinutes());
   const displaySecond = padTwoDigits(wallValue.getSeconds());
   const meridiem = getMeridiem(wallValue);
+  const calendarParts =
+    calendar === "japanese" ||
+    (calendar !== "gregory" &&
+      calendar !== "buddhist" &&
+      calendar !== "roc")
+      ? getCalendarDateParts(wallValue, calendar, locale.code)
+      : undefined;
+  const japaneseEra =
+    calendar === "japanese" ? calendarParts?.era : undefined;
+  const calendarYear =
+    calendar === "gregory"
+      ? wallValue.getFullYear()
+      : calendar === "buddhist"
+        ? wallValue.getFullYear() + 543
+        : calendar === "roc"
+          ? wallValue.getFullYear() - 1911
+          : (calendarParts?.year ?? wallValue.getFullYear());
+  const calendarMonth = getCalendarMonthNumber(wallValue, calendar);
+  const calendarDay = calendarParts?.day ?? wallValue.getDate();
   const dateValues: Record<DateSegmentKey, string> = {
-    year: String(wallValue.getFullYear()).padStart(4, "0"),
-    month: padTwoDigits(wallValue.getMonth() + 1),
-    day: padTwoDigits(wallValue.getDate())
+    year: String(calendarYear).padStart(yearMaxLength, "0"),
+    month: padTwoDigits(calendarMonth),
+    day: padTwoDigits(calendarDay)
   };
 
   return (
@@ -323,6 +333,14 @@ export function DateTimeField({
         data-slot="date-time-field-segments"
         className="inline-flex flex-wrap items-center gap-0.5"
       >
+        {calendar === "japanese" && japaneseEra && (
+          <span
+            data-slot="date-time-field-era"
+            className="select-none rounded bg-[var(--dtp-muted,var(--muted))] px-1 py-0.5 text-[10px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]"
+          >
+            {japaneseEra}
+          </span>
+        )}
         {DATE_SEGMENTS[resolvedOrder].map((segment, index) => (
           <React.Fragment key={segment}>
             {index > 0 && (
@@ -336,7 +354,7 @@ export function DateTimeField({
               }}
               type="text"
               inputMode="numeric"
-              maxLength={segment === "year" ? 4 : 2}
+              maxLength={segment === "year" ? yearMaxLength : 2}
               disabled={disabled}
               readOnly={readOnly}
               aria-label={labels?.[segment] ?? defaults[segment]}

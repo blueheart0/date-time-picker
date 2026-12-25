@@ -2,6 +2,19 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## 1.7.0 — 2026-12-25
+
+### 추가
+
+- `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`의 `calendar` prop이 15종 `CalendarSystem`을 모두 지원합니다. 선택한 달력에 따라 연도 자릿수와 월·일 범위가 바뀌며, 연간 12개월 또는 13개월을 지원하고 에티오피아력·콥트력의 13월에 해당 월의 일수에 맞춰 날짜를 보정합니다.
+- 일본력 날짜에 연호 배지(`data-slot="date-time-field-era"`)를 표시합니다. 날짜와 시간 입력 칸은 현지 숫자 입력을 지원합니다.
+- 패키지 루트에 `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`를 추가했습니다.
+- 인터랙티브 Storybook 스토리 `NonGregorianCalendars`, `EditableTriggerNonGregorian`, `NonGregorianDateTimeFields`에서 같은 날짜를 공유하는 입력 필드와 편집 가능한 페르시아력 트리거를 체험할 수 있습니다.
+
+### 테스트
+
+- `tests/specs/date-time-field.spec.tsx`를 54개 테스트로 보강해 `DateTimeField`의 StrykerJS 뮤테이션 점수를 45.16%에서 89.25%로 높였습니다. 도메인 점수는 91.52%이며 전체 Vitest 테스트는 387건입니다.
+
 ## 1.6.0 — 2026-12-25
 
 ### 추가

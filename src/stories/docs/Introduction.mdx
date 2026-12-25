@@ -25,6 +25,13 @@ Accessible date and time picker components for **React 18 / 19**, rebuilt on **s
 
 Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook toolbar to switch between English / Korean, Light / System / Dark (including Radix portals), and the 10 built-in `--dtp-*` presets.
 
+## New in v1.7.0
+
+- `DateTimeField` and `DateTimePicker` with `editableTrigger` can display and edit dates in all 15 calendar systems via `calendar`. Date segments adapt to calendar-specific year widths and month and day limits, and accept localized digits.
+- Japanese dates show an era badge, and the Ethiopic and Coptic calendars support a 13th month.
+
+Edit a shared date across calendars in <Go to="story/datetimefield--non-gregorian-calendars">Non-Gregorian Calendars</Go> and <Go to="story/internationalization--non-gregorian-date-time-fields">Non-Gregorian DateTimeFields</Go>, or try the synchronized field and popover in <Go to="story/datetimefield--editable-trigger-non-gregorian">Editable Trigger Non-Gregorian</Go>.
+
 ## New in v1.5.0 – v1.6.0
 
 - **Motion system**: `motion="default" | "spring" | "subtle" | "none"` for overlays, month transitions (mirrored in RTL), and micro-interactions.
@@ -75,6 +82,13 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 <Ko>
 
 상단 Storybook 툴바의 **Language**, **Color scheme**, **Theme** 버튼으로 영문/국문, 라이트/시스템/다크 모드(Radix 포털 포함), 10종 내장 `--dtp-*` 프리셋을 즉시 전환할 수 있습니다.
+
+## v1.7.0 새 기능
+
+- `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`에서 `calendar`로 15종 달력을 선택해 날짜를 표시하고 편집할 수 있습니다. 연도 자릿수와 월·일 범위가 달력에 맞춰 바뀌며 현지 숫자로 입력할 수 있습니다.
+- 일본력은 연호 배지를 표시하고, 에티오피아력과 콥트력은 13월을 지원합니다.
+
+<Go to="story/datetimefield--non-gregorian-calendars">Non-Gregorian Calendars</Go>와 <Go to="story/internationalization--non-gregorian-date-time-fields">Non-Gregorian DateTimeFields</Go>에서 같은 날짜를 여러 달력으로 편집해 보세요. <Go to="story/datetimefield--editable-trigger-non-gregorian">Editable Trigger Non-Gregorian</Go>에서는 필드와 팝오버가 날짜를 공유합니다.
 
 ## v1.5.0 – v1.6.0 새 기능
 

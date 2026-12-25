@@ -10,12 +10,17 @@ import {
   createCalendarDateLibOverrides,
   createCalendarFormatters,
   getCalendarDateParts,
+  getCalendarDaysInMonth,
+  getCalendarMonthNumber,
+  getCalendarMonthsInYear,
   getLocaleDateSegmentOrder,
   getLocaleDefaultCalendar,
   getLocaleDefaultNumerals,
   getLocaleDirection,
   getLocaleWeekendDays,
   normalizeLocalizedDigits,
+  setCalendarDatePart,
+  stepCalendarDatePart,
   type CalendarSystem
 } from "../../src/lib/calendar-systems";
 
@@ -401,4 +406,105 @@ it("leaves Gregorian-aligned calendars to date-fns", () => {
   ] as const) {
     expect(createCalendarDateLibOverrides(calendar)).toBeUndefined();
   }
+});
+
+describe("calendar date segments", () => {
+  // Use local dates with a nonzero value for every time component.
+  const date = (year: number, month: number, day: number) =>
+    new Date(year, month - 1, day, 14, 30, 45, 123);
+
+  it.each([
+    // Calendar, month name, Gregorian date, months in year, month number, days in month.
+    ["persian", "Ordibehesht 1405", date(2026, 5, 15), 12, 2, 31],
+    ["persian", "Esfand 1405", date(2027, 3, 20), 12, 12, 29],
+    ["islamic-umalqura", "Dhu al-Qadah 1447", date(2026, 5, 15), 12, 11, 30],
+    ["islamic-umalqura", "Dhu al-Hijjah 1447", date(2026, 6, 15), 12, 12, 29],
+    ["buddhist", "February 2567", date(2024, 2, 29), 12, 2, 29],
+    ["japanese", "February of Reiwa 6", date(2024, 2, 29), 12, 2, 29],
+    ["roc", "February 113", date(2024, 2, 29), 12, 2, 29],
+    ["hebrew", "Adar I 5784", date(2024, 3, 10), 13, 6, 30],
+    ["hebrew", "Adar II 5784", date(2024, 3, 11), 13, 7, 29],
+    ["hebrew", "Iyar 5785", date(2025, 5, 15), 12, 8, 29],
+    ["ethiopic", "Pagume 2018", date(2026, 9, 10), 13, 13, 5],
+    ["ethiopic", "Pagume 2019", date(2027, 9, 11), 13, 13, 6],
+    ["gregory", "February 2025", date(2025, 2, 15), 12, 2, 28]
+  ] as const)(
+    "returns the %s month number and calendar bounds for %s",
+    (calendar, _monthName, sample, monthsInYear, monthNumber, daysInMonth) => {
+      expect(getCalendarMonthsInYear(sample, calendar), "months in year").toBe(monthsInYear);
+      expect(getCalendarMonthNumber(sample, calendar), "month number").toBe(monthNumber);
+      expect(getCalendarDaysInMonth(sample, calendar), "days in month").toBe(daysInMonth);
+    }
+  );
+
+  it.each([
+    ["persian", date(2025, 5, 15), 1405, date(2026, 5, 15)],
+    ["islamic-umalqura", date(2026, 5, 15), 1448, date(2027, 5, 5)],
+    ["buddhist", date(2024, 2, 29), 2568, date(2025, 2, 28)],
+    ["japanese", date(2024, 2, 29), 7, date(2025, 2, 28)],
+    ["roc", date(2024, 2, 29), 114, date(2025, 2, 28)],
+    ["hebrew", date(2024, 5, 15), 5785, date(2025, 5, 5)],
+    ["ethiopic", date(2027, 9, 11), 2018, date(2026, 9, 10)],
+    ["gregory", date(2024, 2, 29), 2025, date(2025, 2, 28)]
+  ] as const)(
+    "sets and steps the %s year, clamping the day and preserving time",
+    (calendar, sample, year, expected) => {
+      const originalTime = sample.getTime();
+      expect(setCalendarDatePart(sample, calendar, "year", year)).toEqual(expected);
+      const delta = expected > sample ? 1 : -1;
+      expect(stepCalendarDatePart(sample, calendar, "year", delta)).toEqual(expected);
+      expect(sample.getTime()).toBe(originalTime);
+    }
+  );
+
+  it.each([
+    ["gregory", date(2024, 1, 31), 2, date(2024, 2, 29)],
+    ["hebrew", date(2024, 3, 10), 7, date(2024, 4, 8)],
+    ["ethiopic", date(2026, 9, 5), 13, date(2026, 9, 10)]
+  ] as const)(
+    "clamps the day when setting or stepping into a shorter %s month",
+    (calendar, sample, month, expected) => {
+      expect(setCalendarDatePart(sample, calendar, "month", month)).toEqual(expected);
+      expect(stepCalendarDatePart(sample, calendar, "month", 1)).toEqual(expected);
+    }
+  );
+
+  it.each([
+    ["persian", date(2026, 5, 15), 26, date(2026, 5, 16)],
+    ["islamic-umalqura", date(2026, 5, 15), 31, date(2026, 5, 17)],
+    ["ethiopic", date(2026, 9, 10), 1, date(2026, 9, 6)],
+    ["gregory", date(2025, 2, 15), 29, date(2025, 2, 28)]
+  ] as const)(
+    "sets the %s day within the current month and preserves time",
+    (calendar, sample, day, expected) => {
+      expect(setCalendarDatePart(sample, calendar, "day", day)).toEqual(expected);
+    }
+  );
+
+  it.each([
+    ["persian", date(2026, 4, 14), date(2027, 3, 16)],
+    ["hebrew", date(2023, 9, 20), date(2024, 9, 8)],
+    ["hebrew", date(2024, 10, 7), date(2025, 8, 29)],
+    ["ethiopic", date(2025, 9, 15), date(2026, 9, 10)],
+    ["gregory", date(2026, 1, 15), date(2026, 12, 15)]
+  ] as const)(
+    "wraps the %s month in both directions within the same year",
+    (calendar, first, last) => {
+      expect(stepCalendarDatePart(first, calendar, "month", -1)).toEqual(last);
+      expect(stepCalendarDatePart(last, calendar, "month", 1)).toEqual(first);
+    }
+  );
+
+  it.each([
+    ["persian", date(2026, 3, 20), date(2026, 3, 21)],
+    ["islamic-umalqura", date(2026, 5, 17), date(2026, 5, 18)],
+    ["ethiopic", date(2026, 9, 10), date(2026, 9, 11)],
+    ["gregory", date(2024, 2, 29), date(2024, 3, 1)]
+  ] as const)(
+    "steps the %s day across a month boundary and preserves time",
+    (calendar, last, next) => {
+      expect(stepCalendarDatePart(last, calendar, "day", 1)).toEqual(next);
+      expect(stepCalendarDatePart(next, calendar, "day", -1)).toEqual(last);
+    }
+  );
 });

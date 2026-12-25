@@ -10,6 +10,7 @@ import {
 } from "@/components/date-time-picker";
 import type { DateTimeRange } from "@/lib/date-time";
 import { dateTimePickerArgTypes } from "./argTypes";
+import { CalendarFieldComparison } from "./CalendarFieldComparison";
 import { Bi, bi } from "./i18n";
 
 const SAMPLE_DATE = new Date(2026, 4, 15, 14, 30, 0, 0);
@@ -220,6 +221,24 @@ export const LocaleDateSegmentOrder: Story = {
         />
       </p>
       <SegmentOrderDemo {...args} />
+    </div>
+  )
+};
+
+export const NonGregorianDateTimeFields: Story = {
+  parameters: docsStory(
+    "Synchronized non-Gregorian fields use `dateOrder=\"auto\"` to follow each locale's date segment order.",
+    "같은 날짜를 공유하는 비그레고리력 입력 필드에 `dateOrder=\"auto\"`를 적용해 로케일별 날짜 입력 순서를 따릅니다."
+  ),
+  render: () => (
+    <div className="flex flex-col gap-3">
+      <p className="sb-note">
+        <Bi
+          en="Compare where the year appears in each field. Focus a date segment, then press ↑ or ↓ to edit the shared date in that calendar."
+          ko="각 필드에서 연도가 어느 위치에 표시되는지 비교해 보세요. 날짜 입력 칸에 포커스를 둔 뒤 ↑·↓를 누르면 해당 달력 기준으로 공통 날짜가 바뀝니다."
+        />
+      </p>
+      <CalendarFieldComparison />
     </div>
   )
 };

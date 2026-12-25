@@ -646,6 +646,180 @@ export function createCalendarDateLibOverrides(
 }
 
 /* -------------------------------------------------------------------------- */
+/* Calendar field helpers                                                     */
+/* -------------------------------------------------------------------------- */
+
+function clampNumber(value: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, value));
+}
+
+function daysInGregorianMonth(year: number, monthIndex: number): number {
+  return new Date(year, monthIndex + 1, 0).getDate();
+}
+
+export function getCalendarMonthsInYear(
+  date: Date,
+  calendar: CalendarSystem
+): number {
+  if (GREGORIAN_ALIGNED.has(calendar)) {
+    return 12;
+  }
+  const overrides = createCalendarDateLibOverrides(calendar)!;
+  return overrides.eachMonthOfInterval!({
+    start: overrides.startOfYear!(date),
+    end: overrides.endOfYear!(date)
+  }).length;
+}
+
+export function getCalendarDaysInMonth(
+  date: Date,
+  calendar: CalendarSystem
+): number {
+  if (GREGORIAN_ALIGNED.has(calendar)) {
+    return daysInGregorianMonth(date.getFullYear(), date.getMonth());
+  }
+  const overrides = createCalendarDateLibOverrides(calendar)!;
+  return getCalendarDateParts(overrides.endOfMonth!(date), calendar).day;
+}
+
+export function getCalendarMonthNumber(
+  date: Date,
+  calendar: CalendarSystem
+): number {
+  if (GREGORIAN_ALIGNED.has(calendar)) {
+    return date.getMonth() + 1;
+  }
+  const overrides = createCalendarDateLibOverrides(calendar)!;
+  return overrides.getMonth!(date) + 1;
+}
+
+export function setCalendarDatePart(
+  date: Date,
+  calendar: CalendarSystem,
+  part: "year" | "month" | "day",
+  value: number
+): Date {
+  if (!GREGORIAN_ALIGNED.has(calendar)) {
+    const overrides = createCalendarDateLibOverrides(calendar)!;
+    if (part === "year") {
+      return overrides.setYear!(date, Math.min(9999, Math.max(1, value)));
+    }
+    if (part === "month") {
+      const clamped = clampNumber(
+        value,
+        1,
+        getCalendarMonthsInYear(date, calendar)
+      );
+      return overrides.setMonth!(date, clamped - 1);
+    }
+    const clamped = clampNumber(
+      value,
+      1,
+      getCalendarDaysInMonth(date, calendar)
+    );
+    const next = addDays(overrides.startOfMonth!(date), clamped - 1);
+    next.setHours(
+      date.getHours(),
+      date.getMinutes(),
+      date.getSeconds(),
+      date.getMilliseconds()
+    );
+    return next;
+  }
+
+  const next = new Date(date.getTime());
+  if (part === "year") {
+    let gregorianYear: number;
+    if (calendar === "buddhist") {
+      gregorianYear = clampNumber(value - 543, 1900, 9999);
+    } else if (calendar === "roc") {
+      gregorianYear = clampNumber(value + 1911, 1912, 9999);
+    } else if (calendar === "japanese") {
+      const offset =
+        date.getFullYear() - getCalendarDateParts(date, "japanese").year;
+      gregorianYear = clampNumber(
+        offset + Math.max(1, value),
+        1900,
+        9999
+      );
+    } else {
+      gregorianYear = clampNumber(value, 1900, 9999);
+    }
+    const month = next.getMonth();
+    const day = clampNumber(
+      next.getDate(),
+      1,
+      daysInGregorianMonth(gregorianYear, month)
+    );
+    next.setFullYear(gregorianYear, month, day);
+    return next;
+  }
+
+  if (part === "month") {
+    const month = clampNumber(value, 1, 12) - 1;
+    const day = clampNumber(
+      next.getDate(),
+      1,
+      daysInGregorianMonth(next.getFullYear(), month)
+    );
+    next.setMonth(month, day);
+    return next;
+  }
+
+  const day = clampNumber(
+    value,
+    1,
+    daysInGregorianMonth(next.getFullYear(), next.getMonth())
+  );
+  next.setDate(day);
+  return next;
+}
+
+export function stepCalendarDatePart(
+  date: Date,
+  calendar: CalendarSystem,
+  part: "year" | "month" | "day",
+  delta: 1 | -1
+): Date {
+  if (part === "day") {
+    const next = new Date(date.getTime());
+    next.setDate(next.getDate() + delta);
+    return next;
+  }
+
+  if (!GREGORIAN_ALIGNED.has(calendar)) {
+    const overrides = createCalendarDateLibOverrides(calendar)!;
+    if (part === "year") {
+      return overrides.addYears!(date, delta);
+    }
+    const monthsInYear = getCalendarMonthsInYear(date, calendar);
+    const current = getCalendarMonthNumber(date, calendar) - 1;
+    const month = (current + delta + monthsInYear) % monthsInYear;
+    return overrides.setMonth!(date, month);
+  }
+
+  const next = new Date(date.getTime());
+  if (part === "year") {
+    const year = next.getFullYear() + delta;
+    const day = clampNumber(
+      next.getDate(),
+      1,
+      daysInGregorianMonth(year, next.getMonth())
+    );
+    next.setFullYear(year, next.getMonth(), day);
+    return next;
+  }
+  const month = (next.getMonth() + delta + 12) % 12;
+  const day = clampNumber(
+    next.getDate(),
+    1,
+    daysInGregorianMonth(next.getFullYear(), month)
+  );
+  next.setMonth(month, day);
+  return next;
+}
+
+/* -------------------------------------------------------------------------- */
 /* react-day-picker formatters                                                */
 /* -------------------------------------------------------------------------- */
 

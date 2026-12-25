@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { arEG, arSA, de, enUS, faIR, ja, ko } from "date-fns/locale";
 import * as React from "react";
-import { expect, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   DateTimeField,
   DateTimePicker,
@@ -114,6 +114,171 @@ function ControlledTime({
     />
   );
 }
+
+function renderCalendarField(
+  props: Pick<React.ComponentProps<typeof DateTimeField>, "calendar" | "locale">,
+  initialValue: Date
+) {
+  const onChange = vi.fn<(next: Date | null) => void>();
+
+  function ControlledField() {
+    const [value, setValue] = React.useState<Date | null>(initialValue);
+    return (
+      <DateTimeField
+        locale={enUS}
+        {...props}
+        value={value}
+        onChange={next => {
+          onChange(next);
+          setValue(next);
+        }}
+      />
+    );
+  }
+
+  render(<ControlledField />);
+  return onChange;
+}
+
+describe("calendar-aware DateTimeField", () => {
+  afterEach(cleanup);
+
+  it("displays Persian segments, accepts Persian numerals and wraps months with the arrow keys", async () => {
+    const user = userEvent.setup();
+    const onChange = renderCalendarField(
+      { calendar: "persian", locale: faIR },
+      new Date(2025, 4, 15, 14, 30)
+    );
+    const year = screen.getByRole("textbox", { name: "سال" });
+    const month = screen.getByRole("textbox", { name: "ماه" });
+    const day = screen.getByRole("textbox", { name: "روز" });
+    expect(year).toHaveValue("1404");
+    expect(month).toHaveValue("02");
+    expect(day).toHaveValue("25");
+
+    fireEvent.change(year, { target: { value: "۱۴۰۵" } });
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 4, 15, 14, 30));
+    expect(year).toHaveValue("1405");
+
+    fireEvent.change(month, { target: { value: "01" } });
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 3, 14, 14, 30));
+    expect(month).toHaveValue("01");
+
+    await user.click(month);
+    await user.keyboard("{ArrowDown}");
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2027, 2, 16, 14, 30));
+    expect(month).toHaveValue("12");
+    expect(year).toHaveValue("1405");
+    await user.keyboard("{ArrowUp}");
+    expect(onChange).toHaveBeenLastCalledWith(new Date(2026, 3, 14, 14, 30));
+    expect(month).toHaveValue("01");
+    expect(day).toHaveValue("25");
+  });
+
+  it("accepts Arabic-Indic digits in an Umm al-Qura day segment", () => {
+    const onChange = renderCalendarField(
+      { calendar: "islamic-umalqura", locale: arSA },
+      new Date(2026, 4, 15, 14, 30)
+    );
+    const day = screen.getByRole("textbox", { name: "اليوم" });
+    expect(screen.getByRole("textbox", { name: "السنة" })).toHaveValue("1447");
+    expect(screen.getByRole("textbox", { name: "الشهر" })).toHaveValue("11");
+    expect(day).toHaveValue("28");
+
+    fireEvent.change(day, { target: { value: "٣٠" } });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      new Date(2026, 4, 17, 14, 30)
+    );
+    expect(day).toHaveValue("30");
+  });
+
+  it.each([
+    ["buddhist", "2569", "2570"],
+    ["roc", "115", "116"]
+  ] as const)(
+    "displays and edits the %s year",
+    (calendar, initialYear, nextYear) => {
+      const onChange = renderCalendarField(
+        { calendar },
+        new Date(2026, 4, 15, 14, 30)
+      );
+      const year = screen.getByRole("textbox", { name: "Year" });
+      expect(year).toHaveValue(initialYear);
+
+      fireEvent.change(year, { target: { value: nextYear } });
+      expect(onChange).toHaveBeenCalledExactlyOnceWith(
+        new Date(2027, 4, 15, 14, 30)
+      );
+      expect(year).toHaveValue(nextYear);
+    }
+  );
+
+  it("shows the Japanese era badge and edits the year within Reiwa", () => {
+    const onChange = renderCalendarField(
+      { calendar: "japanese" },
+      new Date(2026, 4, 15, 14, 30)
+    );
+    const era = query('[data-slot="date-time-field-era"]');
+    const year = screen.getByRole("textbox", { name: "Year" });
+    expect(era).toHaveTextContent(/^Reiwa$/);
+    expect(year).toHaveValue("08");
+
+    fireEvent.change(year, { target: { value: "9" } });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      new Date(2027, 4, 15, 14, 30)
+    );
+    expect(year).toHaveValue("09");
+    expect(era).toHaveTextContent(/^Reiwa$/);
+  });
+
+  it("clamps to the fifth day of Ethiopic month 13 and signals an out-of-range day", () => {
+    const onChange = renderCalendarField(
+      { calendar: "ethiopic" },
+      new Date(2026, 8, 5, 14, 30)
+    );
+    const field = query('[data-slot="date-time-field"]');
+    const month = screen.getByRole("textbox", { name: "Month" });
+    const day = screen.getByRole("textbox", { name: "Day" });
+    expect(screen.getByRole("textbox", { name: "Year" })).toHaveValue("2018");
+    expect(month).toHaveValue("12");
+    expect(day).toHaveValue("30");
+
+    fireEvent.change(month, { target: { value: "13" } });
+    const lastDay = new Date(2026, 8, 10, 14, 30);
+    expect(onChange).toHaveBeenNthCalledWith(1, lastDay);
+    expect(month).toHaveValue("13");
+    expect(day).toHaveValue("05");
+    expect(field).not.toHaveAttribute("data-invalid-shake");
+
+    fireEvent.change(day, { target: { value: "06" } });
+    expect(field).toHaveAttribute("data-invalid-shake", "0");
+    expect(onChange).toHaveBeenNthCalledWith(2, lastDay);
+    expect(day).toHaveValue("05");
+  });
+
+  it("passes the Persian calendar to the DateTimePicker inline field", () => {
+    const onChange = vi.fn();
+    render(
+      <DateTimePicker
+        editableTrigger
+        calendar="persian"
+        locale={enUS}
+        defaultValue={new Date(2026, 4, 15, 14, 30)}
+        onChange={onChange}
+      />
+    );
+    const day = screen.getByRole("textbox", { name: "Day" });
+    expect(screen.getByRole("textbox", { name: "Year" })).toHaveValue("1405");
+    expect(screen.getByRole("textbox", { name: "Month" })).toHaveValue("02");
+    expect(day).toHaveValue("25");
+
+    fireEvent.change(day, { target: { value: "26" } });
+    expect(onChange).toHaveBeenCalledExactlyOnceWith(
+      new Date(2026, 4, 16, 14, 30)
+    );
+    expect(day).toHaveValue("26");
+  });
+});
 
 describeFeature(feature, ({ Scenario }) => {
   Scenario(

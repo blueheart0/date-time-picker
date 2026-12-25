@@ -7,7 +7,7 @@
       "name": "date-time-picker",
       "type": "registry:component",
       "title": "DateTimePicker",
-      "description": "Complete accessible shadcn/ui DateTimePicker suite (DateTimePicker, DateTimePickerPanel, DateTimeRangePicker, DateTimeField, TimePickerPanel) with 10 themes, 5 variants, timezone conversion, and full keyboard support.",
+      "description": "Complete accessible shadcn/ui DateTimePicker suite (DateTimePicker, DateTimePickerPanel, DateTimeRangePicker, DateTimeField, TimePickerPanel) with 10 themes, 5 variants, 15 calendar systems for date selection and segmented date input, timezone conversion, and full keyboard support.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",
@@ -82,7 +82,7 @@
       "name": "date-time-field",
       "type": "registry:component",
       "title": "DateTimeField",
-      "description": "Inline keyboard-navigable segmented date & time input (YYYY/MM/DD HH:mm:ss AM/PM) with Arrow keys, continuous numeric typing, and IANA timezone support.",
+      "description": "Keyboard-navigable segmented date and time input with 15 calendar systems, Japanese era badges, localized digit input, and IANA timezone support.",
       "author": "blueheart0 <https://github.com/blueheart0>",
       "dependencies": [
         "date-fns",

@@ -120,3 +120,34 @@ export function AppointmentField() {
   onChange={setValue}
 />`}
 />
+
+<En>
+
+## 5. Edit dates in a different calendar
+
+Set `calendar` on `DateTimeField` or on `DateTimePicker` with `editableTrigger`. In this example, the Japanese era badge appears beside the date segments. The value passed to `onChange` is a JavaScript `Date`.
+
+</En>
+<Ko>
+
+## 5. 다른 달력으로 날짜 편집하기
+
+`DateTimeField` 또는 `editableTrigger`를 사용하는 `DateTimePicker`에 `calendar`를 지정하세요. 아래 예제에서는 날짜 입력 칸 옆에 일본 연호 배지가 표시됩니다. `onChange`는 JavaScript `Date` 값을 받습니다.
+
+</Ko>
+
+<Source
+  language="tsx"
+  dark
+  code={`import { DateTimePicker } from "@blueheart0/date-time-picker";
+import { ja } from "date-fns/locale";
+
+<DateTimePicker
+  value={value}
+  onChange={setValue}
+  calendar="japanese"
+  locale={ja}
+  dateOrder="auto"
+  editableTrigger
+/>`}
+/>

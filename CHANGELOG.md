@@ -2,6 +2,19 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## 1.7.0 — 2026-12-25
+
+### Added
+
+- `DateTimeField` and `DateTimePicker` with `editableTrigger` now accept the `calendar` prop for all 15 `CalendarSystem` values. Year widths and month and day limits follow the selected calendar, including 12- or 13-month years and day clamping in month 13 of the Ethiopic and Coptic calendars.
+- Japanese dates show an era badge (`data-slot="date-time-field-era"`). Date and time segments accept localized numeral input.
+- The package root now exports `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, and `stepCalendarDatePart`.
+- Interactive Storybook demos `NonGregorianCalendars`, `EditableTriggerNonGregorian`, and `NonGregorianDateTimeFields` show synchronized fields and an editable Persian calendar trigger.
+
+### Testing
+
+- Strengthened `tests/specs/date-time-field.spec.tsx` to 54 tests, raising the `DateTimeField` StrykerJS mutation score from 45.16% to 89.25%. The domain score is 91.52%, and the full Vitest suite has 387 tests.
+
 ## 1.6.0 — 2026-12-25
 
 ### Added
