@@ -4,9 +4,9 @@
 
 ## 1. 프로젝트 현황
 
-- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.7.0` (`DateTimeField`와 `editableTrigger`의 15종 달력 입력, 일본 연호 배지, 달력 날짜 연산 헬퍼 5종. 모션 프리셋, 글로벌 i18n, LTR/RTL, 현지 숫자 입력 지원)
+- **패키지명 / 버전**: `@blueheart0/date-time-picker@1.7.1` (세그먼트 draft 타이핑, 제약 일원화, `excludeDisabled`, 네이티브 폼 검증, DST·달력 수정, 서버 안전 `./utils`, 격리된 `styles.css`. 15종 달력, 모션 프리셋, 글로벌 i18n, LTR/RTL 지원)
 - **저장소**: `https://github.com/blueheart0/date-time-picker` (구 `DateTimePikcer2`, 기본 브랜치 `master`)
-- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.7.0` (`v1.7.0`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
+- **릴리스 태그 범위**: `v1.0.0` (`eecadce`) ~ `v1.7.1` (`v1.7.1`은 이번 배포에서 생성 예정. npm provenance에 연결된 기존 태그는 **삭제·이동·force-push 금지**)
 - **라이브 사이트**: `https://blueheart0.github.io/date-time-picker/` (EN `/` · KO `/ko/` · Docs `/docs/*` · shadcn Registry `/r/*.json` · Storybook `/storybook/`)
 - **프로필 저장소**: `blueheart0/blueheart0` (`main @ f1a5d2c`)
 
@@ -24,7 +24,10 @@
 
 | 경로 | 역할 |
 | --- | --- |
-| `src/index.ts` | 라이브러리 공개 export 진입점 |
+| `src/index.ts` | 라이브러리 공개 export 진입점 (`'use client'`, `styles/lib.css` 임포트) |
+| `src/utils.ts` | 서버 안전 `./utils` 서브패스 (컴포넌트·React·CSS 임포트 금지) |
+| `src/lib/date-construction.ts` | 0~99년 안전 날짜 생성, 타임존 벽시계용 `WallDate` |
+| `src/styles/lib.css`, `theme.css` | 배포용 `dist/styles.css` 진입점(Preflight·`:root` 토큰 없이 `[data-slot]` 범위)과 공용 `@theme` 매핑. `globals.css`는 데모·Storybook용 |
 | `src/lib/date-time.ts` | 시간 정규화, 12/24시간제 변환, 윤년 안전 병합, 시간 제약 유틸, 로케일/포맷터 |
 | `src/lib/calendar-systems.ts` | 15종 달력 체계, 숫자 표기·정규화, 텍스트 방향·CLDR 주말·날짜 순서 로케일 유틸 (`Intl` 기반, 신규 런타임 의존성 없음) |
 | `src/styles/globals.css`, `date-time-picker.css` | Tailwind v4 + OKLCH 토큰 + `--dtp-*` 변수, 10종 프리셋, 5종 variant, `[data-slot]`, 모션 시스템(`motion` 4종, `--dtp-motion-*`, `prefers-reduced-motion`) |

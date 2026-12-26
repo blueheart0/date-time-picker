@@ -224,6 +224,7 @@ describe("calendar-aware DateTimeField", () => {
     expect(year).toHaveValue("08");
 
     fireEvent.change(year, { target: { value: "9" } });
+    fireEvent.keyDown(year, { key: "Enter" });
     expect(onChange).toHaveBeenCalledExactlyOnceWith(
       new Date(2027, 4, 15, 14, 30)
     );

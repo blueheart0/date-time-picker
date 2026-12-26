@@ -64,6 +64,27 @@ Load the bundled CSS once in your application entry point (for example `main.tsx
 
 <En>
 
+The stylesheet ships no Tailwind Preflight and no `:root` / `.dark` token declarations. Default tokens live on the picker's `[data-slot]` elements, so your `:root` shadcn tokens are not inherited; set `--dtp-*` variables to match your brand.
+
+In server code, import pure helpers from the `utils` subpath (the main entry is `'use client'`):
+
+</En>
+<Ko>
+
+이 스타일시트에는 Tailwind Preflight와 `:root` / `.dark` 토큰 선언이 없습니다. 기본 토큰은 피커의 `[data-slot]` 요소에 있어 `:root`의 shadcn 토큰은 상속되지 않으므로, 브랜드 색은 `--dtp-*` 변수로 지정하세요.
+
+서버 코드에서는 `utils` 서브패스의 순수 헬퍼를 임포트합니다(메인 진입점은 `'use client'`).
+
+</Ko>
+
+<Source
+  language="ts"
+  dark
+  code={`import { isDateTimeDisabled } from "@blueheart0/date-time-picker/utils";`}
+/>
+
+<En>
+
 ## 3. Minimal Popover example
 
 </En>

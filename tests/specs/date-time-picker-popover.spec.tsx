@@ -200,7 +200,7 @@ describeFeature(feature, ({ Scenario }) => {
   );
 
   Scenario(
-    "Now button applies clamped nowProvider timestamp",
+    "Now button rejects an out-of-bounds nowProvider timestamp",
     ({ Given, When, Then }) => {
       const initialValue = new Date(2026, 4, 15, 10, 30, 0, 0);
       const minDate = new Date(2026, 3, 1, 9, 0, 0, 0);
@@ -218,7 +218,7 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       Then(
-        "onChange receives the clamped date 2026-05-20 14:20",
+        "Now is disabled and Confirm commits the original date 2026-05-15 10:30",
         async () => {
           const user = userEvent.setup();
           const calls: Array<Date | null> = [];
@@ -247,13 +247,12 @@ describeFeature(feature, ({ Scenario }) => {
               document.querySelector('button[data-day="2026-04-15"]')
             ).not.toBeNull();
 
-            await user.click(screen.getByRole("button", { name: "현재" }));
+            const nowButton = screen.getByRole("button", { name: "현재" });
+            expect(nowButton).toBeDisabled();
+            await user.click(nowButton);
             expect(screen.getByTestId("datetime-summary")).toHaveTextContent(
-              "2026-05-20 14:20"
+              "2026-05-15 10:30"
             );
-            expect(
-              document.querySelector('button[data-day="2026-05-20"]')
-            ).not.toBeNull();
 
             await user.click(screen.getByRole("button", { name: "확인" }));
 
@@ -261,9 +260,7 @@ describeFeature(feature, ({ Scenario }) => {
             const committed = calls[0] as Date;
             expect(committed.getFullYear()).toBe(2026);
             expect(committed.getMonth()).toBe(4);
-            expect(committed.getDate()).toBe(20);
-            expect(committed.getHours()).toBe(14);
-            expect(committed.getMinutes()).toBe(20);
+            expect(committed).toEqual(initialValue);
           } finally {
             cleanup();
           }

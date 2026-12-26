@@ -20,6 +20,7 @@ import {
   type CalendarSystem,
   type TextDirection
 } from "@/lib/calendar-systems";
+import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import { cn } from "@/lib/utils";
 import { Button, buttonVariants } from "@/components/ui/button";
 
@@ -41,11 +42,7 @@ const RangePreviewContext = React.createContext<{
 }>({});
 
 function toDayTime(date: Date) {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate()
-  ).getTime();
+  return createUtcDate(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
 }
 
 // Module level on purpose: a stable component type keeps the grid mounted.
@@ -114,10 +111,14 @@ function Calendar({
   const defaultClassNames = getDefaultClassNames();
   const localeCode = props.locale?.code;
 
+  const usesWallDates = (props.month ?? props.defaultMonth ?? props.today) instanceof WallDate;
   const mergedDateLib = React.useMemo(() => {
     const overrides = createCalendarDateLibOverrides(calendar, localeCode);
-    return overrides ? { ...overrides, ...dateLib } : dateLib;
-  }, [calendar, localeCode, dateLib]);
+    const newDate = (year: number, month: number, day: number) => usesWallDates
+      ? new WallDate(createUtcDate(year, month, day).getTime())
+      : createLocalDate(year, month, day);
+    return { ...(props.timeZone ? {} : { newDate }), ...overrides, ...dateLib };
+  }, [calendar, localeCode, dateLib, props.timeZone, usesWallDates]);
 
   const isSameMonth = mergedDateLib?.isSameMonth ?? isSameGregorianMonth;
   const [monthTransition, setMonthTransition] =
@@ -143,9 +144,9 @@ function Calendar({
   const controlledMonthTime = props.month?.getTime();
   React.useLayoutEffect(() => {
     if (controlledMonthTime !== undefined) {
-      trackMonth(new Date(controlledMonthTime));
+      trackMonth(usesWallDates ? new WallDate(controlledMonthTime) : new Date(controlledMonthTime));
     }
-  }, [controlledMonthTime]);
+  }, [controlledMonthTime, usesWallDates]);
 
   const handleMonthChange = (next: Date) => {
     if (props.month === undefined) {
@@ -164,8 +165,10 @@ function Calendar({
       calendar,
       numerals
     );
-    const dayFormat = new Intl.DateTimeFormat(tag, { dateStyle: "full" });
+    const timeZone = usesWallDates ? "UTC" : props.timeZone;
+    const dayFormat = new Intl.DateTimeFormat(tag, { dateStyle: "full", timeZone });
     const monthFormat = new Intl.DateTimeFormat(tag, {
+      timeZone,
       year: "numeric",
       month: "long"
     });
@@ -183,7 +186,7 @@ function Calendar({
       },
       labelGrid: (date: Date) => monthFormat.format(date)
     };
-  }, [calendar, localeCode, numerals]);
+  }, [calendar, localeCode, numerals, props.timeZone, usesWallDates]);
 
   // Long weekday names (e.g. Arabic) do not fit a day cell; use narrow ones.
   const weekdayFormatters = React.useMemo<Partial<Formatters>>(() => {
@@ -191,15 +194,16 @@ function Calendar({
       return {};
     }
     const tag = buildCalendarLocaleTag(localeCode, "gregory");
-    const short = new Intl.DateTimeFormat(tag, { weekday: "short" });
-    const narrow = new Intl.DateTimeFormat(tag, { weekday: "narrow" });
+    const timeZone = usesWallDates ? "UTC" : props.timeZone;
+    const short = new Intl.DateTimeFormat(tag, { weekday: "short", timeZone });
+    const narrow = new Intl.DateTimeFormat(tag, { weekday: "narrow", timeZone });
     return {
       formatWeekdayName: (date, options, lib) =>
         short.format(date).replace(/\.$/, "").length > 3
           ? narrow.format(date)
           : (lib ?? new DateLib(options)).format(date, "cccccc")
     };
-  }, [localeCode]);
+  }, [localeCode, props.timeZone, usesWallDates]);
 
   return (
     <WeekendDaysContext.Provider

@@ -112,6 +112,26 @@ test.describe("DateTimePicker real-browser E2E", () => {
     await expect(selectedMeta).toContainText(":01");
   });
 
+  test("editable field commits sequential typing and advances to the next segment", async ({ page }) => {
+    await page.goto("/");
+    await page.getByLabel("Editable Field").check();
+
+    const field = page.locator('[data-slot="date-time-field"]').first();
+    const month = field.getByRole("textbox", { name: "Month" });
+    const day = field.getByRole("textbox", { name: "Day" });
+    const selected = page.locator(".hero-demo-meta strong").first();
+
+    await month.focus();
+    await month.pressSequentially("0");
+    await expect(month).toHaveValue("0");
+    await expect(selected).toContainText("2026-05-15");
+    await month.pressSequentially("6");
+    await expect(day).toBeFocused();
+    await day.pressSequentially("24");
+    await expect(field.getByRole("textbox", { name: "Hour" })).toBeFocused();
+    await expect(selected).toContainText("2026-06-24");
+  });
+
   test("DateTimeRangePicker applies preset and confirms range", async ({ page }) => {
     await page.goto("/");
 
@@ -133,6 +153,51 @@ test.describe("DateTimePicker real-browser E2E", () => {
 
     const selectedMeta = page.locator(".hero-demo-meta strong").first();
     await expect(selectedMeta).toHaveText("2026-05-15 00:00 → 2026-05-15 23:59");
+  });
+
+  test("range dates and end time can be selected by keyboard with live summary updates", async ({ page }) => {
+    await page.clock.setFixedTime(new Date(2026, 4, 15, 10));
+    await page.goto("/");
+    await page.getByRole("group", { name: "Mode" }).getByRole("button", { name: "Range", exact: true }).press("Enter");
+
+    const preview = page.locator(".hero-demo-preview");
+    const trigger = preview.locator('[data-slot="date-time-range-picker-trigger"]');
+    await preview.getByRole("button", { name: /clear/i }).press("Enter");
+    await trigger.press("Enter");
+    const popover = page.locator('[data-slot="popover-content"]');
+    const summary = popover.getByTestId("datetime-range-summary");
+    await expect(summary).toHaveAttribute("aria-live", "polite");
+    await expect(summary).toHaveAttribute("aria-atomic", "true");
+    await expect(summary).toHaveText("- → -");
+
+    await dayButton(popover, "2026-05-15").press("Enter");
+    await expect(summary).not.toHaveText("- → -");
+    const startSummary = await summary.innerText();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await expect(dayButton(popover, "2026-05-17")).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(summary).not.toHaveText(startSummary);
+
+    const tabs = popover.getByRole("tablist");
+    const start = tabs.getByRole("tab", { name: "Start" });
+    const end = tabs.getByRole("tab", { name: "End" });
+    await start.press("ArrowRight");
+    await expect(end).toBeFocused();
+    await expect(end).toHaveAttribute("aria-selected", "true");
+    await page.keyboard.press("Tab");
+    const hour = popover.getByRole("tabpanel", { name: "End" }).getByRole("textbox", { name: "Hour" });
+    await expect(hour).toBeFocused();
+    const beforeTimeChange = await summary.innerText();
+    await page.keyboard.press("ArrowUp");
+    await expect(summary).not.toHaveText(beforeTimeChange);
+
+    await confirmButton(popover).press("Enter");
+    await expect(popover).toBeHidden();
+    await expect(trigger).toBeFocused();
+    await expect(page.locator(".hero-demo-meta strong").first()).toHaveText(
+      "2026-05-15 10:00 → 2026-05-17 11:00"
+    );
   });
 
   test("Interactive Theme Studio and dark mode apply design attributes and CSS tokens", async ({

@@ -85,6 +85,29 @@ export const DefaultRange: Story = {
   }
 };
 
+export const ExcludeDisabled: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: bi(
+          "Weekends are disabled, and `excludeDisabled` also rejects ranges that span one.",
+          "주말을 비활성화하고, `excludeDisabled`로 주말을 포함하는 범위도 거부합니다."
+        )
+      }
+    }
+  },
+  render: () => (
+    <ControlledRangePicker
+      initialRange={{
+        from: new Date(2026, 4, 11, 9, 0),
+        to: new Date(2026, 4, 15, 18, 0)
+      }}
+      disabledDate={date => date.getDay() === 0 || date.getDay() === 6}
+      excludeDisabled
+    />
+  )
+};
+
 export const InstantApplyWithSeconds: Story = {
   render: () => (
     <ControlledRangePicker

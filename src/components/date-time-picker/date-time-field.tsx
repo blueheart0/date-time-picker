@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { Locale } from "date-fns";
+import { constructFrom, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
   getCalendarDateParts,
@@ -42,6 +42,7 @@ export interface DateTimeFieldProps {
   id?: string;
   value: Date | null;
   onChange: (next: Date | null) => void;
+  isCandidateDisabled?: (date: Date) => boolean;
   hourCycle?: HourCycle;
   minuteStep?: number;
   secondStep?: number;
@@ -52,6 +53,8 @@ export interface DateTimeFieldProps {
   showTimeZone?: boolean;
   disabled?: boolean;
   readOnly?: boolean;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-describedby"?: string;
   nowProvider?: () => Date;
@@ -74,6 +77,7 @@ export interface DateTimeFieldProps {
 
 type SegmentKey = "year" | "month" | "day" | "hour" | "minute" | "second";
 type DateSegmentKey = "year" | "month" | "day";
+type SegmentDraft = { segment: SegmentKey; text: string };
 
 const DATE_SEGMENTS: Record<DateSegmentOrder, DateSegmentKey[]> = {
   ymd: ["year", "month", "day"],
@@ -85,6 +89,7 @@ export function DateTimeField({
   id,
   value,
   onChange,
+  isCandidateDisabled,
   hourCycle = 12,
   minuteStep = 1,
   secondStep = 1,
@@ -95,6 +100,8 @@ export function DateTimeField({
   showTimeZone = false,
   disabled = false,
   readOnly = false,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   nowProvider = () => new Date(),
@@ -109,7 +116,7 @@ export function DateTimeField({
   const resolvedOrder =
     dateOrder === "auto" ? getLocaleDateSegmentOrder(locale) : dateOrder;
   const yearMaxLength = calendar === "japanese" ? 2 : calendar === "roc" ? 3 : 4;
-  const yearMinDigits = calendar === "japanese" ? 1 : yearMaxLength;
+  const yearMinDigits = calendar === "japanese" || calendar === "roc" ? 1 : yearMaxLength;
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
     : granularity;
@@ -124,6 +131,9 @@ export function DateTimeField({
     const normalized = timeZone ? toZonedWallDate(base, timeZone) : base;
     return normalizeToGranularity(normalized, resolvedGranularity);
   }, [safeValue, nowProvider, timeZone, resolvedGranularity]);
+
+  const beforeRoc = calendar === "roc" && wallValue.getFullYear() < 1912;
+  const yearInputLength = beforeRoc ? 4 : yearMaxLength;
 
   const segments: SegmentKey[] = React.useMemo(() => {
     const list: SegmentKey[] = [...DATE_SEGMENTS[resolvedOrder]];
@@ -147,7 +157,8 @@ export function DateTimeField({
       return;
     }
     const normalized = normalizeToGranularity(nextWall, resolvedGranularity);
-    onChange(timeZone ? fromZonedWallDate(normalized, timeZone) : normalized);
+    const candidate = timeZone ? fromZonedWallDate(normalized, timeZone, safeValue) : normalized;
+    if (!isCandidateDisabled?.(candidate)) onChange(candidate);
   };
 
   const focusAdjacent = (current: SegmentKey, delta: 1 | -1) => {
@@ -163,17 +174,18 @@ export function DateTimeField({
   const [shakeTick, setShakeTick] = React.useState<0 | 1>();
   const shake = () => setShakeTick(previous => (previous === 0 ? 1 : 0));
 
-  const handleSegmentChange = (segment: SegmentKey, input: string) => {
-    const raw = normalizeLocalizedDigits(input);
-    if (!/^\d*$/.test(raw)) {
-      shake();
-      return;
-    }
-    if (raw === "") {
-      return;
-    }
+  const [draft, setDraft] = React.useState<SegmentDraft | null>(null);
+  const draftRef = React.useRef<SegmentDraft | null>(null);
+  const updateDraft = (next: SegmentDraft | null) => {
+    draftRef.current = next;
+    setDraft(next);
+  };
+
+  const commitSegment = (segment: SegmentKey, raw: string) => {
+    if (segment === "year" && raw.length < yearMinDigits) return;
+
     const numeric = Number.parseInt(raw, 10);
-    const next = new Date(wallValue.getTime());
+    const next = constructFrom(wallValue, wallValue.getTime());
     const segmentMax: Record<SegmentKey, number> = {
       year: 9999,
       month: getCalendarMonthsInYear(next, calendar),
@@ -187,47 +199,40 @@ export function DateTimeField({
       shake();
     }
 
-    if (segment === "year") {
-      if (raw.length < yearMinDigits) {
-        return;
-      }
-      emitWall(setCalendarDatePart(next, calendar, "year", numeric));
-      if (raw.length >= yearMaxLength) focusAdjacent(segment, 1);
-      return;
-    }
-
-    if (segment === "month") {
-      emitWall(setCalendarDatePart(next, calendar, "month", numeric));
-      if (raw.length >= 2) focusAdjacent(segment, 1);
-      return;
-    }
-
-    if (segment === "day") {
-      emitWall(setCalendarDatePart(next, calendar, "day", numeric));
-      if (raw.length >= 2) focusAdjacent(segment, 1);
-      return;
-    }
-
-    if (segment === "hour") {
-      const updated = setHourInCycle(
-        next,
-        numeric,
-        hourCycle,
-        getMeridiem(next),
-        hasSecond
-      );
-      emitWall(updated);
-      if (raw.length >= 2) focusAdjacent(segment, 1);
-      return;
-    }
-
-    if (segment === "minute") {
+    if (segment === "year" || segment === "month" || segment === "day") {
+      emitWall(setCalendarDatePart(next, calendar, segment, numeric));
+    } else if (segment === "hour") {
+      emitWall(setHourInCycle(next, numeric, hourCycle, getMeridiem(next), hasSecond));
+    } else if (segment === "minute") {
       emitWall(setMinutesValue(next, numeric, hasSecond));
-      if (raw.length >= 2) focusAdjacent(segment, 1);
+    } else {
+      emitWall(setSecondsValue(next, numeric));
+    }
+  };
+
+  const commitDraft = (segment: SegmentKey) => {
+    const current = draftRef.current;
+    if (current?.segment !== segment) return;
+    updateDraft(null);
+    if (current.text && !disabled && !readOnly) commitSegment(segment, current.text);
+  };
+
+  const handleSegmentChange = (segment: SegmentKey, input: string) => {
+    if (disabled || readOnly) return;
+    const raw = normalizeLocalizedDigits(input);
+    if (!/^\d*$/.test(raw)) {
+      updateDraft(null);
+      shake();
       return;
     }
-
-    emitWall(setSecondsValue(next, numeric));
+    const maxLength = segment === "year" ? yearInputLength : 2;
+    if (raw.length < maxLength) {
+      updateDraft({ segment, text: raw });
+      return;
+    }
+    updateDraft(null);
+    commitSegment(segment, raw);
+    focusAdjacent(segment, 1);
   };
 
   const handleKeyDown = (
@@ -238,21 +243,36 @@ export function DateTimeField({
       return;
     }
 
+    if (event.key === "Escape" && draftRef.current?.segment === segment) {
+      event.preventDefault();
+      event.stopPropagation();
+      updateDraft(null);
+      return;
+    }
+    if (event.key === "Enter" && draftRef.current?.segment === segment) {
+      event.preventDefault();
+      commitDraft(segment);
+      return;
+    }
+
     if (event.key === "ArrowLeft") {
       event.preventDefault();
+      commitDraft(segment);
       focusAdjacent(segment, -1);
       return;
     }
     if (event.key === "ArrowRight") {
       event.preventDefault();
+      commitDraft(segment);
       focusAdjacent(segment, 1);
       return;
     }
 
     if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       event.preventDefault();
+      updateDraft(null);
       const delta: 1 | -1 = event.key === "ArrowUp" ? 1 : -1;
-      const next = new Date(wallValue.getTime());
+      const next = constructFrom(wallValue, wallValue.getTime());
 
       if (
         segment === "year" ||
@@ -288,22 +308,16 @@ export function DateTimeField({
   const displaySecond = padTwoDigits(wallValue.getSeconds());
   const meridiem = getMeridiem(wallValue);
   const calendarParts =
-    calendar === "japanese" ||
-    (calendar !== "gregory" &&
-      calendar !== "buddhist" &&
-      calendar !== "roc")
+    calendar !== "gregory" && calendar !== "buddhist"
       ? getCalendarDateParts(wallValue, calendar, locale.code)
       : undefined;
-  const japaneseEra =
-    calendar === "japanese" ? calendarParts?.era : undefined;
+  const eraBadge = calendar === "japanese" || beforeRoc ? calendarParts?.era : undefined;
   const calendarYear =
     calendar === "gregory"
       ? wallValue.getFullYear()
       : calendar === "buddhist"
         ? wallValue.getFullYear() + 543
-        : calendar === "roc"
-          ? wallValue.getFullYear() - 1911
-          : (calendarParts?.year ?? wallValue.getFullYear());
+        : (calendarParts?.year ?? wallValue.getFullYear());
   const calendarMonth = getCalendarMonthNumber(wallValue, calendar);
   const calendarDay = calendarParts?.day ?? wallValue.getDate();
   const dateValues: Record<DateSegmentKey, string> = {
@@ -312,13 +326,48 @@ export function DateTimeField({
     day: padTwoDigits(calendarDay)
   };
 
+  const firstSegment = segments[0];
+  const renderSegment = (segment: SegmentKey, value: string) => (
+    <input
+      ref={el => {
+        refs.current[segment] = el;
+      }}
+      type="text"
+      inputMode="numeric"
+      maxLength={segment === "year" ? yearInputLength : 2}
+      disabled={disabled}
+      readOnly={readOnly}
+      {...(segment === firstSegment && (id || ariaLabel || ariaLabelledBy) ? {
+        id,
+        "aria-label": ariaLabel,
+        "aria-labelledby": ariaLabelledBy,
+        "aria-invalid": ariaInvalid,
+        "aria-describedby": ariaDescribedBy,
+        // The native label supplies the name when present. Keep a fallback for id-only fields.
+        title: labels?.[segment] ?? defaults[segment]
+      } : { "aria-label": labels?.[segment] ?? defaults[segment] })}
+      {...(segment === "month" && calendarParts?.monthLabel ? {
+        role: "spinbutton",
+        "aria-valuenow": calendarMonth,
+        "aria-valuetext": calendarParts.monthLabel
+      } : {})}
+      value={draft?.segment === segment ? draft.text : value}
+      onFocus={event => event.currentTarget.select()}
+      onBlur={() => commitDraft(segment)}
+      onChange={event => handleSegmentChange(segment, event.currentTarget.value)}
+      onKeyDown={event => handleKeyDown(segment, event)}
+      className={cn(styles.fieldSegmentInput, segment === "year" ? "w-11" : "w-7")}
+    />
+  );
+
   return (
     <div
-      id={id}
       role="group"
       data-slot="date-time-field"
       data-invalid-shake={shakeTick}
       dir={resolvedDir}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       aria-readonly={readOnly || undefined}
@@ -333,12 +382,12 @@ export function DateTimeField({
         data-slot="date-time-field-segments"
         className="inline-flex flex-wrap items-center gap-0.5"
       >
-        {calendar === "japanese" && japaneseEra && (
+        {eraBadge && (
           <span
             data-slot="date-time-field-era"
             className="select-none rounded bg-[var(--dtp-muted,var(--muted))] px-1 py-0.5 text-[10px] font-medium text-[var(--dtp-muted-fg,var(--muted-foreground))]"
           >
-            {japaneseEra}
+            {eraBadge}
           </span>
         )}
         {DATE_SEGMENTS[resolvedOrder].map((segment, index) => (
@@ -348,47 +397,19 @@ export function DateTimeField({
                 -
               </span>
             )}
-            <input
-              ref={el => {
-                refs.current[segment] = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={segment === "year" ? yearMaxLength : 2}
-              disabled={disabled}
-              readOnly={readOnly}
-              aria-label={labels?.[segment] ?? defaults[segment]}
-              value={dateValues[segment]}
-              onFocus={e => e.currentTarget.select()}
-              onChange={e => handleSegmentChange(segment, e.target.value)}
-              onKeyDown={e => handleKeyDown(segment, e)}
-              className={cn(
-                styles.fieldSegmentInput,
-                segment === "year" ? "w-11" : "w-7"
-              )}
-            />
+            {renderSegment(segment, dateValues[segment])}
+            {segment === "month" && calendarParts?.isLeapMonth && (
+              <span data-slot="date-time-field-leap-month" aria-hidden="true" className="text-[10px]">
+                {calendarParts.monthLabel}
+              </span>
+            )}
           </React.Fragment>
         ))}
 
         {hasHour && (
           <>
             <span aria-hidden="true" className="w-1.5" />
-            <input
-              ref={el => {
-                refs.current.hour = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={2}
-              disabled={disabled}
-              readOnly={readOnly}
-              aria-label={labels?.hour ?? defaults.hour}
-              value={displayHour}
-              onFocus={e => e.currentTarget.select()}
-              onChange={e => handleSegmentChange("hour", e.target.value)}
-              onKeyDown={e => handleKeyDown("hour", e)}
-              className={cn(styles.fieldSegmentInput, "w-7")}
-            />
+            {renderSegment("hour", displayHour)}
           </>
         )}
 
@@ -397,22 +418,7 @@ export function DateTimeField({
             <span aria-hidden="true" className={styles.fieldSeparator}>
               :
             </span>
-            <input
-              ref={el => {
-                refs.current.minute = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={2}
-              disabled={disabled}
-              readOnly={readOnly}
-              aria-label={labels?.minute ?? defaults.minute}
-              value={displayMinute}
-              onFocus={e => e.currentTarget.select()}
-              onChange={e => handleSegmentChange("minute", e.target.value)}
-              onKeyDown={e => handleKeyDown("minute", e)}
-              className={cn(styles.fieldSegmentInput, "w-7")}
-            />
+            {renderSegment("minute", displayMinute)}
           </>
         )}
 
@@ -421,22 +427,7 @@ export function DateTimeField({
             <span aria-hidden="true" className={styles.fieldSeparator}>
               :
             </span>
-            <input
-              ref={el => {
-                refs.current.second = el;
-              }}
-              type="text"
-              inputMode="numeric"
-              maxLength={2}
-              disabled={disabled}
-              readOnly={readOnly}
-              aria-label={labels?.second ?? defaults.second}
-              value={displaySecond}
-              onFocus={e => e.currentTarget.select()}
-              onChange={e => handleSegmentChange("second", e.target.value)}
-              onKeyDown={e => handleKeyDown("second", e)}
-              className={cn(styles.fieldSegmentInput, "w-7")}
-            />
+            {renderSegment("second", displaySecond)}
           </>
         )}
       </span>

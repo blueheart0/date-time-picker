@@ -10,10 +10,10 @@ Feature: DateTimePicker popover mode
     When I open it, change the hour to 08, cancel, and reopen
     Then onChange is not called, onClose is called once, and 2026-05-15 10:30 is restored
 
-  Scenario: Now button applies clamped nowProvider timestamp
+  Scenario: Now button rejects an out-of-bounds nowProvider timestamp
     Given a popover DateTimePicker constrained to 2026-05-10 through 2026-05-20 with nowProvider at 2026-05-25 14:20
     When I open it, click now, and click confirm
-    Then onChange receives the clamped date 2026-05-20 14:20
+    Then Now is disabled and Confirm commits the original date 2026-05-15 10:30
 
   Scenario: Placeholder and clearable uncontrolled mode behavior
     Given an uncontrolled clearable popover DateTimePicker without an initial value

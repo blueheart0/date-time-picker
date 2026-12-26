@@ -1,8 +1,8 @@
 import * as React from "react";
-import type { Locale } from "date-fns";
+import { addDays, isSameDay, startOfDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import { CalendarRangeIcon, XIcon } from "lucide-react";
-import { Direction } from "radix-ui";
+import { Direction, Tabs } from "radix-ui";
 import type { DateRange } from "react-day-picker";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
@@ -28,7 +28,9 @@ import {
   clampDateTime,
   formatDateTimeDisplay,
   fromZonedWallDate,
+  getDateTimeBounds,
   isDateDisabled,
+  isDateTimeDisabled,
   isValidDate,
   mergeDatePreserveTime,
   normalizeDateTimeRange,
@@ -38,9 +40,11 @@ import {
   type DateTimeRange,
   type HourCycle
 } from "@/lib/date-time";
+import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import { cn } from "@/lib/utils";
 import {
   useResolvedOverlayMode,
+  useOnPickerClose,
   type DateTimePickerLabels,
   type DateTimePickerMode
 } from "./date-time-picker";
@@ -76,6 +80,7 @@ export interface DateTimeRangePickerPanelProps
   onChange?: (next: DateTimeRange) => void;
   onConfirm?: (confirmed: DateTimeRange) => void;
   onCancel?: () => void;
+  disabled?: boolean;
   hourCycle?: HourCycle;
   minuteStep?: number;
   granularity?: DateTimeGranularity;
@@ -98,6 +103,7 @@ export interface DateTimeRangePickerPanelProps
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   numberOfMonths?: number;
   disabledDate?: (date: Date) => boolean;
+  excludeDisabled?: boolean;
   disabledTime?: (date: Date) => boolean;
   presets?: DateTimeRangePreset[];
   components?: DateTimePickerComponents;
@@ -115,6 +121,7 @@ export function DateTimeRangePickerPanel({
   onChange,
   onConfirm,
   onCancel,
+  disabled = false,
   hourCycle = 12,
   minuteStep = 1,
   granularity = "minute",
@@ -137,6 +144,7 @@ export function DateTimeRangePickerPanel({
   weekStartsOn,
   numberOfMonths = 2,
   disabledDate,
+  excludeDisabled = false,
   disabledTime,
   presets,
   components,
@@ -192,77 +200,95 @@ export function DateTimeRangePickerPanel({
   );
 
   const fromWall = React.useCallback(
-    (wall: Date) => {
+    (wall: Date, reference?: Date | null) => {
       const normalized = normalizeToGranularity(wall, resolvedGranularity);
-      return timeZone ? fromZonedWallDate(normalized, timeZone) : normalized;
+      return timeZone ? fromZonedWallDate(normalized, timeZone, reference) : normalized;
     },
     [timeZone, resolvedGranularity]
   );
 
-  const effectiveMinDate = React.useMemo(() => {
-    const base = disablePast ? nowProvider() : undefined;
-    if (!minDate) return base;
-    if (!base) return minDate;
-    return base.getTime() > minDate.getTime() ? base : minDate;
-  }, [minDate, disablePast, nowProvider]);
+  const now = nowProvider();
+  const instantConstraints = {
+    minDate,
+    maxDate,
+    disablePast,
+    disableFuture,
+    disabledDate,
+    disabledTime,
+    granularity: resolvedGranularity,
+    timeZone
+  };
+  const bounds = getDateTimeBounds({ ...instantConstraints, now });
+  const wallMinDate = bounds.minDate && toWall(bounds.minDate);
+  const wallMaxDate = bounds.maxDate && toWall(bounds.maxDate);
+  const isDayDisabled = (day: Date) =>
+    disabled || isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate);
 
-  const effectiveMaxDate = React.useMemo(() => {
-    const base = disableFuture ? nowProvider() : undefined;
-    if (!maxDate) return base;
-    if (!base) return maxDate;
-    return base.getTime() < maxDate.getTime() ? base : maxDate;
-  }, [maxDate, disableFuture, nowProvider]);
-
-  const wallMinDate = React.useMemo(
-    () => (effectiveMinDate ? toWall(effectiveMinDate) : undefined),
-    [effectiveMinDate, toWall]
-  );
-  const wallMaxDate = React.useMemo(
-    () => (effectiveMaxDate ? toWall(effectiveMaxDate) : undefined),
-    [effectiveMaxDate, toWall]
-  );
-
-  const normalizeWallRange = (range: DateTimeRange): DateTimeRange => ({
+  const toWallRange = (range: DateTimeRange): DateTimeRange => ({
     from: isValidDate(range.from) ? toWall(range.from) : null,
     to: isValidDate(range.to) ? toWall(range.to) : null
   });
 
-  const [draft, setDraft] = React.useState<DateTimeRange>(() =>
-    normalizeWallRange(value)
-  );
+  const [draftInstants, setDraft] = React.useState<DateTimeRange>(value);
+  const draft = toWallRange(draftInstants);
   const [activeEdge, setActiveEdge] = React.useState<"from" | "to">("from");
   const [month, setMonth] = React.useState<Date>(() =>
-    draft.from ?? draft.to ?? toWall(nowProvider())
+    draft.from ?? draft.to ?? toWall(now)
   );
 
+  const isCandidateDisabled = (wall: Date) =>
+    disabled || isDateTimeDisabled(fromWall(wall, draftInstants[activeEdge]), { ...instantConstraints, now });
+
   const [hoveredDay, setHoveredDay] = React.useState<Date | null>(null);
-  // The first click yields `to === from`, and a later click still extends a
-  // single-day range, so preview both that and a missing end.
-  const awaitsEnd =
-    draft.from !== null &&
-    (draft.to === null ||
-      draft.from.toDateString() === draft.to.toDateString());
+  // A range on a single day can still be extended by another click.
+  const awaitsEnd = draft.from !== null && (draft.to === null || isSameDay(draft.from, draft.to));
 
   const fromTs = isValidDate(value.from) ? value.from.getTime() : null;
   const toTs = isValidDate(value.to) ? value.to.getTime() : null;
 
   React.useEffect(() => {
-    setDraft({
-      from: fromTs !== null ? toWall(new Date(fromTs)) : null,
-      to: toTs !== null ? toWall(new Date(toTs)) : null
-    });
+    const from = fromTs !== null ? new Date(fromTs) : null;
+    const to = toTs !== null ? new Date(toTs) : null;
+    setDraft({ from, to });
+    const selected = from ?? to;
+    if (selected) setMonth(toWall(selected));
+    setHoveredDay(null);
   }, [fromTs, toTs, toWall]);
 
-  const commitDraft = (nextWallRange: DateTimeRange) => {
-    const normalizedWall = normalizeDateTimeRange(nextWallRange);
-    setDraft(normalizedWall);
-    onChange?.({
-      from: normalizedWall.from ? fromWall(normalizedWall.from) : null,
-      to: normalizedWall.to ? fromWall(normalizedWall.to) : null
-    });
+  const fromWallRange = (range: DateTimeRange, references = draftInstants): DateTimeRange => ({
+    from: range.from && fromWall(range.from, references.from),
+    to: range.to && fromWall(range.to, references.to)
+  });
+
+  const isRangeDisabled = ({ from, to }: DateTimeRange, actionNow = now) => {
+    const options = { ...instantConstraints, now: actionNow };
+    if (disabled || (from && isDateTimeDisabled(from, options)) ||
+      (to && isDateTimeDisabled(to, options))) return true;
+    if (!from || !to) return false;
+    if (from > to) return true;
+
+    if (excludeDisabled && disabledDate) {
+      for (let day = addDays(startOfDay(toWall(from)), 1), end = startOfDay(toWall(to));
+        day < end; day = addDays(day, 1)) {
+        if (isDayDisabled(day)) return true;
+      }
+    }
+    return false;
+  };
+
+  const resolveRange = (range: DateTimeRange, references = draftInstants) =>
+    normalizeDateTimeRange(fromWallRange(range, references));
+
+  const commitDraft = (range: DateTimeRange, actionNow = nowProvider()) => {
+    if (isRangeDisabled(range, actionNow)) return false;
+    setDraft(range);
+    onChange?.(range);
+    return true;
   };
 
   const handleRangeSelect = (selected: DateRange | undefined) => {
+    if (disabled || (selected?.from && isDayDisabled(selected.from)) ||
+      (selected?.to && isDayDisabled(selected.to))) return;
     setHoveredDay(null);
     const fallbackTime = draft[activeEdge] ?? toWall(nowProvider());
     const nextFrom = selected?.from
@@ -289,40 +315,44 @@ export function DateTimeRangePickerPanel({
           resolvedGranularity
         )
       : null;
-    commitDraft({ from: nextFrom, to: nextTo });
+    commitDraft(resolveRange({ from: nextFrom, to: nextTo }));
   };
 
   const activeTimeValue = draft[activeEdge] ?? toWall(nowProvider());
 
   const handleTimeChange = (nextWall: Date) => {
-    const clamped = clampDateTime(
-      nextWall,
-      wallMinDate,
-      wallMaxDate,
-      resolvedGranularity
-    );
-    commitDraft({
-      from: activeEdge === "from" ? clamped : draft.from,
-      to: activeEdge === "to" ? clamped : draft.to
-    });
+    if (isCandidateDisabled(nextWall)) return;
+    const next = {
+      from: activeEdge === "from" ? nextWall : draft.from,
+      to: activeEdge === "to" ? nextWall : draft.to
+    };
+    // Let a confirmation draft repair one invalid endpoint at a time.
+    if (onChange) {
+      commitDraft(resolveRange(next));
+    } else {
+      setDraft(resolveRange(next));
+    }
   };
 
   const handleConfirm = () => {
-    const normalizedWall = normalizeDateTimeRange(draft);
-    onConfirm?.({
-      from: normalizedWall.from ? fromWall(normalizedWall.from) : null,
-      to: normalizedWall.to ? fromWall(normalizedWall.to) : null
-    });
+    const range = resolveRange(draft);
+    if (!isRangeDisabled(range, nowProvider())) {
+      onConfirm?.(range);
+    }
   };
 
+  const nowWall = toWall(now);
+  const normalizedNow = fromWall(nowWall, now);
+  const nowRange = { from: normalizedNow, to: normalizedNow };
+
   const handleCancel = () => {
-    setDraft(normalizeWallRange(value));
+    setDraft(value);
     onCancel?.();
   };
 
-  const formatEdge = (wallDate: Date | null) =>
-    wallDate
-      ? formatDateTimeDisplay(fromWall(wallDate), {
+  const formatEdge = (instant: Date | null) =>
+    isValidDate(instant)
+      ? formatDateTimeDisplay(instant, {
           locale,
           formatStr: displayFormat,
           hourCycle,
@@ -334,12 +364,15 @@ export function DateTimeRangePickerPanel({
         })
       : "-";
 
-  const summaryText = `${formatEdge(draft.from)}${rangeSeparator}${formatEdge(draft.to)}`;
+  const summaryText = `${formatEdge(draftInstants.from)}${rangeSeparator}${formatEdge(draftInstants.to)}`;
   const summaryTick = useSummaryTick(summaryText);
 
   // DayPicker snaps these to month bounds in the active calendar.
-  const startMonth = wallMinDate ?? new Date(month.getFullYear() - 50, 0, 1);
-  const endMonth = wallMaxDate ?? new Date(month.getFullYear() + 50, 11, 1);
+  const monthBound = (year: number, monthIndex: number) => month instanceof WallDate
+    ? new WallDate(createUtcDate(year, monthIndex, 1).getTime())
+    : createLocalDate(year, monthIndex, 1);
+  const startMonth = wallMinDate ?? monthBound(month.getFullYear() - 50, 0);
+  const endMonth = wallMaxDate ?? monthBound(month.getFullYear() + 50, 11);
 
   return (
     <div
@@ -354,25 +387,25 @@ export function DateTimeRangePickerPanel({
         className
       )}
     >
-      {headerVariant !== "none" && (
-        <div
-          data-slot="date-time-picker-header"
-          className={cn(styles.panelHeader, classNames?.header)}
-        >
-          <span
-            className={cn(styles.panelHeaderLabel, classNames?.headerLabel)}
-          >
+      <div
+        data-slot={headerVariant === "none" ? undefined : "date-time-picker-header"}
+        className={headerVariant === "none" ? "sr-only" : cn(styles.panelHeader, classNames?.header)}
+      >
+        {headerVariant !== "none" && (
+          <span className={cn(styles.panelHeaderLabel, classNames?.headerLabel)}>
             {labels?.selected ?? defaults.selected}
           </span>
-          <span
-            data-testid="datetime-range-summary"
-            data-summary-tick={summaryTick}
-            className={cn(styles.panelHeaderValue, classNames?.headerValue)}
-          >
-            {summaryText}
-          </span>
-        </div>
-      )}
+        )}
+        <span
+          aria-live="polite"
+          aria-atomic="true"
+          data-testid="datetime-range-summary"
+          data-summary-tick={summaryTick}
+          className={cn(styles.panelHeaderValue, classNames?.headerValue)}
+        >
+          {summaryText}
+        </span>
+      </div>
 
       <div
         className={
@@ -387,6 +420,7 @@ export function DateTimeRangePickerPanel({
         >
           <Calendar
             mode="range"
+            today={nowWall}
             locale={locale}
             dir={resolvedDir}
             calendar={calendar}
@@ -413,9 +447,7 @@ export function DateTimeRangePickerPanel({
                 : undefined
             }
             onDayHover={setHoveredDay}
-            disabled={day =>
-              isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate)
-            }
+            disabled={isDayDisabled}
             components={
               components?.DayButton
                 ? { DayButton: components.DayButton }
@@ -425,55 +457,56 @@ export function DateTimeRangePickerPanel({
         </div>
 
         {resolvedGranularity !== "day" && (
-          <div className="flex flex-col">
-            <div
-              role="tablist"
+          <Tabs.Root
+            value={activeEdge}
+            onValueChange={edge => setActiveEdge(edge === "to" ? "to" : "from")}
+            dir={resolvedDir}
+            className="flex flex-col"
+          >
+            <Tabs.List
+              loop
+              aria-label={`${startLabel}${rangeSeparator}${endLabel}`}
               data-slot="range-tabs"
               data-active-index={activeEdge === "to" ? "1" : "0"}
               className={styles.rangeTabs}
             >
-              <Button
-                type="button"
-                role="tab"
-                size="sm"
-                aria-selected={activeEdge === "from"}
-                variant={activeEdge === "from" ? "default" : "ghost"}
-                onClick={() => setActiveEdge("from")}
-                className={styles.rangeTabButton}
-              >
-                <span>{startLabel}</span>
-              </Button>
-              <Button
-                type="button"
-                role="tab"
-                size="sm"
-                aria-selected={activeEdge === "to"}
-                variant={activeEdge === "to" ? "default" : "ghost"}
-                onClick={() => setActiveEdge("to")}
-                className={styles.rangeTabButton}
-              >
-                <span>{endLabel}</span>
-              </Button>
-            </div>
-            <TimePickerPanel
-              value={activeTimeValue}
-              onChange={handleTimeChange}
-              hourCycle={hourCycle}
-              minuteStep={minuteStep}
-              showSeconds={preserveSeconds}
-              secondStep={secondStep}
-              hideMinutes={resolvedGranularity === "hour"}
-              locale={locale}
-              dir={resolvedDir}
-              labels={labels}
-              minDate={wallMinDate}
-              maxDate={wallMaxDate}
-              disabledTime={disabledTime}
-              className={classNames?.timePanel}
-              classNames={classNames}
-              motion={motion}
-            />
-          </div>
+              {(["from", "to"] as const).map(edge => (
+                <Tabs.Trigger key={edge} value={edge} disabled={disabled} asChild>
+                  <Button
+                    size="sm"
+                    variant={activeEdge === edge ? "default" : "ghost"}
+                    onClick={() => setActiveEdge(edge)}
+                    className={styles.rangeTabButton}
+                  >
+                    <span>{edge === "from" ? startLabel : endLabel}</span>
+                  </Button>
+                </Tabs.Trigger>
+              ))}
+            </Tabs.List>
+            {(["from", "to"] as const).map(edge => (
+              <Tabs.Content key={edge} value={edge} tabIndex={-1}>
+                <TimePickerPanel
+                  value={activeTimeValue}
+                  onChange={handleTimeChange}
+                  hourCycle={hourCycle}
+                  minuteStep={minuteStep}
+                  showSeconds={preserveSeconds}
+                  secondStep={secondStep}
+                  hideMinutes={resolvedGranularity === "hour"}
+                  locale={locale}
+                  dir={resolvedDir}
+                  labels={labels}
+                  minDate={timeZone ? undefined : wallMinDate}
+                  maxDate={timeZone ? undefined : wallMaxDate}
+                  disabled={disabled}
+                  disabledTime={isCandidateDisabled}
+                  className={classNames?.timePanel}
+                  classNames={classNames}
+                  motion={motion}
+                />
+              </Tabs.Content>
+            ))}
+          </Tabs.Root>
         )}
       </div>
 
@@ -482,28 +515,30 @@ export function DateTimeRangePickerPanel({
           data-slot="date-time-picker-presets"
           className={cn(styles.presetsBar, classNames?.presets)}
         >
-          {presets.map(preset => (
-            <Button
-              key={preset.label}
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const resolved =
-                  typeof preset.value === "function"
-                    ? preset.value(nowProvider())
-                    : preset.value;
-                const wallRange = normalizeWallRange(resolved);
-                commitDraft(wallRange);
-                if (wallRange.from) {
-                  setMonth(wallRange.from);
-                }
-              }}
-              className={styles.presetButton}
-            >
-              {preset.label}
-            </Button>
-          ))}
+          {presets.map(preset => {
+            const resolved = typeof preset.value === "function" ? preset.value(now) : preset.value;
+            const range = resolveRange(toWallRange(resolved), resolved);
+            const invalidEndpoint = (resolved.from !== null && !range.from) ||
+              (resolved.to !== null && !range.to);
+            return (
+              <Button
+                key={preset.label}
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={invalidEndpoint || isRangeDisabled(range)}
+                onClick={() => {
+                  if (!invalidEndpoint && commitDraft(range)) {
+                    const selected = range.from ?? range.to;
+                    if (selected) setMonth(toWall(selected));
+                  }
+                }}
+                className={styles.presetButton}
+              >
+                {preset.label}
+              </Button>
+            );
+          })}
         </div>
       )}
 
@@ -516,14 +551,12 @@ export function DateTimeRangePickerPanel({
             type="button"
             variant="ghost"
             size="sm"
+            disabled={isRangeDisabled(nowRange)}
             onClick={() => {
-              const nowWall = clampDateTime(
-                toWall(nowProvider()),
-                wallMinDate,
-                wallMaxDate,
-                resolvedGranularity
-              );
-              commitDraft({ from: nowWall, to: nowWall });
+              const actionNow = nowProvider();
+              const wall = toWall(actionNow);
+              const instant = fromWall(wall, actionNow);
+              if (commitDraft({ from: instant, to: instant }, actionNow)) setMonth(wall);
             }}
           >
             {labels?.now ?? defaults.now}
@@ -538,7 +571,12 @@ export function DateTimeRangePickerPanel({
               >
                 {labels?.cancel ?? defaults.cancel}
               </Button>
-              <Button type="button" size="sm" onClick={handleConfirm}>
+              <Button
+                type="button"
+                size="sm"
+                disabled={isRangeDisabled(resolveRange(draft))}
+                onClick={handleConfirm}
+              >
                 {labels?.confirm ?? defaults.confirm}
               </Button>
             </div>
@@ -591,6 +629,7 @@ export interface DateTimeRangePickerProps extends DateTimePickerDesignProps {
   weekStartsOn?: 0 | 1 | 2 | 3 | 4 | 5 | 6;
   numberOfMonths?: number;
   disabledDate?: (date: Date) => boolean;
+  excludeDisabled?: boolean;
   disabledTime?: (date: Date) => boolean;
   presets?: DateTimeRangePreset[];
   components?: DateTimePickerComponents;
@@ -643,6 +682,7 @@ export function DateTimeRangePicker({
   weekStartsOn,
   numberOfMonths = 2,
   disabledDate,
+  excludeDisabled = false,
   disabledTime,
   presets,
   components,
@@ -669,7 +709,7 @@ export function DateTimeRangePicker({
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
     : granularity;
-  const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery);
+  const isLocked = disabled || readOnly;
   const designProps: DateTimePickerDesignProps = {
     theme,
     density,
@@ -695,21 +735,21 @@ export function DateTimeRangePicker({
   const [uncontrolledOpen, setUncontrolledOpen] =
     React.useState<boolean>(defaultOpen);
   const isOpen = isOpenControlled ? open : uncontrolledOpen;
+  const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery, isOpen);
+  useOnPickerClose(isOpen, onClose);
 
   const setOpenState = (nextOpen: boolean) => {
-    if (readOnly && nextOpen) {
+    if (isLocked && nextOpen) {
       return;
     }
     if (!isOpenControlled) {
       setUncontrolledOpen(nextOpen);
     }
     onOpenChange?.(nextOpen);
-    if (!nextOpen) {
-      onClose?.();
-    }
   };
 
   const commitValue = (nextRange: DateTimeRange) => {
+    if (isLocked) return;
     const normalized = normalizeDateTimeRange(nextRange);
     if (!isValueControlled) {
       setUncontrolledValue(normalized);
@@ -756,17 +796,27 @@ export function DateTimeRangePicker({
     </Button>
   );
 
-  const hiddenInputs = name ? (
+  const formInputs = name || required ? (
     <>
       <input
-        type="hidden"
-        name={`${name}From`}
+        type="text"
+        className="sr-only pointer-events-none"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={() => {}}
+        disabled={disabled}
+        name={name ? `${name}From` : undefined}
         value={currentValue.from ? currentValue.from.toISOString() : ""}
         required={required}
       />
       <input
-        type="hidden"
-        name={`${name}To`}
+        type="text"
+        className="sr-only pointer-events-none"
+        tabIndex={-1}
+        aria-hidden="true"
+        onChange={() => {}}
+        disabled={disabled}
+        name={name ? `${name}To` : undefined}
         value={currentValue.to ? currentValue.to.toISOString() : ""}
         required={required}
       />
@@ -776,8 +826,10 @@ export function DateTimeRangePicker({
   const panelElement = (
     <DateTimeRangePickerPanel
       value={currentValue}
+      disabled={isLocked}
       onChange={!needConfirm ? commitValue : undefined}
       onConfirm={confirmed => {
+        if (isLocked) return;
         commitValue(confirmed);
         setOpenState(false);
       }}
@@ -804,6 +856,7 @@ export function DateTimeRangePicker({
       weekStartsOn={weekStartsOn}
       numberOfMonths={numberOfMonths}
       disabledDate={disabledDate}
+      excludeDisabled={excludeDisabled}
       disabledTime={disabledTime}
       presets={presets}
       showActions={needConfirm}
@@ -832,7 +885,7 @@ export function DateTimeRangePicker({
       )}
     >
       <Trigger asChild>{triggerButton}</Trigger>
-      {hiddenInputs}
+      {formInputs}
       {showClearButton && (
         <button
           type="button"

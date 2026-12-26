@@ -3,7 +3,6 @@ import { addDays, format, isWeekend, subDays } from "date-fns";
 import { enUS, ko } from "date-fns/locale";
 import { CheckIcon, CopyIcon, ExternalLinkIcon } from "lucide-react";
 import {
-  CalendarDayButton,
   DateTimePicker,
   DateTimePickerPanel,
   DateTimeRangePicker,
@@ -15,11 +14,11 @@ import {
   type DateTimePickerSize,
   type DateTimePickerTheme,
   type DateTimePickerVariant,
-  type DateTimeRange,
-  type CalendarSystem,
-  type HourCycle
-} from "@/index";
+  type CalendarSystem
+} from "@/components/date-time-picker";
 import { Button } from "@/components/ui/button";
+import { CalendarDayButton } from "@/components/ui/calendar";
+import type { DateTimeRange, HourCycle } from "@/lib/date-time";
 import { getDoc } from "./docs";
 import { strings } from "./i18n";
 import {

@@ -2,6 +2,38 @@
 
 `@blueheart0/date-time-picker`의 주요 변경 사항을 기록합니다.
 
+## [1.7.1] - 2026-12-26
+
+### 추가
+
+- `DateTimeRangePicker`와 `DateTimeRangePickerPanel`의 `excludeDisabled` prop: 시작일과 종료일 사이에 `disabledDate`에 해당하는 날이 있으면 범위를 거부합니다.
+- 날짜·시간 및 달력 헬퍼를 담은 서버 안전 서브패스 `@blueheart0/date-time-picker/utils`를 추가하고, 메인 진입점에 `'use client'`를 선언했습니다.
+- `isDateTimeDisabled`와 `DateTimeConstraintOptions` 타입.
+
+### 변경
+
+- `dist/styles.css`는 더 이상 Tailwind Preflight를 포함하지 않고 `:root` / `.dark` 토큰을 선언하지 않습니다. 기본 스타일과 shadcn 기본 토큰은 `popover-content`, `dialog-content`를 포함한 `[data-slot]` 요소 범위에만 적용됩니다. 이 요소가 토큰을 직접 선언하므로 호스트 `:root`의 `--primary`, `--background` 등은 이 스타일시트를 통해 상속되지 않습니다. `--dtp-*` 변수로 커스터마이징하세요.
+- `DateTimeField` 입력 칸에 타이핑하는 값은 임시 입력입니다. 칸이 가득 차거나 `Enter`, 포커스 이탈, `ArrowLeft` / `ArrowRight` 시 확정되며 `Escape`로 취소합니다.
+- `editableTrigger`에서 `needConfirm`(`true`)을 명시하면 인라인 필드는 읽기 전용이 되고 편집은 오버레이에서 합니다.
+- `toZonedWallDate`는 로컬 getter·setter가 해당 타임존의 벽시계 값을 다루는 `Date` 하위 클래스를 반환합니다. 이 객체의 `getTime()`은 실제 시각이 아니므로 `fromZonedWallDate`로 되돌리세요.
+- `disabled` 피커는 열거나 확정할 수 없으며, 제어 `open` prop으로 오버레이를 닫아도 `onClose`가 호출됩니다.
+
+### 수정
+
+- 페르시아력과 일본 연호를 포함한 모든 달력에서 입력 칸에 한 글자씩 입력할 수 있습니다.
+- `editableTrigger`, 날짜 클릭, 현재, 확인, 범위 프리셋에 날짜·시간 제약이 동일하게 적용됩니다.
+- `required`와 `disabled`가 HTML 기본 폼 검증에 반영되며, 이미 열린 `readOnly` / `disabled` 피커는 값을 확정할 수 없습니다.
+- 제어 값 동기화를 바로잡고, `mode="auto"`에서 열려 있는 동안 화면 크기가 바뀌어도 임시 선택을 유지합니다.
+- 타임존: 서머타임 시작의 빈 시간은 앞으로 보정하고, 종료의 중복 시간은 기존 오프셋을 유지합니다. 실행 환경 타임존에 의존하지 않으며 0~99년을 보존합니다.
+- 달력: 일본 연호 경계, 히브리력 Adar I/II에서의 연도 전환, 1912년 이전 민국력(B.R.O.C.), 중국·단기 음력 윤달 배지와 `aria-valuetext`, 잘리지 않고 더 빠른 장기간 열거를 수정했습니다. `getCalendarDateParts`는 LRU 캐시의 불변 객체를 반환합니다.
+- React 18에서 `Input`과 `Button`이 ref를 전달합니다.
+- `<label htmlFor>`가 `DateTimeField` / `editableTrigger`의 첫 입력 칸에 연결됩니다.
+- 범위 시작/종료를 WAI-ARIA 탭(`ArrowLeft`, `ArrowRight`, `Home`, `End`)으로 바꾸고 요약을 `aria-live="polite"`로 알립니다.
+
+### 성능
+
+- `TimePickerPanel`은 한 번의 렌더 안에서 `disabledTime` 결과를 재사용하고 24시간제에서는 AM/PM 검사를 생략합니다.
+
 ## 1.7.0 — 2026-12-25
 
 ### 추가

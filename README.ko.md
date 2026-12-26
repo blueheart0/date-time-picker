@@ -47,6 +47,37 @@ export function AppointmentField() {
 }
 ```
 
+### 서버 컴포넌트와 스타일 (v1.7.1)
+
+메인 진입점은 `'use client'`입니다. 서버 코드에서는 `utils` 서브패스의 순수 헬퍼를 임포트하세요.
+
+```ts
+import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-picker/utils";
+```
+
+`styles.css`는 피커 범위로 격리되어 Tailwind Preflight와 `:root` / `.dark` 토큰 선언이 없습니다. 기본 토큰을 `[data-slot]` 요소(`popover-content`, `dialog-content` 포함)에 선언하므로 앱 `:root`의 shadcn 토큰은 상속되지 않습니다. 브랜드 색은 `--dtp-accent` 같은 `--dtp-*` 변수로 지정하세요.
+
+### 폼과 라벨 (v1.7.1)
+
+`<label htmlFor>`는 트리거와 `DateTimeField` / `editableTrigger`의 첫 입력 칸에 연결됩니다. `required`와 `disabled`는 기본 폼 검증에 반영됩니다.
+
+```tsx
+<form>
+  <label htmlFor="appointment">예약 일시</label>
+  <DateTimePicker id="appointment" name="appointment" required editableTrigger />
+  <button type="submit">저장</button>
+</form>
+```
+
+### 비활성 날짜가 없는 범위 (v1.7.1)
+
+```tsx
+<DateTimeRangePicker
+  disabledDate={date => date.getDay() === 0}
+  excludeDisabled // 비활성 날짜를 포함하는 범위도 거부
+/>
+```
+
 ### 외부 상태 제어 모달 (`hideTrigger`)
 
 ```tsx
@@ -129,7 +160,7 @@ import { arSA, de, faIR, ja } from "date-fns/locale";
 | `dir` | 로케일 자동 | `"ltr"` 또는 `"rtl"` |
 | `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` 순서. `"auto"`는 로케일을 따름 |
 
-v1.7.0부터 `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `"gregory"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시하며, 값은 표준 `Date`입니다. 달력은 런타임의 `Intl`(ICU) 데이터를 사용합니다.
+v1.7.0부터 `DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `"gregory"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시합니다. v1.7.1부터 입력한 숫자는 칸이 가득 차거나 `Enter`, 칸 이동, 포커스 이탈 시 확정되며 `Escape`로 취소합니다. 값은 표준 `Date`입니다. 달력은 런타임의 `Intl`(ICU) 데이터를 사용합니다.
 
 사용자 지정 `displayFormat`은 그레고리력 날짜를 라틴 숫자로 출력합니다. 숫자 시간 입력란과 시간 컬럼도 라틴 숫자로 표시합니다.
 
@@ -181,14 +212,14 @@ v1.6.0 마감 효과:
 - **빠른 시간 입력 UX**: 선택 항목 자동 스크롤을 지원하는 `ScrollArea` 스크롤 컬럼, 포커스 보호 및 자동 이동이 적용된 `HH` / `mm` 숫자 직접 입력, `ArrowUp` / `ArrowDown` 증감 래핑, `ArrowLeft` / `ArrowRight` 세그먼트 이동, 12시간제 `a` / `p` 단축키 지원.
 - **유연한 제약 조건 및 폼 통합**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable`(`Backspace`/`Delete` 초기화 포함), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, 주입 가능한 `nowProvider`.
 - **커스터마이징 & 접근성**: 10종 테마 프리셋(`theme`), 5종 외형 `variant`, `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS 변수, 세부 `classNames`, 공개 `[data-slot]` 선택자, `components` 슬롯(`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), 포털 안전 `.dark` 다크 모드, `locale` 기반 18개 언어 자동 기본값, `labels`(`am` / `pm` / `second` 포함), `aria-*` 속성 기본 지원.
-- **품질 검증**. Vitest 테스트 387건에 `DateTimeField` 54건, Gherkin BDD 시나리오, `axe-core` 접근성 검사, 레지스트리 동기화 검증이 포함됩니다. Playwright Chromium E2E는 13건이며 StrykerJS 뮤테이션 점수는 도메인 91.52%, `DateTimeField` 89.25%입니다.
+- **품질 검증**. Vitest로 Gherkin BDD 시나리오, `axe-core` 접근성, 레지스트리 동기화를 검증하며 Playwright Chromium E2E는 15건입니다. v1.7.0에서 마지막으로 측정한 StrykerJS 뮤테이션 점수는 도메인 91.52%, `DateTimeField` 89.25%입니다.
 
 ## 문서
 
 - [컴포넌트 API](https://blueheart0.github.io/date-time-picker/ko/docs/api/) — Props, 키보드 동작, 순수 도메인 유틸 함수
 - [테마와 다크 모드](https://blueheart0.github.io/date-time-picker/ko/docs/theming/) — `--dtp-*` CSS 변수, 10종 내장 프리셋(`theme`), 5종 variant, 레이아웃 축, 포털 안전 다크 모드
 - [스타일 커스터마이징](https://blueheart0.github.io/date-time-picker/ko/docs/customizing/) — `classNames` 오버라이드, 공개 `[data-slot]` 선택자, `DayButton` 레시피
-- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(13건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
+- [테스트와 품질 검증](https://blueheart0.github.io/date-time-picker/ko/docs/testing/) — BDD + `axe-core` + 레지스트리, Playwright Chromium E2E(15건), StrykerJS 뮤테이션 테스트, `publint`/`attw`, 릴리스 파이프라인
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — 한/영 MDX 가이드와 인터랙티브 스토리
 - [shadcn 레지스트리](https://blueheart0.github.io/date-time-picker/r/registry.json) — `npx shadcn@latest add` 소스 직접 설치
 - [변경 이력](./CHANGELOG.ko.md)

@@ -25,6 +25,16 @@ Accessible date and time picker components for **React 18 / 19**, rebuilt on **s
 
 Use the **Language**, **Color scheme**, and **Theme** controls in the Storybook toolbar to switch between English / Korean, Light / System / Dark (including Radix portals), and the 10 built-in `--dtp-*` presets.
 
+## New in v1.7.1
+
+- **Segment typing**: `DateTimeField` keeps typed digits as a draft; `Enter` or blur commits, `Escape` cancels.
+- **Constraints and forms**: the same rules apply to typed input, day clicks, Now, Confirm, and presets; `required` / `disabled` use native form validation, and `<label htmlFor>` reaches the first segment.
+- **Ranges**: new `excludeDisabled` prop, and Start/End are keyboard-navigable tabs.
+- **Packaging**: React 18 ref forwarding, a `'use client'` main entry, a server-safe `/utils` subpath, and a `styles.css` without Preflight or `:root` tokens (customize with `--dtp-*`).
+- **Fixes** for daylight saving transitions and calendar edge cases (Japanese eras, Hebrew leap months, B.R.O.C., Chinese/Dangi leap months).
+
+See <Go to="story/datetimerangepicker--exclude-disabled">Exclude disabled days</Go> and <Go to="story/datetimefield--form-with-label">Form with label</Go>.
+
 ## New in v1.7.0
 
 - `DateTimeField` and `DateTimePicker` with `editableTrigger` can display and edit dates in all 15 calendar systems via `calendar`. Date segments adapt to calendar-specific year widths and month and day limits, and accept localized digits.
@@ -82,6 +92,16 @@ See <Go to="docs/internationalization--docs">Internationalization</Go> for live 
 <Ko>
 
 상단 Storybook 툴바의 **Language**, **Color scheme**, **Theme** 버튼으로 영문/국문, 라이트/시스템/다크 모드(Radix 포털 포함), 10종 내장 `--dtp-*` 프리셋을 즉시 전환할 수 있습니다.
+
+## v1.7.1 새 기능
+
+- **입력 칸 타이핑**: `DateTimeField`는 입력한 숫자를 임시로 유지합니다. `Enter`나 포커스 이탈로 확정하고 `Escape`로 취소합니다.
+- **제약과 폼**: 직접 입력, 날짜 클릭, 현재, 확인, 프리셋에 같은 제약을 적용합니다. `required` / `disabled`는 기본 폼 검증을 쓰고 `<label htmlFor>`는 첫 입력 칸에 연결됩니다.
+- **범위**: `excludeDisabled` prop이 추가되었고 시작/종료는 키보드로 이동하는 탭입니다.
+- **패키징**: React 18 ref 전달, `'use client'` 메인 진입점, 서버 안전 `/utils` 서브패스, Preflight와 `:root` 토큰이 없는 `styles.css`(`--dtp-*`로 커스터마이징).
+- 서머타임 전환과 달력 경계(일본 연호, 히브리력 윤달, B.R.O.C., 중국·단기 윤달)를 **수정**했습니다.
+
+<Go to="story/datetimerangepicker--exclude-disabled">Exclude disabled days</Go>와 <Go to="story/datetimefield--form-with-label">Form with label</Go>에서 확인하세요.
 
 ## v1.7.0 새 기능
 

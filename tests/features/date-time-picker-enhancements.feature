@@ -17,5 +17,5 @@ Feature: DateTimePicker P0 and P1 enhancements
 
   Scenario: Form integration attributes, readOnly, and keyboard clear
     Given a clearable DateTimePicker with id, name, required, aria-invalid, and aria-describedby
-    When I check the hidden input, press Backspace on the trigger, and test readOnly mode
+    When I check the form input, press Backspace on the trigger, and test readOnly mode
     Then form attributes are applied, Backspace clears the value, and readOnly blocks opening and clearing

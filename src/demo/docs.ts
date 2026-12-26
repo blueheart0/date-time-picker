@@ -60,13 +60,13 @@ const enDocs: Record<DocSlug, DocContent> = {
               ["placeholder", "string", "auto by locale", "Trigger text shown when value is `null`."],
               ["clearable", "boolean", "false", "Displays a clear (`X`) button and enables `Backspace`/`Delete` clear."],
               ["editableTrigger", "boolean", "false", "Renders an inline segmented `DateTimeField` with a calendar button and passes through `calendar`."],
-              ["needConfirm", "boolean", "true", "When `false`, emits `onChange` immediately and hides Cancel/Confirm buttons."],
+              ["needConfirm", "boolean", "true", "When `false`, emits `onChange` immediately and hides Cancel/Confirm buttons. Passing `true` explicitly makes the `editableTrigger` field read-only."],
               ["presets", "DateTimePickerPreset[]", "-", "Quick selection buttons rendered above the footer."],
-              ["id / name / required / readOnly", "form props", "-", "Native label association, hidden `<input name>` value, required flag, and read-only guard."],
+              ["id / name / required / readOnly", "form props", "-", "`<label htmlFor>` association (first segment with `editableTrigger`), form value under `name`, native `required` / `disabled` validation, and read-only guard."],
               ["aria-invalid / aria-describedby", "ARIA props", "-", "Validation state and description wiring on the trigger/field."],
               ["disabled", "boolean", "false", "Disables trigger and clear button interactions."],
               ["hideTrigger", "boolean", "false", "Hides the built-in trigger button for external modal control."],
-              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "Inclusive date/time bounds; also disables invalid time slots and clamps Now/day changes."],
+              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "Inclusive date/time bounds, enforced for typed input, day clicks, Now, Confirm, and presets."],
               ["weekStartsOn / numberOfMonths", "0..6 / number", "locale / 1", "Passed through to `react-day-picker` v10."],
               ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "Custom predicates to disable calendar days or specific hours/minutes."],
               ["components", "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }", "-", "Custom slot components replacing day cells, header, footer, trigger icon, or clear icon."],
@@ -80,6 +80,36 @@ const enDocs: Record<DocSlug, DocContent> = {
               ["style", "CSSProperties", "-", "Inline styles including `--dtp-*` variables, forwarded to portals."],
               ["classNames", "DateTimePickerClassNames", "-", "Fine-grained slot class overrides (`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
             ]
+          }
+        ]
+      },
+      {
+        id: "range-and-forms",
+        heading: "Ranges, forms & server code",
+        blocks: [
+          {
+            kind: "ul",
+            items: [
+              "`DateTimeRangePicker` checks both endpoints against the constraints. Add `excludeDisabled` (default `false`) to also reject ranges that span a `disabledDate` day.",
+              "Start/End are WAI-ARIA tabs (`ArrowLeft`, `ArrowRight`, `Home`, `End`), and the range summary is announced politely.",
+              "`required` and `disabled` take part in native form validation; a range submits `<name>From` and `<name>To` as ISO strings.",
+              "React 18 and 19 are supported. The main entry is `'use client'`; server code imports helpers from `@blueheart0/date-time-picker/utils`."
+            ]
+          },
+          {
+            kind: "code",
+            title: "BookingForm.tsx",
+            code: `<form>
+  <label htmlFor="appointment">Appointment</label>
+  <DateTimePicker id="appointment" name="appointment" required editableTrigger />
+
+  <DateTimeRangePicker
+    name="stay"
+    disabledDate={date => date.getDay() === 0}
+    excludeDisabled
+  />
+  <button type="submit">Save</button>
+</form>`
           }
         ]
       },
@@ -161,7 +191,7 @@ import { faIR } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "`DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `\"gregory\"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Values are native `Date` objects."
+            text: "`DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `\"gregory\"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Typed digits stay a draft until the segment is full or you press `Enter`, move with `ArrowLeft`/`ArrowRight`, or blur; `Escape` cancels. Chinese and Dangi leap months get a badge, and pre-1912 ROC years show B.R.O.C. Values are native `Date` objects."
           },
           {
             kind: "table",
@@ -291,6 +321,8 @@ export function JapaneseCalendarFields() {
             items: [
               "Type directly into the `HH` and `mm` numeric inputs (`inputMode=\"numeric\"`). Out-of-range drafts restore cleanly on `blur`.",
               "Press `ArrowUp` or `ArrowDown` inside hour or minute inputs to wrap-around step values respecting `minuteStep`.",
+              "In `DateTimeField`, the first `Escape` cancels an unfinished segment draft.",
+              "With `timeZone`, a time skipped by daylight saving moves forward, and a repeated time keeps the value's original offset.",
               "Press `Escape` or click outside to close an open `Popover` or `Dialog` without firing `onChange`.",
               "Noon (`12:00 PM`) and midnight (`12:00 AM`) convert cleanly between 12-hour and 24-hour cycles with seconds/ms zeroed."
             ]
@@ -303,7 +335,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, and `createCalendarFormatters`."
+            text: "Exported from the package root: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, and `isDateTimeDisabled`. The non-component helpers are also available from the server-safe `@blueheart0/date-time-picker/utils` subpath."
           }
         ]
       }
@@ -320,7 +352,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "Import the prebuilt stylesheet once in your app entry file. All `--dtp-*` variables fall back cleanly to standard `shadcn/ui` tokens."
+            text: "Import the prebuilt stylesheet once in your app entry file. It ships no Tailwind Preflight and declares no `:root` / `.dark` tokens. `--dtp-*` variables fall back to shadcn token names whose defaults are declared on the picker's `[data-slot]` elements (including `popover-content` and `dialog-content`), so your `:root` shadcn tokens are not inherited; set `--dtp-*` to match your brand."
           },
           {
             kind: "code",
@@ -341,7 +373,7 @@ export function JapaneseCalendarFields() {
             kind: "table",
             headers: ["Preset / Class", "Description"],
             rows: [
-              ["neutral / .dtp-theme-neutral", "Default monochrome palette inheriting shadcn `--primary` and `--border`."],
+              ["neutral / .dtp-theme-neutral", "Default monochrome palette based on the `--primary` and `--border` tokens."],
               ["ocean / .dtp-theme-ocean", "Crisp blue/cyan accent palette with calibrated dark-mode contrast."],
               ["emerald / .dtp-theme-emerald", "Green botanical accent palette with slightly softer `0.75rem` corners."],
               ["amber / .dtp-theme-amber", "Warm gold/amber accent palette for scheduling or booking flows."],
@@ -511,7 +543,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Vitest runs 387 tests, including 54 for `DateTimeField`, plus scenarios from 7 Gherkin `.feature` suites (`@amiceli/vitest-cucumber`), `axe-core` accessibility audits, and `shadcn` registry synchronization checks under `tests/specs/`."
+            text: "Vitest runs unit and component tests, scenarios from 7 Gherkin `.feature` suites (`@amiceli/vitest-cucumber`), `axe-core` accessibility audits, and `shadcn` registry synchronization checks under `tests/specs/`."
           },
           {
             kind: "ul",
@@ -531,7 +563,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` segment editing, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, Japanese era with ISO week numbers, motion presets with directional month transitions, `prefers-reduced-motion`, sliding pill indicators with the range hover preview, and the mobile sheet dialog with an inline duration override (13 tests)."
+            text: "Real Chromium E2E tests under `e2e/date-time-picker.e2e.ts` verify Radix portal layout, keyboard input, `Dialog` Escape dismissal, `DateTimeField` segment editing, `DateTimeRangePicker` presets, Theme Studio computed CSS tokens, dark mode, bilingual routing, `/r/*.json` registry endpoints, Arabic and Persian RTL calendars, Japanese era with ISO week numbers, motion presets with directional month transitions, `prefers-reduced-motion`, sliding pill indicators with the range hover preview, and the mobile sheet dialog with an inline duration override (15 tests in total)."
           }
         ]
       },
@@ -601,13 +633,13 @@ const koDocs: Record<DocSlug, DocContent> = {
               ["placeholder", "string", "로케일 자동", "값이 `null`일 때 트리거 버튼에 표시할 문구."],
               ["clearable", "boolean", "false", "초기화(`X`) 버튼 표시 및 `Backspace`/`Delete` 키 초기화 지원."],
               ["editableTrigger", "boolean", "false", "인라인 세그먼트 `DateTimeField`와 달력 버튼을 표시하고 필드에 `calendar`를 전달합니다."],
-              ["needConfirm", "boolean", "true", "`false`이면 확인/취소 버튼을 숨기고 변경 즉시 `onChange` 호출."],
+              ["needConfirm", "boolean", "true", "`false`이면 확인/취소 버튼을 숨기고 변경 즉시 `onChange` 호출. `true`를 명시하면 `editableTrigger` 필드는 읽기 전용."],
               ["presets", "DateTimePickerPreset[]", "-", "푸터 상단에 표시되는 빠른 선택 프리셋 버튼 목록."],
-              ["id / name / required / readOnly", "form props", "-", "라벨 연결, hidden `<input name>` 제출값, 필수 및 읽기 전용 제어."],
+              ["id / name / required / readOnly", "form props", "-", "`<label htmlFor>` 연결(`editableTrigger`는 첫 입력 칸), `name` 제출값, `required` / `disabled` 기본 폼 검증, 읽기 전용 제어."],
               ["aria-invalid / aria-describedby", "ARIA props", "-", "유효성 오류 상태 및 설명 요소 연결."],
               ["disabled", "boolean", "false", "트리거 및 초기화 버튼 상호작용 비활성화."],
               ["hideTrigger", "boolean", "false", "외부 제어 모달용 내장 트리거 버튼 숨김."],
-              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "최소/최대 일시 제한(선택 불가 시간 버튼 비활성화 및 즉시 클램핑)."],
+              ["minDate / maxDate / disablePast / disableFuture", "Date / boolean", "-", "최소/최대 일시 제한. 직접 입력, 날짜 클릭, 현재, 확인, 프리셋에 모두 적용."],
               ["weekStartsOn / numberOfMonths", "0..6 / number", "로케일 / 1", "`react-day-picker` v10으로 그대로 전달."],
               ["disabledDate / disabledTime", "(date: Date) => boolean", "-", "특정 날짜 또는 시간대를 비활성화하는 커스텀 판별 함수."],
               ["components", "{ DayButton, Header, Footer, TriggerIcon, ClearIcon }", "-", "달력 날짜 셀, 헤더, 푸터, 트리거 아이콘, 초기화 아이콘 교체용 커스텀 슬롯."],
@@ -621,6 +653,36 @@ const koDocs: Record<DocSlug, DocContent> = {
               ["style", "CSSProperties", "-", "`--dtp-*` 인라인 변수 포함(포털까지 자동 전달)."],
               ["classNames", "DateTimePickerClassNames", "-", "세부 슬롯 클래스(`root`, `trigger`, `triggerIcon`, `clearButton`, `content`, `panel`, `header`, `headerLabel`, `headerValue`, `calendar`, `timePanel`, `timeInput`, `meridiemGroup`, `meridiemButton`, `timeOption`, `presets`, `presetButton`, `footer`, `nowButton`, `cancelButton`, `confirmButton`)."]
             ]
+          }
+        ]
+      },
+      {
+        id: "range-and-forms",
+        heading: "범위, 폼, 서버 코드",
+        blocks: [
+          {
+            kind: "ul",
+            items: [
+              "`DateTimeRangePicker`는 시작과 종료 모두 제약을 검사합니다. `excludeDisabled`(기본값 `false`)를 켜면 `disabledDate` 날짜를 포함하는 범위도 거부합니다.",
+              "시작/종료는 WAI-ARIA 탭(`ArrowLeft`, `ArrowRight`, `Home`, `End`)이며 범위 요약을 정중하게(polite) 알립니다.",
+              "`required`와 `disabled`는 기본 폼 검증에 반영되며, 범위는 `<name>From`, `<name>To`를 ISO 문자열로 제출합니다.",
+              "React 18과 19를 지원합니다. 메인 진입점은 `'use client'`이며 서버 코드는 `@blueheart0/date-time-picker/utils`에서 헬퍼를 임포트합니다."
+            ]
+          },
+          {
+            kind: "code",
+            title: "BookingForm.tsx",
+            code: `<form>
+  <label htmlFor="appointment">예약 일시</label>
+  <DateTimePicker id="appointment" name="appointment" required editableTrigger />
+
+  <DateTimeRangePicker
+    name="stay"
+    disabledDate={date => date.getDay() === 0}
+    excludeDisabled
+  />
+  <button type="submit">저장</button>
+</form>`
           }
         ]
       },
@@ -702,7 +764,7 @@ import { faIR } from "date-fns/locale";
         blocks: [
           {
             kind: "p",
-            text: "`DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `\"gregory\"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시하며, 값은 표준 `Date`입니다."
+            text: "`DateTimeField`와 `editableTrigger`를 사용하는 `DateTimePicker`는 `calendar`(기본값 `\"gregory\"`)로 15종 `CalendarSystem`을 모두 지원합니다. 연도 자릿수와 월·일 범위는 달력에 맞춰 바뀌며 에티오피아력과 콥트력은 13월을 지원합니다. 일본력은 레이와 같은 연호 배지를 표시합니다. 입력 칸은 현지 숫자를 받아 라틴 숫자로 표시합니다. 입력한 숫자는 칸이 가득 차거나 `Enter`, `ArrowLeft`/`ArrowRight` 이동, 포커스 이탈 시 확정되며 `Escape`로 취소합니다. 중국·단기 음력 윤달은 배지로, 1912년 이전 민국력은 B.R.O.C.로 표시합니다. 값은 표준 `Date`입니다."
           },
           {
             kind: "table",
@@ -832,6 +894,8 @@ export function JapaneseCalendarFields() {
             items: [
               "`HH` / `mm` 숫자 입력란(`inputMode=\"numeric\"`)에 직접 입력할 수 있으며, 유효 범위를 벗어난 임시 입력은 `blur` 시 이전 유효값으로 복원됩니다.",
               "`ArrowUp` / `ArrowDown` 키로 시·분을 `minuteStep` 단위로 순환 증감합니다.",
+              "`DateTimeField`에서 첫 번째 `Escape`는 확정하지 않은 입력을 취소합니다.",
+              "`timeZone` 사용 시 서머타임으로 건너뛴 시간은 앞으로 보정하고, 반복되는 시간은 값의 기존 오프셋을 유지합니다.",
               "`Escape` 또는 외부 영역 클릭 시 `onChange`를 호출하지 않고 오버레이를 닫습니다.",
               "정오(`12:00 PM`)와 자정(`12:00 AM`)이 12/24시간제 사이에서 오차 없이 변환되며 초·밀리초는 항상 `0`으로 정규화됩니다."
             ]
@@ -844,7 +908,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`."
+            text: "패키지 루트에서 함께 제공하는 컴포넌트·유틸: `DateTimePicker`, `DateTimePickerPanel`, `DateTimeRangePicker`, `DateTimeRangePickerPanel`, `DateTimeField`, `TimePickerPanel`, `useResolvedOverlayMode`, `isKoreanLocale`, `isValidDate`, `normalizeToMinute`, `normalizeToGranularity`, `normalizeDateTimeRange`, `getMeridiem`, `getDisplayHour`, `setHourInCycle`, `setMinutesValue`, `setSecondsValue`, `toggleMeridiem`, `mergeDatePreserveTime`, `normalizeMinuteStep`, `generateHourOptions`, `generateMinuteOptions`, `generateSecondOptions`, `parseTimeSegmentInput`, `stepTimeSegment`, `clampDateTime`, `isDateDisabled`, `isTimeDisabled`, `isMinuteDisabled`, `isHourDisabled`, `isMeridiemDisabled`, `getTimeZoneShortName`, `toZonedWallDate`, `fromZonedWallDate`, `formatDateTimeDisplay`, `padTwoDigits`, `getLocaleDirection`, `getLocaleWeekendDays`, `getLocaleDefaultCalendar`, `getLocaleDefaultNumerals`, `normalizeLocalizedDigits`, `getLocaleDateSegmentOrder`, `getCalendarDateParts`, `getCalendarMonthsInYear`, `getCalendarDaysInMonth`, `getCalendarMonthNumber`, `setCalendarDatePart`, `stepCalendarDatePart`, `buildCalendarLocaleTag`, `createCalendarDateLibOverrides`, `createCalendarFormatters`, `isDateTimeDisabled`. 컴포넌트가 아닌 헬퍼는 서버 안전 서브패스 `@blueheart0/date-time-picker/utils`에서도 임포트할 수 있습니다."
           }
         ]
       }
@@ -861,7 +925,7 @@ export function JapaneseCalendarFields() {
         blocks: [
           {
             kind: "p",
-            text: "앱 진입점에서 배포된 스타일시트를 한 번 임포트하세요. 모든 `--dtp-*` 변수는 표준 `shadcn/ui` 토큰을 기본 폴백으로 삼습니다."
+            text: "앱 진입점에서 배포된 스타일시트를 한 번 임포트하세요. Tailwind Preflight를 포함하지 않고 `:root` / `.dark` 토큰을 선언하지 않습니다. `--dtp-*` 변수는 shadcn 토큰 이름을 폴백으로 쓰며 그 기본값은 피커의 `[data-slot]` 요소(`popover-content`, `dialog-content` 포함)에 선언됩니다. 따라서 `:root`의 shadcn 토큰은 상속되지 않으므로 브랜드 색은 `--dtp-*`로 지정하세요."
           },
           {
             kind: "code",
@@ -882,7 +946,7 @@ export function JapaneseCalendarFields() {
             kind: "table",
             headers: ["프리셋 / 클래스", "설명"],
             rows: [
-              ["neutral / .dtp-theme-neutral", "기존 shadcn `--primary`·`--border`를 따르는 기본 뉴트럴 테마."],
+              ["neutral / .dtp-theme-neutral", "`--primary`·`--border` 토큰을 따르는 기본 뉴트럴 테마."],
               ["ocean / .dtp-theme-ocean", "선명한 블루/시안 강조 팔레트 및 다크 모드 대비 보정."],
               ["emerald / .dtp-theme-emerald", "에메랄드 그린 강조 팔레트와 부드러운 `0.75rem` 모서리."],
               ["amber / .dtp-theme-amber", "예약·일정 화면에 어울리는 따뜻한 앰버/골드 팔레트."],
@@ -1052,7 +1116,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "Vitest 테스트 387건에 `DateTimeField` 54건, `@amiceli/vitest-cucumber` 기반 Gherkin 명세 7개(`tests/features/`), `axe-core` 접근성 감사, `shadcn` 레지스트리 동기화 검증(`tests/specs/`)이 포함됩니다."
+            text: "Vitest로 단위·컴포넌트 테스트, `@amiceli/vitest-cucumber` 기반 Gherkin 명세 7개(`tests/features/`), `axe-core` 접근성 감사, `shadcn` 레지스트리 동기화 검증(`tests/specs/`)을 실행합니다."
           },
           {
             kind: "ul",
@@ -1072,7 +1136,7 @@ function PriceDayButton(props: React.ComponentProps<typeof CalendarDayButton>) {
         blocks: [
           {
             kind: "p",
-            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 세그먼트 편집, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차, 모션 프리셋과 방향성 월 전환, `prefers-reduced-motion`, 슬라이딩 알약 표시와 범위 호버 미리보기, 인라인 지속 시간 재정의를 포함한 모바일 시트 다이얼로그를 검증합니다(13건)."
+            text: "`e2e/date-time-picker.e2e.ts`에서 실제 Chromium 브라우저로 Radix 포털 렌더링, 키보드 입력, `Dialog` Escape 닫기, `DateTimeField` 세그먼트 편집, `DateTimeRangePicker` 프리셋, Theme Studio 실제 CSS 계산값, 다크 모드, 한/영 라우팅, `/r/*.json` 엔드포인트, 아랍어·페르시아어 RTL 달력, 일본 연호와 ISO 주차, 모션 프리셋과 방향성 월 전환, `prefers-reduced-motion`, 슬라이딩 알약 표시와 범위 호버 미리보기, 인라인 지속 시간 재정의를 포함한 모바일 시트 다이얼로그 등을 검증합니다(총 15건)."
           }
         ]
       },

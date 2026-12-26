@@ -453,10 +453,34 @@ export const dateTimePickerPanelArgTypes = {
     table: { category: "Value", type: { summary: "(next: Date) => void" } },
     control: false as const
   },
+  needConfirm: {
+    description: bi(
+      "When `true`, edits stay in a panel draft until Confirm. When `false`, the panel follows `value`.",
+      "`true`이면 확인 전까지 패널 draft를 유지하고, `false`이면 패널이 `value`를 그대로 따릅니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Overlay & Layout",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "true" }
+    }
+  },
+  disabled: {
+    description: bi(
+      "Disables calendar, time selection, and actions.",
+      "달력, 시간 선택, 동작 버튼을 비활성화합니다."
+    ),
+    control: "boolean" as const,
+    table: {
+      category: "Constraints",
+      type: { summary: "boolean" },
+      defaultValue: { summary: "false" }
+    }
+  },
   onConfirm: {
     description: bi(
-      "Called with the clamped timestamp when Confirm is clicked.",
-      "`확인` 클릭 시 범위로 보정된 `Date`와 함께 호출됩니다."
+      "Called when Confirm is clicked with a draft that satisfies the constraints.",
+      "제약을 만족하는 draft에서 `확인`을 클릭하면 호출됩니다."
     ),
     table: { category: "Value", type: { summary: "(confirmed: Date) => void" } },
     control: false as const

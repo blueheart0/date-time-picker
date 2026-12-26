@@ -140,7 +140,7 @@ describeFeature(feature, ({ Scenario }) => {
       });
 
       Then(
-        "no trigger is rendered, onOpenChange receives false, and onClose fires",
+        "no trigger is rendered, onOpenChange receives false, and onClose waits for the parent",
         async () => {
           const user = userEvent.setup();
           const openChangeCalls: boolean[] = [];
@@ -169,7 +169,8 @@ describeFeature(feature, ({ Scenario }) => {
             await user.click(screen.getByRole("button", { name: "취소" }));
 
             expect(openChangeCalls).toEqual([false]);
-            expect(closeCount).toBe(1);
+            expect(closeCount).toBe(0);
+            expect(screen.getByRole("dialog")).toBeInTheDocument();
           } finally {
             cleanup();
           }

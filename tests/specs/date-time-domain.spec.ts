@@ -1,6 +1,7 @@
 import { describeFeature, loadFeature } from "@amiceli/vitest-cucumber";
 import { enUS, ko } from "date-fns/locale";
-import { expect } from "vitest";
+import { expect, it } from "vitest";
+import { createLocalDate, createUtcDate } from "@/lib/date-construction";
 import {
   clampDateTime,
   formatDateTimeDisplay,
@@ -12,6 +13,7 @@ import {
   getMeridiem,
   getTimeZoneShortName,
   isDateDisabled,
+  isDateTimeDisabled,
   isHourDisabled,
   isKoreanLocale,
   isMeridiemDisabled,
@@ -600,4 +602,62 @@ describeFeature(feature, ({ Scenario }) => {
       });
     }
   );
+});
+
+it("preserves years 0–99 through construction, merging, normalization and UTC conversion", () => {
+  const leapDay = createLocalDate(96, 1, 29);
+  const merged = mergeDatePreserveTime(leapDay, new Date(2026, 0, 1, 13, 14, 15), true);
+  expect([merged.getFullYear(), merged.getMonth(), merged.getDate(), merged.getHours(), merged.getSeconds()])
+    .toEqual([96, 1, 29, 13, 15]);
+  expect(normalizeToMinute(merged).getFullYear()).toBe(96);
+  for (const year of [0, 96, 99]) {
+    const instant = createUtcDate(year, 1, 28, 12);
+    expect(toZonedWallDate(instant, "UTC").getFullYear()).toBe(year);
+    expect(fromZonedWallDate(toZonedWallDate(instant, "UTC"), "UTC")).toEqual(instant);
+  }
+});
+
+it("round-trips UTC even inside the Los Angeles spring gap", () => {
+  // This test also runs with TZ=America/Los_Angeles.
+  const instant = new Date("2026-03-08T02:30:00.123Z");
+  const wall = toZonedWallDate(instant, "UTC");
+  expect(wall.getHours()).toBe(2);
+  expect(fromZonedWallDate(wall, "UTC")).toEqual(instant);
+  expect(fromZonedWallDate(setMinutesValue(wall, 45), "UTC").toISOString())
+    .toBe("2026-03-08T02:45:00.000Z");
+});
+
+it("moves nonexistent wall times forward by the offset change", () => {
+  const newYork = "America/New_York";
+  const wall = (iso: string) => toZonedWallDate(new Date(iso), "UTC");
+  expect(fromZonedWallDate(wall("2026-03-08T02:30:00Z"), newYork).toISOString())
+    .toBe("2026-03-08T07:30:00.000Z");
+  const start = fromZonedWallDate(wall("2026-03-08T01:45:00Z"), newYork);
+  const end = fromZonedWallDate(wall("2026-03-08T02:15:00Z"), newYork);
+  expect(start.toISOString()).toBe("2026-03-08T06:45:00.000Z");
+  expect(end.toISOString()).toBe("2026-03-08T07:15:00.000Z");
+  expect(fromZonedWallDate(wall("2026-10-04T02:15:00Z"), "Australia/Lord_Howe").toISOString())
+    .toBe("2026-10-03T15:45:00.000Z");
+});
+
+it("selects the earlier fold instant by default and respects a reference offset", () => {
+  const zone = "America/New_York";
+  const late = new Date("2026-11-01T06:30:00Z");
+  const early = new Date("2026-11-01T05:30:00Z");
+  const wall = toZonedWallDate(late, zone);
+  expect(fromZonedWallDate(wall, zone)).toEqual(early);
+  expect(fromZonedWallDate(wall, zone, late)).toEqual(late);
+  expect(fromZonedWallDate(wall, zone, early)).toEqual(early);
+});
+
+
+it("compares time constraints by instant across a fall-back fold", () => {
+  const timeZone = "America/New_York";
+  const minDate = new Date("2026-11-01T05:45:00Z");
+  const maxDate = new Date("2026-11-01T06:15:00Z");
+  const options = { timeZone, minDate, maxDate };
+  expect(isDateTimeDisabled(new Date("2026-11-01T06:10:00Z"), options)).toBe(false);
+  expect(isDateTimeDisabled(new Date("2026-11-01T05:50:00Z"), options)).toBe(false);
+  expect(isDateTimeDisabled(new Date("2026-11-01T05:30:00Z"), options)).toBe(true);
+  expect(isDateTimeDisabled(new Date("2026-11-01T06:20:00Z"), options)).toBe(true);
 });

@@ -15,7 +15,8 @@
   ],
   "tsconfigFile": "tsconfig.json",
   "mutate": [
-    "src/lib/date-time.ts"
+    "src/lib/date-time.ts",
+    "src/lib/calendar-systems.ts"
   ],
   "reporters": [
     "clear-text",

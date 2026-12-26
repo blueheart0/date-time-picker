@@ -47,6 +47,37 @@ export function AppointmentField() {
 }
 ```
 
+### Server components and styles (v1.7.1)
+
+The main entry is marked `'use client'`. In server code, import pure helpers from the `utils` subpath:
+
+```ts
+import { isDateTimeDisabled, fromZonedWallDate } from "@blueheart0/date-time-picker/utils";
+```
+
+`styles.css` is scoped to the picker: no Tailwind Preflight and no `:root` / `.dark` token declarations. Its default tokens are declared on `[data-slot]` elements (including `popover-content` and `dialog-content`), so your app's `:root` shadcn tokens are not inherited. Set `--dtp-*` variables (for example `--dtp-accent`) to match your brand.
+
+### Forms and labels (v1.7.1)
+
+`<label htmlFor>` works with the trigger and with the first segment of `DateTimeField` / `editableTrigger`. `required` and `disabled` take part in native form validation.
+
+```tsx
+<form>
+  <label htmlFor="appointment">Appointment</label>
+  <DateTimePicker id="appointment" name="appointment" required editableTrigger />
+  <button type="submit">Save</button>
+</form>
+```
+
+### Ranges without disabled days (v1.7.1)
+
+```tsx
+<DateTimeRangePicker
+  disabledDate={date => date.getDay() === 0}
+  excludeDisabled // also reject ranges that span a disabled day
+/>
+```
+
 ### Externally controlled dialog (`hideTrigger`)
 
 ```tsx
@@ -129,7 +160,7 @@ Other locales fall back to English labels. Any string can be overridden with `la
 | `dir` | from locale | `"ltr"` or `"rtl"` |
 | `dateOrder` | `"ymd"` | `DateTimeField` / `editableTrigger` order; `"auto"` follows the locale |
 
-Since v1.7.0, `DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `"gregory"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Values are native `Date` objects. Calendars use the runtime's `Intl` (ICU) data.
+Since v1.7.0, `DateTimeField` and `DateTimePicker` with `editableTrigger` support all 15 `CalendarSystem` values through `calendar` (default `"gregory"`). Date segments adapt their year width and month and day limits, including month 13 in the Ethiopic and Coptic calendars. Japanese dates show an era badge such as Reiwa. Segments accept localized digits and display Latin digits. Since v1.7.1, typed digits stay a draft until the segment is full or you press `Enter`, move away, or blur; `Escape` cancels. Values are native `Date` objects. Calendars use the runtime's `Intl` (ICU) data.
 
 Custom `displayFormat` strings format Gregorian dates with Latin digits. Numeric time inputs and time columns also display Latin digits.
 
@@ -181,14 +212,14 @@ v1.6.0 polish:
 - **Fast time input**: Scrollable hour/minute columns (`ScrollArea`) with auto-scroll to the selected option, protected direct numeric input (`HH` / `mm`) with auto-advance, `ArrowUp` / `ArrowDown` wrap-around stepping, `ArrowLeft` / `ArrowRight` segment navigation, and `a` / `p` AM/PM shortcuts.
 - **Flexible constraints & form integration**: `hourCycle={12 | 24}`, `minuteStep`, `minDate` / `maxDate`, `disabledDate`, `disabledTime`, `presets`, `needConfirm={false}`, `clearable` (plus `Backspace`/`Delete` clear), `readOnly`, `id` / `name` / `required` / `aria-invalid` / `aria-describedby`, and injectable `nowProvider`.
 - **Customizable & accessible**: 10 built-in theme presets (`theme`), 5 appearance variants (`variant`), `headerVariant`, `dayShape`, `size`, `radius`, `orientation`, `--dtp-*` CSS variables, fine-grained `classNames`, public `[data-slot]` selectors, `components` slots (`DayButton`, `Header`, `Footer`, `TriggerIcon`, `ClearIcon`), portal-safe `.dark` mode, automatic `locale` defaults for 18 languages, `labels` (including `am` / `pm` / `second`), and full `aria-*` semantics.
-- **Verification**. The 387 Vitest tests cover `DateTimeField` (54 tests), Gherkin BDD scenarios, `axe-core` accessibility, and registry synchronization. Playwright runs 13 Chromium E2E tests. StrykerJS mutation scores are 91.52% for the domain and 89.25% for `DateTimeField`.
+- **Verification**. Vitest covers Gherkin BDD scenarios, `axe-core` accessibility, and registry synchronization; Playwright has 15 Chromium E2E tests. StrykerJS mutation scores, last recorded at v1.7.0, are 91.52% for the domain and 89.25% for `DateTimeField`.
 
 ## Documentation
 
 - [Component API](https://blueheart0.github.io/date-time-picker/docs/api/) — Props, keyboard behavior, and pure date-time utilities
 - [Theming & Dark mode](https://blueheart0.github.io/date-time-picker/docs/theming/) — `--dtp-*` CSS variables, 10 built-in presets (`theme`), 5 variants, layout axes, and portal-safe dark mode
 - [Customizing styles](https://blueheart0.github.io/date-time-picker/docs/customizing/) — `classNames` overrides, public `[data-slot]` selectors, and `DayButton` recipes
-- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (13 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
+- [Testing & Architecture](https://blueheart0.github.io/date-time-picker/docs/testing/) — BDD + `axe-core` + registry, Playwright Chromium E2E (15 tests), StrykerJS mutation testing, `publint`/`attw`, and release pipeline
 - [Storybook](https://blueheart0.github.io/date-time-picker/storybook/) — Interactive MDX guides and component stories (EN / KO)
 - [shadcn Registry](https://blueheart0.github.io/date-time-picker/r/registry.json) — Direct source install via `npx shadcn@latest add`
 - [Changelog](./CHANGELOG.md)

@@ -2,6 +2,38 @@
 
 All notable changes to `@blueheart0/date-time-picker` are documented in this file.
 
+## [1.7.1] - 2026-12-26
+
+### Added
+
+- `excludeDisabled` prop on `DateTimeRangePicker` and `DateTimeRangePickerPanel`: rejects ranges that contain a `disabledDate` day between the start and end.
+- Server-safe `@blueheart0/date-time-picker/utils` subpath with the date-time and calendar helpers, and a `'use client'` directive on the main entry.
+- `isDateTimeDisabled` and the `DateTimeConstraintOptions` type.
+
+### Changed
+
+- `dist/styles.css` no longer ships Tailwind Preflight or declares `:root` / `.dark` tokens. Base styles and default shadcn tokens are scoped to `[data-slot]` elements, including `popover-content` and `dialog-content`. Because these elements now declare the tokens themselves, a host's `:root` `--primary`, `--background`, etc. are no longer inherited through this stylesheet; customize with `--dtp-*` variables.
+- Typing in a `DateTimeField` segment is now a draft. It commits when the segment is full, or on `Enter`, blur, or `ArrowLeft` / `ArrowRight`; `Escape` cancels it.
+- With `editableTrigger`, explicitly passing `needConfirm` (`true`) makes the inline field read-only so edits go through the overlay.
+- `toZonedWallDate` returns a `Date` subclass whose local getters and setters read the zoned wall clock. Its `getTime()` is not a real instant; convert back with `fromZonedWallDate`.
+- `disabled` pickers can no longer be opened or committed, and `onClose` also fires when a controlled `open` prop closes the overlay.
+
+### Fixed
+
+- Segment typing works one keystroke at a time in every calendar, including Persian and Japanese era years.
+- Date and time constraints are enforced consistently by `editableTrigger`, day clicks, Now, Confirm, and range presets.
+- `required` and `disabled` take part in native HTML form validation, and `readOnly` / `disabled` pickers that are already open cannot commit.
+- Controlled values stay in sync, and `mode="auto"` keeps the draft when the viewport changes while open.
+- Time zones: spring-forward gaps move forward, fall-back folds keep the original offset, results no longer depend on the host time zone, and years 0–99 are preserved.
+- Calendars: Japanese era boundaries, Hebrew year switching from Adar I/II, pre-1912 ROC (B.R.O.C.) years, Chinese and Dangi leap month badge and `aria-valuetext`, and faster, untruncated long-range enumeration. `getCalendarDateParts` returns frozen objects from an LRU cache.
+- `Input` and `Button` forward refs on React 18.
+- `<label htmlFor>` reaches the first segment of `DateTimeField` / `editableTrigger`.
+- Range Start/End are WAI-ARIA tabs (`ArrowLeft`, `ArrowRight`, `Home`, `End`) and the summary is announced with `aria-live="polite"`.
+
+### Performance
+
+- `TimePickerPanel` memoizes `disabledTime` results within a render and skips AM/PM checks in 24-hour mode.
+
 ## 1.7.0 — 2026-12-25
 
 ### Added

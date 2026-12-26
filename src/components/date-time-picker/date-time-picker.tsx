@@ -27,6 +27,7 @@ import {
   clampDateTime,
   formatDateTimeDisplay,
   isValidDate,
+  isDateTimeDisabled,
   type DateTimeGranularity,
   type HourCycle
 } from "@/lib/date-time";
@@ -53,43 +54,42 @@ const DEFAULT_DESKTOP_MEDIA_QUERY = "(pointer: fine) and (min-width: 640px)";
 
 export function useResolvedOverlayMode(
   mode: DateTimePickerMode,
-  desktopModeMediaQuery = DEFAULT_DESKTOP_MEDIA_QUERY
+  desktopModeMediaQuery = DEFAULT_DESKTOP_MEDIA_QUERY,
+  open = false
 ): "popover" | "dialog" {
-  const getInitial = (): "popover" | "dialog" => {
-    if (mode !== "auto") return mode;
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      return "popover";
-    }
-    return window.matchMedia(desktopModeMediaQuery).matches
-      ? "popover"
-      : "dialog";
-  };
-
-  const [resolved, setResolved] = React.useState<"popover" | "dialog">(
-    getInitial
-  );
+  const [mobile, setMobile] = React.useState(false);
 
   React.useEffect(() => {
-    if (mode !== "auto") {
-      setResolved(mode);
-      return;
-    }
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
-      setResolved("popover");
-      return;
-    }
+    if (mode !== "auto" || typeof window.matchMedia !== "function") return;
     const mq = window.matchMedia(desktopModeMediaQuery);
-    const update = () => setResolved(mq.matches ? "popover" : "dialog");
+    const update = () => setMobile(!mq.matches);
     update();
     if (typeof mq.addEventListener === "function") {
       mq.addEventListener("change", update);
       return () => mq.removeEventListener("change", update);
     }
-    return undefined;
   }, [mode, desktopModeMediaQuery]);
 
-  return resolved;
+  const preferredMode = mode === "auto" ? (mobile ? "dialog" : "popover") : mode;
+  const [activeMode, setActiveMode] = React.useState<typeof preferredMode | null>(
+    () => open ? preferredMode : null
+  );
+  if (open && activeMode === null) setActiveMode(preferredMode);
+  if (!open && activeMode !== null) setActiveMode(null);
+
+  return open && mode === "auto" ? activeMode ?? preferredMode : preferredMode;
 }
+
+export function useOnPickerClose(open: boolean, onClose?: () => void) {
+  const wasOpen = React.useRef(open);
+  React.useEffect(() => {
+    const closed = wasOpen.current && !open;
+    wasOpen.current = open;
+    if (closed) onClose?.();
+  }, [open, onClose]);
+}
+
+const getCurrentDate = () => new Date();
 
 export interface DateTimePickerLabels extends DateTimePickerPanelLabels {
   clear?: string;
@@ -107,6 +107,8 @@ export interface DateTimePickerProps extends DateTimePickerDesignProps {
   name?: string;
   required?: boolean;
   readOnly?: boolean;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   "aria-invalid"?: boolean | "true" | "false";
   "aria-describedby"?: string;
   value?: Date | null;
@@ -162,6 +164,8 @@ export function DateTimePicker({
   name,
   required,
   readOnly = false,
+  "aria-label": ariaLabel,
+  "aria-labelledby": ariaLabelledBy,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedBy,
   value,
@@ -194,7 +198,7 @@ export function DateTimePicker({
   clearable = false,
   editableTrigger = false,
   hideTrigger = false,
-  needConfirm = true,
+  needConfirm,
   minDate,
   maxDate,
   disablePast = false,
@@ -206,7 +210,7 @@ export function DateTimePicker({
   presets,
   components,
   labels,
-  nowProvider = () => new Date(),
+  nowProvider = getCurrentDate,
   theme,
   density,
   variant,
@@ -226,7 +230,8 @@ export function DateTimePicker({
   const resolvedGranularity: DateTimeGranularity = showSeconds
     ? "second"
     : granularity;
-  const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery);
+  const needsPanelConfirmation = needConfirm ?? true;
+  const isLocked = disabled || readOnly;
   const designProps: DateTimePickerDesignProps = {
     theme,
     density,
@@ -252,21 +257,21 @@ export function DateTimePicker({
   const [uncontrolledOpen, setUncontrolledOpen] =
     React.useState<boolean>(defaultOpen);
   const isOpen = isOpenControlled ? open : uncontrolledOpen;
+  const resolvedMode = useResolvedOverlayMode(mode, desktopModeMediaQuery, isOpen);
+  useOnPickerClose(isOpen, onClose);
 
   const setOpenState = (nextOpen: boolean) => {
-    if (readOnly && nextOpen) {
+    if (isLocked && nextOpen) {
       return;
     }
     if (!isOpenControlled) {
       setUncontrolledOpen(nextOpen);
     }
     onOpenChange?.(nextOpen);
-    if (!nextOpen) {
-      onClose?.();
-    }
   };
 
   const commitValue = (nextValue: Date | null) => {
+    if (isLocked) return;
     const safeNext = isValidDate(nextValue) ? nextValue : null;
     if (!isValueControlled) {
       setUncontrolledValue(safeNext);
@@ -275,6 +280,7 @@ export function DateTimePicker({
   };
 
   const handleConfirm = (confirmed: Date) => {
+    if (isLocked) return;
     commitValue(confirmed);
     setOpenState(false);
   };
@@ -332,6 +338,8 @@ export function DateTimePicker({
       type="button"
       variant="outline"
       disabled={disabled}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       aria-invalid={ariaInvalid}
       aria-describedby={ariaDescribedBy}
       aria-readonly={readOnly || undefined}
@@ -373,9 +381,14 @@ export function DateTimePicker({
     </Button>
   );
 
-  const hiddenInput = name ? (
+  const formInput = name || required ? (
     <input
-      type="hidden"
+      type="text"
+      className="sr-only pointer-events-none"
+      tabIndex={-1}
+      aria-hidden="true"
+      onChange={() => {}}
+      disabled={disabled}
       name={name}
       value={currentValue ? currentValue.toISOString() : ""}
       required={required}
@@ -385,7 +398,9 @@ export function DateTimePicker({
   const panelElement = (
     <DateTimePickerPanel
       value={panelValue}
-      onChange={!needConfirm ? commitValue : undefined}
+      onChange={!needsPanelConfirmation ? commitValue : undefined}
+      needConfirm={needsPanelConfirmation}
+      disabled={isLocked}
       onConfirm={handleConfirm}
       onCancel={handleCancel}
       hourCycle={hourCycle}
@@ -412,7 +427,7 @@ export function DateTimePicker({
       disabledDate={disabledDate}
       disabledTime={disabledTime}
       presets={presets}
-      showActions={needConfirm}
+      showActions={needsPanelConfirmation}
       components={components}
       labels={labels}
       nowProvider={nowProvider}
@@ -429,7 +444,7 @@ export function DateTimePicker({
 
   const renderTriggerArea = (Trigger: typeof PopoverTrigger) => {
     if (hideTrigger) {
-      return hiddenInput;
+      return formInput;
     }
 
     if (editableTrigger) {
@@ -451,6 +466,10 @@ export function DateTimePicker({
             id={id}
             value={currentValue}
             onChange={commitValue}
+            isCandidateDisabled={candidate => isDateTimeDisabled(candidate, {
+              minDate, maxDate, disablePast, disableFuture, disabledDate, disabledTime,
+              timeZone, granularity: resolvedGranularity, now: nowProvider()
+            })}
             hourCycle={hourCycle}
             minuteStep={minuteStep}
             secondStep={secondStep}
@@ -464,13 +483,15 @@ export function DateTimePicker({
             timeZone={timeZone}
             showTimeZone={showTimeZone}
             disabled={disabled}
-            readOnly={readOnly}
+            readOnly={readOnly || needConfirm === true}
+            aria-label={ariaLabel}
+            aria-labelledby={ariaLabelledBy}
             aria-invalid={ariaInvalid}
             aria-describedby={ariaDescribedBy}
             nowProvider={nowProvider}
             className="border-0 bg-transparent px-1 py-0 shadow-none focus-within:ring-0"
           />
-          {hiddenInput}
+          {formInput}
           {showClearButton && (
             <button
               type="button"
@@ -501,7 +522,7 @@ export function DateTimePicker({
         )}
       >
         <Trigger asChild>{triggerButton}</Trigger>
-        {hiddenInput}
+        {formInput}
         {showClearButton && (
           <button
             type="button"

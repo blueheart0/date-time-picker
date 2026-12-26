@@ -447,16 +447,10 @@
    ===================================================================== */
 /* `--_dtp-*` are internal preset defaults. The public `--dtp-motion-duration`
    and `--dtp-motion-ease` are never declared here, so user values always win. */
-:root {
-  --_dtp-motion-duration: 180ms;
-  --_dtp-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+:where([data-slot^="date-time-"], [data-slot="calendar"], [data-slot="time-picker-panel"], [data-slot="popover-content"], [data-slot="dialog-content"])[dir="ltr"] {
   --dtp-dir-sign: 1;
 }
-
-[dir="ltr"] {
-  --dtp-dir-sign: 1;
-}
-[dir="rtl"] {
+:where([data-slot^="date-time-"], [data-slot="calendar"], [data-slot="time-picker-panel"], [data-slot="popover-content"], [data-slot="dialog-content"])[dir="rtl"] {
   --dtp-dir-sign: -1;
 }
 

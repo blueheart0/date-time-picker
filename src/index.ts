@@ -1,4 +1,6 @@
-import "./styles/globals.css";
+"use client";
+
+import "./styles/lib.css";
 
 export {
   DateTimeField,
@@ -61,6 +63,7 @@ export {
   getMeridiem,
   getTimeZoneShortName,
   isDateDisabled,
+  isDateTimeDisabled,
   isHourDisabled,
   isKoreanLocale,
   isMeridiemDisabled,
@@ -80,6 +83,7 @@ export {
   stepTimeSegment,
   toggleMeridiem,
   toZonedWallDate,
+  type DateTimeConstraintOptions,
   type DateTimeGranularity,
   type DateTimeRange,
   type HourCycle,

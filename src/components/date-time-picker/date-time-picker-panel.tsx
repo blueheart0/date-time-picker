@@ -1,5 +1,5 @@
 import * as React from "react";
-import type { Locale } from "date-fns";
+import { constructFrom, isSameDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import { Button } from "@/components/ui/button";
 import { Calendar, type CalendarDayButton } from "@/components/ui/calendar";
@@ -13,8 +13,11 @@ import {
   clampDateTime,
   formatDateTimeDisplay,
   fromZonedWallDate,
+  generateMinuteOptions,
+  generateSecondOptions,
+  getDateTimeBounds,
   isDateDisabled,
-  isTimeDisabled,
+  isDateTimeDisabled,
   isValidDate,
   mergeDatePreserveTime,
   normalizeToGranularity,
@@ -22,6 +25,7 @@ import {
   type DateTimeGranularity,
   type HourCycle
 } from "@/lib/date-time";
+import { createLocalDate, createUtcDate, WallDate } from "@/lib/date-construction";
 import { cn } from "@/lib/utils";
 import {
   dateTimePickerStyles as styles,
@@ -70,6 +74,8 @@ export interface DateTimePickerPanelProps extends DateTimePickerDesignProps {
   onChange?: (next: Date) => void;
   onConfirm?: (confirmed: Date) => void;
   onCancel?: () => void;
+  needConfirm?: boolean;
+  disabled?: boolean;
   hourCycle?: HourCycle;
   minuteStep?: number;
   granularity?: DateTimeGranularity;
@@ -128,6 +134,8 @@ export function DateTimePickerPanel({
   onChange,
   onConfirm,
   onCancel,
+  needConfirm = true,
+  disabled = false,
   hourCycle = 12,
   minuteStep = 1,
   granularity = "minute",
@@ -200,94 +208,108 @@ export function DateTimePickerPanel({
     [timeZone, resolvedGranularity]
   );
 
-  const fromWall = React.useCallback(
-    (wall: Date) => {
-      const normalized = normalizeToGranularity(wall, resolvedGranularity);
-      return timeZone ? fromZonedWallDate(normalized, timeZone) : normalized;
-    },
-    [timeZone, resolvedGranularity]
-  );
+  const fromWall = (wall: Date, reference: Date) => {
+    const normalized = normalizeToGranularity(wall, resolvedGranularity);
+    return timeZone ? fromZonedWallDate(normalized, timeZone, reference) : normalized;
+  };
 
-  const safeValue = isValidDate(value) ? value : nowProvider();
-  const effectiveMinDate = React.useMemo(() => {
-    const base = disablePast ? nowProvider() : undefined;
-    if (!minDate) return base;
-    if (!base) return minDate;
-    return base.getTime() > minDate.getTime() ? base : minDate;
-  }, [minDate, disablePast, nowProvider]);
+  const now = nowProvider();
+  const safeValue = isValidDate(value) ? value : now;
+  const instantConstraints = {
+    minDate,
+    maxDate,
+    disablePast,
+    disableFuture,
+    disabledDate,
+    disabledTime,
+    granularity: resolvedGranularity,
+    timeZone
+  };
+  const bounds = getDateTimeBounds({ ...instantConstraints, now });
+  const wallMinDate = bounds.minDate && toWall(bounds.minDate);
+  const wallMaxDate = bounds.maxDate && toWall(bounds.maxDate);
+  const isDayDisabled = (day: Date) =>
+    disabled || isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate);
 
-  const effectiveMaxDate = React.useMemo(() => {
-    const base = disableFuture ? nowProvider() : undefined;
-    if (!maxDate) return base;
-    if (!base) return maxDate;
-    return base.getTime() < maxDate.getTime() ? base : maxDate;
-  }, [maxDate, disableFuture, nowProvider]);
-
-  const wallMinDate = React.useMemo(
-    () => (effectiveMinDate ? toWall(effectiveMinDate) : undefined),
-    [effectiveMinDate, toWall]
-  );
-  const wallMaxDate = React.useMemo(
-    () => (effectiveMaxDate ? toWall(effectiveMaxDate) : undefined),
-    [effectiveMaxDate, toWall]
-  );
-
-  const [draft, setDraft] = React.useState<Date>(() => toWall(safeValue));
-  const [month, setMonth] = React.useState<Date>(() => toWall(safeValue));
+  const [localDraft, setDraft] = React.useState(safeValue);
+  const [month, setMonth] = React.useState(() => toWall(safeValue));
+  const draftInstant = needConfirm ? localDraft : safeValue;
+  const draft = toWall(draftInstant);
+  const isCandidateDisabled = (wall: Date, reference = draftInstant) =>
+    disabled || isDateTimeDisabled(fromWall(wall, reference), { ...instantConstraints, now });
 
   const valueTimestamp = safeValue.getTime();
 
   React.useEffect(() => {
-    const normalized = toWall(new Date(valueTimestamp));
-    setDraft(normalized);
-    setMonth(normalized);
+    const value = new Date(valueTimestamp);
+    setDraft(value);
+    setMonth(toWall(value));
   }, [valueTimestamp, toWall]);
 
-  const updateDraft = (nextWall: Date) => {
-    const normalized = normalizeToGranularity(nextWall, resolvedGranularity);
-    setDraft(normalized);
-    setMonth(normalized);
-    onChange?.(fromWall(normalized));
+  const updateDraft = (nextWall: Date, actionNow = nowProvider(), reference = draftInstant) => {
+    const candidate = fromWall(nextWall, reference);
+    if (disabled || isDateTimeDisabled(candidate, { ...instantConstraints, now: actionNow })) {
+      return false;
+    }
+    if (needConfirm) {
+      setDraft(candidate);
+      setMonth(toWall(candidate));
+    }
+    onChange?.(candidate);
+    return true;
   };
 
   const handleSelectDay = (day: Date | undefined) => {
-    if (!day) {
-      return;
-    }
+    if (!day || isDayDisabled(day)) return;
+
     const merged = mergeDatePreserveTime(day, draft, preserveSeconds);
-    updateDraft(
-      clampDateTime(merged, wallMinDate, wallMaxDate, resolvedGranularity)
-    );
+    const clamped = clampDateTime(merged, wallMinDate, wallMaxDate, resolvedGranularity);
+    const actionNow = nowProvider();
+    if (isSameDay(day, clamped) && updateDraft(clamped, actionNow)) return;
+
+    const minutes = resolvedGranularity === "hour" ? [0] : generateMinuteOptions();
+    const seconds = preserveSeconds ? generateSecondOptions() : [0];
+    const startHour = wallMinDate && isSameDay(day, wallMinDate) ? wallMinDate.getHours() : 0;
+    const endHour = wallMaxDate && isSameDay(day, wallMaxDate) ? wallMaxDate.getHours() : 23;
+    if (resolvedGranularity !== "day") {
+      for (let hour = startHour; hour <= endHour; hour += 1) {
+        for (const minute of minutes) {
+          for (const second of seconds) {
+            const candidate = constructFrom(day, day.getTime());
+            candidate.setHours(hour, minute, second, 0);
+            if (!isCandidateDisabled(candidate) && updateDraft(candidate, actionNow)) return;
+          }
+        }
+      }
+    }
+
+    if (needConfirm) {
+      setDraft(fromWall(merged, draftInstant));
+      setMonth(day);
+    }
   };
 
+  const nowWall = toWall(now);
   const handleNow = () => {
-    const nextWall = clampDateTime(
-      toWall(nowProvider()),
-      wallMinDate,
-      wallMaxDate,
-      resolvedGranularity
-    );
-    updateDraft(nextWall);
+    const actionNow = nowProvider();
+    updateDraft(toWall(actionNow), actionNow, actionNow);
   };
 
   const handleCancel = () => {
-    const original = toWall(safeValue);
-    setDraft(original);
-    setMonth(original);
+    setDraft(safeValue);
+    setMonth(toWall(safeValue));
     onCancel?.();
   };
 
   const handleConfirm = () => {
-    const confirmedWall = clampDateTime(
-      draft,
-      wallMinDate,
-      wallMaxDate,
-      resolvedGranularity
-    );
-    onConfirm?.(fromWall(confirmedWall));
+    if (isCandidateDisabled(draft)) return;
+    const candidate = fromWall(draft, draftInstant);
+    if (!isDateTimeDisabled(candidate, { ...instantConstraints, now: nowProvider() })) {
+      onConfirm?.(candidate);
+    }
   };
 
-  const summaryText = formatDateTimeDisplay(fromWall(draft), {
+  const summaryText = formatDateTimeDisplay(fromWall(draft, draftInstant), {
     locale,
     formatStr: displayFormat,
     hourCycle,
@@ -301,8 +323,11 @@ export function DateTimePickerPanel({
   const summaryTick = useSummaryTick(summaryText);
 
   // DayPicker snaps these to month bounds in the active calendar.
-  const startMonth = wallMinDate ?? new Date(draft.getFullYear() - 50, 0, 1);
-  const endMonth = wallMaxDate ?? new Date(draft.getFullYear() + 50, 11, 1);
+  const monthBound = (year: number, month: number) => draft instanceof WallDate
+    ? new WallDate(createUtcDate(year, month, 1).getTime())
+    : createLocalDate(year, month, 1);
+  const startMonth = wallMinDate ?? monthBound(draft.getFullYear() - 50, 0);
+  const endMonth = wallMaxDate ?? monthBound(draft.getFullYear() + 50, 11);
 
   const CustomHeader = components?.Header;
   const CustomFooter = components?.Footer;
@@ -324,7 +349,7 @@ export function DateTimePickerPanel({
       {headerVariant !== "none" &&
         (CustomHeader ? (
           <CustomHeader
-            value={fromWall(draft)}
+            value={fromWall(draft, draftInstant)}
             summary={summaryText}
             label={headerLabel}
           />
@@ -361,6 +386,7 @@ export function DateTimePickerPanel({
         >
           <Calendar
             mode="single"
+            today={nowWall}
             locale={locale}
             dir={resolvedDir}
             calendar={calendar}
@@ -377,9 +403,7 @@ export function DateTimePickerPanel({
             onMonthChange={setMonth}
             selected={draft}
             onSelect={handleSelectDay}
-            disabled={day =>
-              isDateDisabled(day, wallMinDate, wallMaxDate, disabledDate)
-            }
+            disabled={isDayDisabled}
             components={
               components?.DayButton
                 ? { DayButton: components.DayButton }
@@ -400,9 +424,10 @@ export function DateTimePickerPanel({
             locale={locale}
             dir={resolvedDir}
             labels={labels}
-            minDate={wallMinDate}
-            maxDate={wallMaxDate}
-            disabledTime={disabledTime}
+            minDate={timeZone ? undefined : wallMinDate}
+            maxDate={timeZone ? undefined : wallMaxDate}
+            disabled={disabled}
+            disabledTime={isCandidateDisabled}
             className={classNames?.timePanel}
             classNames={classNames}
             motion={motion}
@@ -418,36 +443,17 @@ export function DateTimePickerPanel({
           {presets.map(preset => {
             const resolved =
               typeof preset.value === "function"
-                ? preset.value(nowProvider())
+                ? preset.value(now)
                 : preset.value;
             const resolvedWall = toWall(resolved);
-            const clampedWall = clampDateTime(
-              resolvedWall,
-              wallMinDate,
-              wallMaxDate,
-              resolvedGranularity
-            );
-            const isPresetDisabled =
-              isDateDisabled(
-                resolvedWall,
-                wallMinDate,
-                wallMaxDate,
-                disabledDate
-              ) ||
-              isTimeDisabled(resolvedWall, {
-                minDate: wallMinDate,
-                maxDate: wallMaxDate,
-                disabledTime
-              });
-
             return (
               <Button
                 key={preset.label}
                 type="button"
                 variant="outline"
                 size="sm"
-                disabled={isPresetDisabled}
-                onClick={() => updateDraft(clampedWall)}
+                disabled={isCandidateDisabled(resolvedWall, resolved)}
+                onClick={() => updateDraft(resolvedWall, nowProvider(), resolved)}
                 className={cn(styles.presetButton, classNames?.presetButton)}
               >
                 {preset.label}
@@ -460,7 +466,7 @@ export function DateTimePickerPanel({
       {showFooter &&
         (CustomFooter ? (
           <CustomFooter
-            value={fromWall(draft)}
+            value={fromWall(draft, draftInstant)}
             onNow={handleNow}
             onCancel={handleCancel}
             onConfirm={handleConfirm}
@@ -474,6 +480,7 @@ export function DateTimePickerPanel({
               type="button"
               variant="ghost"
               size="sm"
+              disabled={isCandidateDisabled(nowWall, now)}
               onClick={handleNow}
               className={classNames?.nowButton}
             >
@@ -493,6 +500,7 @@ export function DateTimePickerPanel({
                 <Button
                   type="button"
                   size="sm"
+                  disabled={isCandidateDisabled(draft)}
                   onClick={handleConfirm}
                   className={classNames?.confirmButton}
                 >

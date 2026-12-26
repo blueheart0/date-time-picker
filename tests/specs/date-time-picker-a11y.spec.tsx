@@ -1,5 +1,5 @@
 import * as React from "react";
-import { cleanup, render } from "@testing-library/react";
+import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import axe from "axe-core";
 import { arSA, enUS, faIR } from "date-fns/locale";
@@ -70,6 +70,92 @@ describe("Accessibility (axe-core)", () => {
       />
     );
     await expectNoA11yViolations(container);
+  });
+
+  it.each([
+    ["DateTimeField", <DateTimeField id="appointment" locale={enUS} dateOrder="dmy" value={baseDate} onChange={() => {}} />],
+    ["editable DateTimePicker", <DateTimePicker id="appointment" locale={enUS} dateOrder="dmy" value={baseDate} editableTrigger />]
+  ])("connects an external label to the first segment of %s", async (_, field) => {
+    const user = userEvent.setup();
+    const { container } = render(
+      <>
+        <label htmlFor="appointment">Appointment</label>
+        {field}
+      </>
+    );
+    const label = screen.getByText<HTMLLabelElement>("Appointment");
+    const group = screen.getByRole("group");
+    const [firstSegment] = within(group).getAllByRole("textbox");
+    expect(firstSegment).toHaveValue("15");
+    expect(label.control).toBe(firstSegment);
+    expect(screen.getByLabelText("Appointment")).toBe(firstSegment);
+    expect(firstSegment).toHaveAccessibleName("Appointment");
+    await user.click(label);
+    expect(firstSegment).toHaveFocus();
+    await expectNoA11yViolations(container);
+  });
+
+  it("passes ARIA names through the editable picker to its group and first segment", () => {
+    const { rerender } = render(
+      <DateTimePicker locale={enUS} value={baseDate} editableTrigger aria-label="Appointment" />
+    );
+    expect(screen.getByRole("group", { name: "Appointment" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Appointment" })).toBeInTheDocument();
+    rerender(
+      <>
+        <span id="appointment-name">Departure</span>
+        <DateTimePicker locale={enUS} value={baseDate} editableTrigger aria-labelledby="appointment-name" />
+      </>
+    );
+    expect(screen.getByRole("group", { name: "Departure" })).toBeInTheDocument();
+    expect(screen.getByRole("textbox", { name: "Departure" })).toBeInTheDocument();
+  });
+
+  it("moves between linked range tabs and announces the updated draft with a hidden header", async () => {
+    const user = userEvent.setup();
+    render(
+      <DateTimeRangePickerPanel
+        locale={enUS}
+        hourCycle={24}
+        headerVariant="none"
+        displayFormat="yyyy-MM-dd HH:mm"
+        value={{ from: baseDate, to: new Date(2026, 4, 18, 18) }}
+      />
+    );
+    const [start, end] = within(screen.getByRole("tablist")).getAllByRole("tab");
+    if (!start || !end) throw new Error("Expected Start and End tabs");
+    const summary = screen.getByTestId("datetime-range-summary");
+    expect(summary).toHaveAttribute("aria-live", "polite");
+    expect(summary).toHaveAttribute("aria-atomic", "true");
+    expect(summary).toHaveTextContent("2026-05-15 14:30 → 2026-05-18 18:00");
+
+    function expectActiveTab(active: HTMLElement, inactive: HTMLElement, name: string) {
+      const panel = screen.getByRole("tabpanel", { name });
+      expect(active).toHaveAttribute("aria-selected", "true");
+      expect(active).toHaveAttribute("tabindex", "0");
+      expect(active).toHaveAttribute("aria-controls", panel.id);
+      expect(panel).toHaveAttribute("aria-labelledby", active.id);
+      expect(inactive).toHaveAttribute("aria-selected", "false");
+      expect(inactive).toHaveAttribute("tabindex", "-1");
+      expect(document.getElementById(inactive.getAttribute("aria-controls")!)).toHaveAttribute("hidden");
+    }
+
+    await user.click(start);
+    expectActiveTab(start, end, "Start");
+    await user.keyboard("{ArrowRight}");
+    await waitFor(() => expect(end).toHaveFocus());
+    expectActiveTab(end, start, "End");
+    await user.keyboard("{ArrowLeft}");
+    await waitFor(() => expect(start).toHaveFocus());
+    expectActiveTab(start, end, "Start");
+    await user.keyboard("{End}");
+    await waitFor(() => expect(end).toHaveFocus());
+    await user.keyboard("{Home}");
+    await waitFor(() => expect(start).toHaveFocus());
+    await user.tab();
+    expect(within(screen.getByRole("tabpanel", { name: "Start" })).getByRole("textbox", { name: "Hour" })).toHaveFocus();
+    await user.keyboard("{ArrowUp}");
+    expect(summary).toHaveTextContent("2026-05-15 15:30 → 2026-05-18 18:00");
   });
 
   it("open RTL Arabic islamic-umalqura DateTimePicker has no axe violations", async () => {

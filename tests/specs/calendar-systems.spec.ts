@@ -1,4 +1,5 @@
 import { addDays } from "date-fns";
+import { createLocalDate } from "../../src/lib/date-construction";
 import { arSA, de, enUS, faIR, ja, ko, th } from "date-fns/locale";
 import { describe, expect, it } from "vitest";
 import {
@@ -507,4 +508,110 @@ describe("calendar date segments", () => {
       expect(stepCalendarDatePart(next, calendar, "day", -1)).toEqual(last);
     }
   );
+});
+
+describe("calendar boundary regressions", () => {
+  it("computes Hebrew month differences across Gregorian years 0099 and 0100", () => {
+    const lib = createCalendarDateLibOverrides("hebrew")!;
+    const start = createLocalDate(99, 11, 15);
+    const end = createLocalDate(100, 1, 15);
+    const months = lib.eachMonthOfInterval!({ start, end });
+    expect(months).toHaveLength(3);
+    expect(lib.differenceInCalendarMonths!(end, start)).toBe(2);
+    expect(lib.differenceInCalendarMonths!(start, end)).toBe(-2);
+  });
+
+  it("keeps Japanese year input and year steps within the active era", () => {
+    const reiwa = new Date(2025, 0, 31, 14, 30);
+    const heisei = new Date(2019, 3, 30, 14, 30);
+    expect(setCalendarDatePart(reiwa, "japanese", "year", 0)).toEqual(reiwa);
+    expect(setCalendarDatePart(reiwa, "japanese", "year", -1)).toEqual(reiwa);
+    expect(setCalendarDatePart(reiwa, "japanese", "year", 1)).toEqual(new Date(2019, 4, 1, 14, 30));
+    expect(setCalendarDatePart(heisei, "japanese", "year", 99)).toEqual(heisei);
+    expect(stepCalendarDatePart(heisei, "japanese", "year", 1)).toEqual(heisei);
+    const firstReiwa = new Date(2019, 4, 1, 14, 30);
+    expect(stepCalendarDatePart(firstReiwa, "japanese", "year", -1)).toEqual(firstReiwa);
+  });
+
+  it.each([
+    [new Date(2024, 1, 15, 14, 30), "Adar I"],
+    [new Date(2024, 2, 15, 14, 30), "Adar II"]
+  ])("maps %s (%s) to ordinary Adar when switching years", (sample, monthKey) => {
+    const parts = getCalendarDateParts(sample, "hebrew");
+    expect(parts).toMatchObject({ monthKey, monthNumber: 6 });
+    for (const target of [
+      setCalendarDatePart(sample, "hebrew", "year", 5785),
+      stepCalendarDatePart(sample, "hebrew", "year", 1)
+    ]) {
+      expect(getCalendarDateParts(target, "hebrew")).toMatchObject({
+        year: 5785, monthKey: "Adar", day: parts.day
+      });
+      expect(target.getHours()).toBe(14);
+      expect(target.getMinutes()).toBe(30);
+    }
+  });
+
+  it("keeps ROC year input and year steps positive in the active era", () => {
+    const sample = new Date(1911, 9, 10);
+    const earlier = new Date(1910, 9, 10);
+    expect(getCalendarDateParts(sample, "roc")).toMatchObject({ era: "B.R.O.C.", year: 1 });
+    expect(setCalendarDatePart(sample, "roc", "year", 2)).toEqual(earlier);
+    expect(stepCalendarDatePart(sample, "roc", "year", 1)).toEqual(earlier);
+    expect(stepCalendarDatePart(earlier, "roc", "year", -1)).toEqual(sample);
+    expect(stepCalendarDatePart(sample, "roc", "year", -1)).toEqual(sample);
+    expect(getCalendarDateParts(new Date(1912, 9, 10), "roc")).toMatchObject({ era: "Minguo", year: 1 });
+  });
+
+  it.each(["chinese", "dangi"] as const)("distinguishes leap month six in %s", calendar => {
+    const regular = getCalendarDateParts(new Date(2025, 6, 1), calendar);
+    const leap = getCalendarDateParts(new Date(2025, 6, 28), calendar);
+    expect(regular).toMatchObject({ monthNumber: 6, isLeapMonth: false });
+    expect(leap).toMatchObject({ monthNumber: 6, monthLabel: "Mo6bis", isLeapMonth: true });
+    expect(leap.monthKey).not.toBe(regular.monthKey);
+  });
+
+  it("wraps Coptic segments within the year and navigates chronologically with addMonths", () => {
+    const calendar = "coptic";
+    const lib = createCalendarDateLibOverrides(calendar)!;
+    const last = new Date(2026, 8, 10, 14, 30);
+    const first = new Date(2025, 8, 15, 14, 30);
+    expect(getCalendarMonthNumber(last, calendar)).toBe(13);
+    expect(stepCalendarDatePart(last, calendar, "month", 1)).toEqual(first);
+    expect(stepCalendarDatePart(first, calendar, "month", -1)).toEqual(last);
+    expect(lib.addMonths!(last, 1)).toEqual(new Date(2026, 8, 15, 14, 30));
+  });
+
+  it("enumerates centuries of Chinese months and completes year intervals beyond 500 years", () => {
+    const chinese = createCalendarDateLibOverrides("chinese")!;
+    const start = new Date(1900, 0, 1);
+    const end = new Date(2200, 11, 31);
+    const months = chinese.eachMonthOfInterval!({ start, end });
+    const last = chinese.startOfMonth!(end);
+    expect(months.length).toBeGreaterThan(3700);
+    expect(months.at(-1)).toEqual(last);
+    expect(chinese.eachMonthOfInterval!({ start: end, end: start })).toEqual([...months].reverse());
+    expect(chinese.addMonths!(chinese.startOfMonth!(start), months.length - 1)).toEqual(last);
+
+    const persian = createCalendarDateLibOverrides("persian")!;
+    const yearEnd = new Date(2450, 0, 1);
+    const years = persian.eachYearOfInterval!({ start, end: yearEnd });
+    expect(years).toHaveLength(551);
+    expect(years.at(-1)).toEqual(persian.startOfYear!(yearEnd));
+  });
+
+  it("protects cached date parts and evicts old entries without dropping recent ones", () => {
+    const oldestDate = new Date(1950, 0, 1);
+    const recentDate = new Date(1950, 0, 2);
+    const oldest = getCalendarDateParts(oldestDate, "gregory");
+    const recent = getCalendarDateParts(recentDate, "gregory");
+    expect(Reflect.set(recent, "day", 999)).toBe(false);
+    expect(getCalendarDateParts(recentDate, "gregory").day).toBe(2);
+
+    for (let day = 0; day < 20001; day += 1) {
+      getCalendarDateParts(new Date(2000, 0, day + 1), "gregory");
+      getCalendarDateParts(recentDate, "gregory");
+    }
+    expect(getCalendarDateParts(recentDate, "gregory")).toBe(recent);
+    expect(getCalendarDateParts(oldestDate, "gregory")).not.toBe(oldest);
+  });
 });

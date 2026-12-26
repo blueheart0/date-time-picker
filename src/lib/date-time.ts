@@ -1,4 +1,4 @@
-import { format, startOfDay, type Locale } from "date-fns";
+import { constructFrom, format, startOfDay, type Locale } from "date-fns";
 import { ko } from "date-fns/locale";
 import {
   buildCalendarLocaleTag,
@@ -6,6 +6,8 @@ import {
   type CalendarNumerals,
   type CalendarSystem
 } from "./calendar-systems";
+
+import { createLocalDate, createUtcDate, WallDate } from "./date-construction";
 
 export type HourCycle = 12 | 24;
 export type Meridiem = "AM" | "PM";
@@ -21,47 +23,19 @@ export function isValidDate(date: Date | null | undefined): date is Date {
 }
 
 export function normalizeToMinute(date: Date): Date {
-  return new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate(),
-    date.getHours(),
-    date.getMinutes(),
-    0,
-    0
-  );
+  return normalizeToGranularity(date, "minute");
 }
 
 export function normalizeToGranularity(
   date: Date,
   granularity: DateTimeGranularity = "minute"
 ): Date {
-  if (granularity === "day") {
-    return new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
-  }
-  if (granularity === "hour") {
-    return new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate(),
-      date.getHours(),
-      0,
-      0,
-      0
-    );
-  }
-  if (granularity === "second") {
-    return new Date(
-      date.getFullYear(),
-      date.getMonth(),
-      date.getDate(),
-      date.getHours(),
-      date.getMinutes(),
-      date.getSeconds(),
-      0
-    );
-  }
-  return normalizeToMinute(date);
+  const normalized = constructFrom(date, date.getTime());
+  if (granularity === "day") normalized.setHours(0, 0, 0, 0);
+  else if (granularity === "hour") normalized.setMinutes(0, 0, 0);
+  else if (granularity === "second") normalized.setMilliseconds(0);
+  else normalized.setSeconds(0, 0);
+  return normalized;
 }
 
 export function getMeridiem(date: Date): Meridiem {
@@ -150,15 +124,17 @@ export function mergeDatePreserveTime(
   timeSource: Date,
   preserveSeconds = false
 ): Date {
-  return new Date(
+  const args = [
     selectedDay.getFullYear(),
     selectedDay.getMonth(),
     selectedDay.getDate(),
     timeSource.getHours(),
     timeSource.getMinutes(),
-    preserveSeconds ? timeSource.getSeconds() : 0,
-    0
-  );
+    preserveSeconds ? timeSource.getSeconds() : 0
+  ] as const;
+  return selectedDay instanceof WallDate || timeSource instanceof WallDate
+    ? new WallDate(createUtcDate(...args).getTime())
+    : createLocalDate(...args);
 }
 
 export function normalizeMinuteStep(minuteStep = 1): number {
@@ -277,29 +253,75 @@ export interface TimeConstraintOptions {
   minDate?: Date;
   maxDate?: Date;
   disabledTime?: (date: Date) => boolean;
+  granularity?: DateTimeGranularity;
+}
+
+export interface DateTimeConstraintOptions extends TimeConstraintOptions {
+  disablePast?: boolean;
+  disableFuture?: boolean;
+  disabledDate?: (day: Date) => boolean;
+  timeZone?: string;
+  now?: Date;
+}
+
+export function getDateTimeBounds({
+  minDate,
+  maxDate,
+  disablePast,
+  disableFuture,
+  now
+}: DateTimeConstraintOptions) {
+  if (!disablePast && !disableFuture) return { minDate, maxDate };
+  const reference = now ?? new Date();
+  return {
+    minDate: disablePast && (!minDate || reference > minDate) ? reference : minDate,
+    maxDate: disableFuture && (!maxDate || reference < maxDate) ? reference : maxDate
+  };
 }
 
 export function isTimeDisabled(
   candidate: Date,
   options?: TimeConstraintOptions
 ): boolean {
-  const normalized = normalizeToMinute(candidate);
+  const granularity = options?.granularity;
+  const normalized = normalizeToGranularity(candidate, granularity);
+  const { minDate, maxDate, disabledTime } = options ?? {};
 
-  if (options?.minDate) {
-    const minNormalized = normalizeToMinute(options.minDate);
-    if (normalized.getTime() < minNormalized.getTime()) {
-      return true;
-    }
+  return (
+    (minDate !== undefined && normalized < normalizeToGranularity(minDate, granularity)) ||
+    (maxDate !== undefined && normalized > normalizeToGranularity(maxDate, granularity)) ||
+    (disabledTime?.(normalized) ?? false)
+  );
+}
+
+/** Callbacks receive wall dates in the configured time zone. */
+export function isDateTimeDisabled(
+  candidate: Date,
+  options: DateTimeConstraintOptions = {}
+): boolean {
+  if (!isValidDate(candidate)) return true;
+
+  const { timeZone, disabledDate, disabledTime, granularity = "minute" } = options;
+  const { minDate, maxDate } = getDateTimeBounds(options);
+  if (!minDate && !maxDate && !disabledDate && !disabledTime) return false;
+
+  const toWall = (date: Date) => timeZone ? toZonedWallDate(date, timeZone) : date;
+  const wall = toWall(candidate);
+  if (disabledDate?.(startOfDay(wall))) return true;
+  const normalizedWall = normalizeToGranularity(wall, granularity);
+
+  // Day bounds use the requested calendar day. Finer bounds must preserve
+  // instant order even when the clock moves backward during a fold.
+  const toComparable = (date: Date, normalized: Date) =>
+    timeZone && granularity !== "day" ? fromZonedWallDate(normalized, timeZone, date) : normalized;
+  if (minDate || maxDate) {
+    const comparable = toComparable(candidate, normalizedWall);
+    const comparableBound = (date: Date) =>
+      toComparable(date, normalizeToGranularity(toWall(date), granularity));
+    if ((minDate && comparable < comparableBound(minDate)) ||
+      (maxDate && comparable > comparableBound(maxDate))) return true;
   }
-
-  if (options?.maxDate) {
-    const maxNormalized = normalizeToMinute(options.maxDate);
-    if (normalized.getTime() > maxNormalized.getTime()) {
-      return true;
-    }
-  }
-
-  return options?.disabledTime ? options.disabledTime(normalized) : false;
+  return disabledTime?.(normalizedWall) ?? false;
 }
 
 export function isMinuteDisabled(
@@ -307,7 +329,7 @@ export function isMinuteDisabled(
   minute: number,
   options?: TimeConstraintOptions
 ): boolean {
-  return isTimeDisabled(setMinutesValue(date, minute), options);
+  return isTimeDisabled(setMinutesValue(date, minute, options?.granularity === "second"), options);
 }
 
 export function isHourDisabled(
@@ -318,9 +340,10 @@ export function isHourDisabled(
   options?: TimeConstraintOptions & { minuteStep?: number }
 ): boolean {
   const minuteOptions = generateMinuteOptions(options?.minuteStep);
-  const hourCandidate = setHourInCycle(date, displayHour, hourCycle, meridiem);
+  const preserveSeconds = options?.granularity === "second";
+  const hourCandidate = setHourInCycle(date, displayHour, hourCycle, meridiem, preserveSeconds);
   return minuteOptions.every(minute =>
-    isTimeDisabled(setMinutesValue(hourCandidate, minute), options)
+    isTimeDisabled(setMinutesValue(hourCandidate, minute, preserveSeconds), options)
   );
 }
 
@@ -353,41 +376,38 @@ export function isDateDisabled(
   return disabledDate ? disabledDate(day) : false;
 }
 
-function getZonedDateParts(
-  date: Date,
-  timeZone: string
-): {
-  year: number;
-  month: number;
-  day: number;
-  hour: number;
-  minute: number;
-  second: number;
-} {
-  const formatter = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23"
-  });
+const zonedFormatters = new Map<string, Intl.DateTimeFormat>();
+
+function getZonedWallTimestamp(date: Date, timeZone: string): number {
+  let formatter = zonedFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      era: "short",
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hourCycle: "h23"
+    });
+    if (zonedFormatters.size >= 128) zonedFormatters.delete(zonedFormatters.keys().next().value!);
+    zonedFormatters.set(timeZone, formatter);
+  }
   const parts = formatter.formatToParts(date);
-  const lookup = (type: Intl.DateTimeFormatPartTypes): number => {
-    const raw = parts.find(part => part.type === type)?.value ?? "0";
-    return Number.parseInt(raw, 10);
-  };
-  const hourRaw = lookup("hour");
-  return {
-    year: lookup("year"),
-    month: lookup("month"),
-    day: lookup("day"),
-    hour: hourRaw === 24 ? 0 : hourRaw,
-    minute: lookup("minute"),
-    second: lookup("second")
-  };
+  const read = (type: Intl.DateTimeFormatPartTypes) =>
+    parts.find(part => part.type === type)?.value;
+  const year = Number(read("year"));
+  return createUtcDate(
+    read("era") === "BC" ? 1 - year : year,
+    Number(read("month")) - 1,
+    Number(read("day")),
+    Number(read("hour")) % 24,
+    Number(read("minute")),
+    Number(read("second")),
+    date.getUTCMilliseconds()
+  ).getTime();
 }
 
 export function getTimeZoneShortName(
@@ -409,53 +429,53 @@ export function getTimeZoneShortName(
   }
 }
 
+/** The result exposes wall-clock fields through Date getters and setters. */
 export function toZonedWallDate(date: Date, timeZone: string): Date {
   try {
-    const parts = getZonedDateParts(date, timeZone);
-    return new Date(
-      parts.year,
-      parts.month - 1,
-      parts.day,
-      parts.hour,
-      parts.minute,
-      parts.second,
-      0
-    );
+    return new WallDate(getZonedWallTimestamp(date, timeZone));
   } catch {
     return new Date(date.getTime());
   }
 }
 
-export function fromZonedWallDate(wallDate: Date, timeZone: string): Date {
+/** Resolve a wall time using the reference offset in a fold, otherwise the earlier
+ * occurrence. In a gap, move forward by the offset change.
+ */
+export function fromZonedWallDate(
+  wallDate: Date,
+  timeZone: string,
+  referenceDate?: Date | null
+): Date {
   try {
-    const targetUtc = Date.UTC(
-      wallDate.getFullYear(),
-      wallDate.getMonth(),
-      wallDate.getDate(),
-      wallDate.getHours(),
-      wallDate.getMinutes(),
-      wallDate.getSeconds(),
-      0
-    );
-    let candidate = new Date(targetUtc);
-    for (let pass = 0; pass < 2; pass += 1) {
-      const actual = getZonedDateParts(candidate, timeZone);
-      const actualUtc = Date.UTC(
-        actual.year,
-        actual.month - 1,
-        actual.day,
-        actual.hour,
-        actual.minute,
-        actual.second,
-        0
-      );
-      const diff = targetUtc - actualUtc;
-      if (diff === 0) {
-        break;
-      }
-      candidate = new Date(candidate.getTime() + diff);
+    const target = wallDate instanceof WallDate ? wallDate.getTime() : createUtcDate(
+      wallDate.getFullYear(), wallDate.getMonth(), wallDate.getDate(),
+      wallDate.getHours(), wallDate.getMinutes(), wallDate.getSeconds(),
+      wallDate.getMilliseconds()
+    ).getTime();
+    const wallAt = (instant: number) => getZonedWallTimestamp(new Date(instant), timeZone);
+    const offsetAt = (instant: number) => wallAt(instant) - instant;
+    if (isValidDate(referenceDate)) {
+      const reference = referenceDate.getTime();
+      const candidate = target - offsetAt(reference);
+      if (candidate === reference || wallAt(candidate) === target) return new Date(candidate);
     }
-    return candidate;
+
+    // Sample both sides of a possible transition, including non-hour changes.
+    const day = 86_400_000;
+    const offsets = new Set([offsetAt(target - day), offsetAt(target), offsetAt(target + day)]);
+    let exact = Infinity;
+    let later = Infinity;
+    let forwardShift = Infinity;
+    for (const offset of offsets) {
+      const candidate = target - offset;
+      const difference = wallAt(candidate) - target;
+      if (difference === 0) exact = Math.min(exact, candidate);
+      if (difference > 0 && difference < forwardShift) {
+        later = candidate;
+        forwardShift = difference;
+      }
+    }
+    return new Date(Number.isFinite(exact) ? exact : later);
   } catch {
     return new Date(wallDate.getTime());
   }

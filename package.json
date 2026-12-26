@@ -1,6 +1,6 @@
 {
   "name": "@blueheart0/date-time-picker",
-  "version": "1.7.0",
+  "version": "1.7.1",
   "private": false,
   "publishConfig": {
     "access": "public"
@@ -38,6 +38,11 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "utils": ["./dist/utils.d.ts"]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -47,6 +52,16 @@
       "require": {
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
+      }
+    },
+    "./utils": {
+      "import": {
+        "types": "./dist/utils.d.ts",
+        "default": "./dist/utils.js"
+      },
+      "require": {
+        "types": "./dist/utils.d.cts",
+        "default": "./dist/utils.cjs"
       }
     },
     "./styles.css": "./dist/styles.css",
@@ -109,7 +124,7 @@
     "typecheck": "tsc --noEmit",
     "build:registry": "node scripts/build-registry.mjs",
     "check:registry": "node scripts/build-registry.mjs --check",
-    "build:lib": "vite build --config vite.lib.config.ts && node -e \"import('node:fs').then(fs => fs.copyFileSync('dist/index.d.ts', 'dist/index.d.cts'))\"",
+    "build:lib": "vite build --config vite.lib.config.ts && node -e \"import('node:fs').then(fs => { fs.copyFileSync('dist/index.d.ts', 'dist/index.d.cts'); fs.copyFileSync('dist/utils.d.ts', 'dist/utils.d.cts'); })\"",
     "build:demo": "pnpm run build:registry && vite build --outDir build-demo",
     "build": "pnpm run build:lib && pnpm run build:demo",
     "storybook": "storybook dev -p 6006 --no-open",
@@ -123,7 +138,9 @@
     "test:mutation:ui:time": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/time-picker-panel.tsx",
     "test:mutation:ui:panel": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-picker-panel.tsx",
     "test:mutation:ui:picker": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-picker.tsx",
-    "test:mutation:ui": "pnpm run test:mutation:ui:time && pnpm run test:mutation:ui:panel && pnpm run test:mutation:ui:picker",
+    "test:mutation:ui:field": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-field.tsx",
+    "test:mutation:ui:range": "stryker run stryker.ui.config.json --mutate src/components/date-time-picker/date-time-range-picker.tsx",
+    "test:mutation:ui": "pnpm run test:mutation:ui:time && pnpm run test:mutation:ui:panel && pnpm run test:mutation:ui:picker && pnpm run test:mutation:ui:field && pnpm run test:mutation:ui:range",
     "test:mutation": "pnpm run test:mutation:domain && pnpm run test:mutation:ui",
     "check:packages": "publint --strict && attw --pack . --exclude-entrypoints ./styles.css",
     "pack:check": "npm pack --dry-run"

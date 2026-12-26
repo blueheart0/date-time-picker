@@ -1,0 +1,118 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme) theme(inline);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+@import "./theme.css";
+@import "./date-time-picker.css";
+
+@source "../components";
+@source not "../components/**/*.stories.tsx";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * Scoped dark-mode fallback tokens only: host :root / .dark CSS variables
+ * (--primary, --background, --radius, etc.) always win via var(--token, var(--dtp-fallback-*)).
+ */
+:where(
+  [data-dtp-root],
+  [data-slot^="date-time-"],
+  [data-slot="time-picker-panel"],
+  [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+  [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+):where(.dark, .dark *) {
+  --dtp-fallback-background: oklch(0.145 0 0);
+  --dtp-fallback-foreground: oklch(0.985 0 0);
+  --dtp-fallback-card: oklch(0.205 0 0);
+  --dtp-fallback-card-foreground: oklch(0.985 0 0);
+  --dtp-fallback-popover: oklch(0.205 0 0);
+  --dtp-fallback-popover-foreground: oklch(0.985 0 0);
+  --dtp-fallback-primary: oklch(0.922 0 0);
+  --dtp-fallback-primary-foreground: oklch(0.205 0 0);
+  --dtp-fallback-secondary: oklch(0.269 0 0);
+  --dtp-fallback-secondary-foreground: oklch(0.985 0 0);
+  --dtp-fallback-muted: oklch(0.269 0 0);
+  --dtp-fallback-muted-foreground: oklch(0.708 0 0);
+  --dtp-fallback-accent: oklch(0.269 0 0);
+  --dtp-fallback-accent-foreground: oklch(0.985 0 0);
+  --dtp-fallback-destructive: oklch(0.704 0.191 22.216);
+  --dtp-fallback-border: oklch(1 0 0 / 10%);
+  --dtp-fallback-input: oklch(1 0 0 / 15%);
+  --dtp-fallback-ring: oklch(0.556 0 0);
+}
+
+/* Give component utilities a consistent baseline in hosts without Tailwind, without leaking onto host elements. */
+@layer base {
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ),
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ) :where(*) {
+    box-sizing: border-box;
+    border: 0 solid;
+  }
+
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ):where(button, input, select),
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ) :where(button, input, select) {
+    appearance: none;
+    margin: 0;
+    padding: 0;
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    background: transparent;
+  }
+
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ) :where(h2, p) {
+    margin: 0;
+  }
+
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ) :where(table) {
+    border-collapse: collapse;
+    border-color: inherit;
+  }
+
+  :where(
+    [data-dtp-root],
+    [data-slot^="date-time-"],
+    [data-slot="time-picker-panel"],
+    [data-slot="popover-content"]:has([data-slot^="date-time-"]),
+    [data-slot="dialog-content"]:has([data-slot^="date-time-"])
+  ) :where(svg) {
+    display: block;
+    vertical-align: middle;
+  }
+}

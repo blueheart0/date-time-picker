@@ -76,6 +76,38 @@ export const DayOnly: Story = {
   render: () => <ControlledDateTimeField granularity="day" />
 };
 
+export const FormWithLabel: Story = {
+  parameters: {
+    docs: {
+      description: {
+        story: bi(
+          "A `<label htmlFor>` focuses the first segment, and submitting an empty required picker triggers native validation.",
+          "`<label htmlFor>`를 누르면 첫 입력 칸에 포커스가 가고, 빈 필수 피커를 제출하면 기본 폼 검증이 동작합니다."
+        )
+      }
+    }
+  },
+  render: () => (
+    <form
+      className="flex flex-col items-start gap-3"
+      onSubmit={event => event.preventDefault()}
+    >
+      <label htmlFor="story-appointment">
+        <Bi en="Appointment" ko="예약 일시" />
+      </label>
+      <DateTimePicker
+        id="story-appointment"
+        name="appointment"
+        required
+        editableTrigger
+      />
+      <button type="submit">
+        <Bi en="Submit" ko="제출" />
+      </button>
+    </form>
+  )
+};
+
 export const NonGregorianCalendars: Story = {
   parameters: {
     docs: {

@@ -8,7 +8,7 @@ Feature: DateTimePicker dialog mode, keyboard input, and customization
   Scenario: Externally controlled dialog with hideTrigger
     Given a dialog DateTimePicker with hideTrigger and open set to true
     When I click cancel inside the modal
-    Then no trigger is rendered, onOpenChange receives false, and onClose fires
+    Then no trigger is rendered, onOpenChange receives false, and onClose waits for the parent
 
   Scenario: 24-hour cycle keyboard direct input, arrow stepping, and invalid blur restore
     Given an inline DateTimePickerPanel in 24-hour mode with value 2026-05-15 23:55 and minuteStep 5

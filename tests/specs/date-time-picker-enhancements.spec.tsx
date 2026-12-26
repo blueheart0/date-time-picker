@@ -270,7 +270,7 @@ describeFeature(feature, ({ Scenario }) => {
       );
 
       When(
-        "I check the hidden input, press Backspace on the trigger, and test readOnly mode",
+        "I check the form input, press Backspace on the trigger, and test readOnly mode",
         () => {
           expect(true).toBe(true);
         }
@@ -309,12 +309,12 @@ describeFeature(feature, ({ Scenario }) => {
               "appointment-error"
             );
 
-            const hidden = document.querySelector<HTMLInputElement>(
-              'input[type="hidden"][name="appointment"]'
+            const formInput = document.querySelector<HTMLInputElement>(
+              'input[type="text"][name="appointment"]'
             );
-            expect(hidden).not.toBeNull();
-            expect(hidden?.required).toBe(true);
-            expect(hidden?.value).toBe(initial.toISOString());
+            expect(formInput).not.toBeNull();
+            expect(formInput?.required).toBe(true);
+            expect(formInput?.value).toBe(initial.toISOString());
 
             trigger.focus();
             await user.keyboard("{Backspace}");

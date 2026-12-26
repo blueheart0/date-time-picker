@@ -25,6 +25,10 @@
       ],
       "files": [
         {
+          "path": "src/lib/date-construction.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/lib/date-time.ts",
           "type": "registry:lib"
         },
@@ -91,6 +95,10 @@
       "registryDependencies": [],
       "files": [
         {
+          "path": "src/lib/date-construction.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/lib/date-time.ts",
           "type": "registry:lib"
         },
@@ -140,6 +148,10 @@
         "toggle-group"
       ],
       "files": [
+        {
+          "path": "src/lib/date-construction.ts",
+          "type": "registry:lib"
+        },
         {
           "path": "src/lib/date-time.ts",
           "type": "registry:lib"
@@ -206,6 +218,10 @@
         "toggle-group"
       ],
       "files": [
+        {
+          "path": "src/lib/date-construction.ts",
+          "type": "registry:lib"
+        },
         {
           "path": "src/lib/date-time.ts",
           "type": "registry:lib"

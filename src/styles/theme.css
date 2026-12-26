@@ -1,0 +1,24 @@
+@theme inline {
+  --radius-sm: calc(var(--radius, 0.625rem) - 4px);
+  --radius-md: calc(var(--radius, 0.625rem) - 2px);
+  --radius-lg: var(--radius, 0.625rem);
+  --radius-xl: calc(var(--radius, 0.625rem) + 4px);
+  --color-background: var(--background, var(--dtp-fallback-background, oklch(1 0 0)));
+  --color-foreground: var(--foreground, var(--dtp-fallback-foreground, oklch(0.145 0 0)));
+  --color-card: var(--card, var(--dtp-fallback-card, oklch(1 0 0)));
+  --color-card-foreground: var(--card-foreground, var(--dtp-fallback-card-foreground, oklch(0.145 0 0)));
+  --color-popover: var(--popover, var(--dtp-fallback-popover, oklch(1 0 0)));
+  --color-popover-foreground: var(--popover-foreground, var(--dtp-fallback-popover-foreground, oklch(0.145 0 0)));
+  --color-primary: var(--primary, var(--dtp-fallback-primary, oklch(0.205 0 0)));
+  --color-primary-foreground: var(--primary-foreground, var(--dtp-fallback-primary-foreground, oklch(0.985 0 0)));
+  --color-secondary: var(--secondary, var(--dtp-fallback-secondary, oklch(0.97 0 0)));
+  --color-secondary-foreground: var(--secondary-foreground, var(--dtp-fallback-secondary-foreground, oklch(0.205 0 0)));
+  --color-muted: var(--muted, var(--dtp-fallback-muted, oklch(0.97 0 0)));
+  --color-muted-foreground: var(--muted-foreground, var(--dtp-fallback-muted-foreground, oklch(0.556 0 0)));
+  --color-accent: var(--accent, var(--dtp-fallback-accent, oklch(0.97 0 0)));
+  --color-accent-foreground: var(--accent-foreground, var(--dtp-fallback-accent-foreground, oklch(0.205 0 0)));
+  --color-destructive: var(--destructive, var(--dtp-fallback-destructive, oklch(0.577 0.245 27.325)));
+  --color-border: var(--border, var(--dtp-fallback-border, oklch(0.922 0 0)));
+  --color-input: var(--input, var(--dtp-fallback-input, oklch(0.922 0 0)));
+  --color-ring: var(--ring, var(--dtp-fallback-ring, oklch(0.708 0 0)));
+}
